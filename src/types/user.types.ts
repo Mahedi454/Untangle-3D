@@ -1,3 +1,4 @@
+import type { BuildingType, KingdomTheme } from '../constants/buildings';
 import type { LevelResult } from './level.types';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -26,6 +27,26 @@ export interface EndlessRun {
   round: number;
   streak: number;
   date: string;
+}
+
+export interface PlacedBuilding {
+  uid: string;
+  type: BuildingType;
+  /** Top-left tile of the footprint. */
+  col: number;
+  row: number;
+  level: number;
+  /** Mirrors the building (rotation). */
+  flip: boolean;
+  /** Coin Factory: when it last paid out (ms since epoch). */
+  collectedAt: number;
+}
+
+export interface KingdomState {
+  theme: KingdomTheme;
+  buildings: PlacedBuilding[];
+  /** Map layout version (2 = 15x15). Older saves are migrated when loaded. */
+  gridVersion?: number;
 }
 
 export interface MissionEntry {
@@ -58,6 +79,7 @@ export interface ProgressData {
   /** Puzzles solved without using a hint. */
   noHintSolves: number;
   missions: MissionState;
+  kingdom: KingdomState;
   totalPlaytime: number;
   totalMoves: number;
   totalPuzzlesSolved: number;

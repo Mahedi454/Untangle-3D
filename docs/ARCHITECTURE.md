@@ -90,7 +90,7 @@ Profile → achievements · statistics · settings
 | Endless | **Partial** – score, streak, lives, timer. Combo multiplier, global board: Phase 2/5 |
 | Profile | **Done (local)** – avatar colour, level/XP, gems, stats, username change, links. Frames: later |
 | Settings | **Partial** – sound, music, vibration, theme, language, reset, privacy link. Volume sliders, reduced motion, account, restore purchases, logout: Phase 6/7 |
-| Kingdom, Shop | **Planned** (Phase 4) |
+| Kingdom + building shop | **Done (local)** – isometric island, 10 buildings, place/move/flip/upgrade/sell, coin factory income, land growth, 4 island themes. Skins/avatar items/decorations shop: later |
 | Compete, Guilds, Wonder Project | **Planned, needs backend** (Phase 5–6) |
 | Missions | **Done (local)** – 5 daily + 3 weekly, claim rewards, reset timers. Wonder Project mission needs Phase 5 |
 
@@ -99,7 +99,7 @@ Profile → achievements · statistics · settings
 1. **Foundation** – done: theme tokens, fonts, 5-tab navigation, splash, onboarding, base components.
 2. **Core puzzle** – largely done; remaining: Master/Legendary stages, difficulty score and reward config per level, combo scoring, visual themes.
 3. **Progression** – done (local): XP/levels, gems, missions, avatars, profile, extra achievements. Rewards are client-calculated; server validation comes with Phase 6.
-4. **Kingdom** – island, building placement/upgrade, shop.
+4. **Kingdom** – done (local, client-trusted): island, buildings, upgrades, shop, themes, factory income. Server validation of spending comes with Phase 6.
 5. **Competition** – leaderboards, daily/weekly competition, Wonder Project (server).
 6. **Online** – auth, cloud saves, guilds, server validation, anti-cheat, unique usernames.
 7. **Polish** – audio/animation pass, performance, device testing, store builds.

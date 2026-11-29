@@ -185,4 +185,23 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: 'crown',
     value: (p) => levelFromXp(p.xp).level,
   },
+  {
+    id: 'kingdom_founder',
+    title: 'Kingdom Founder',
+    description: 'Build your first building',
+    target: 1,
+    reward: 30,
+    icon: 'crown',
+    value: (p) => p.kingdom.buildings.length,
+  },
+  {
+    id: 'kingdom_builder',
+    title: 'Master Builder',
+    description: 'Have 10 buildings in your kingdom',
+    target: 10,
+    reward: 80,
+    gems: 3,
+    icon: 'crown',
+    value: (p) => p.kingdom.buildings.length,
+  },
 ];

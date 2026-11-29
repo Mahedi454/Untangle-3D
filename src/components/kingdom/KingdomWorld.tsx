@@ -1,0 +1,558 @@
+import { memo, useMemo } from 'react';
+import Svg, { Circle, Ellipse, G, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
+import { Brand, shade } from '../../constants/colors';
+import {
+  getBuilding,
+  getTheme,
+  type BuildingType,
+  type KingdomTheme,
+  type ThemeDef,
+} from '../../constants/buildings';
+import { Fonts } from '../../constants/typography';
+import { GRID, footprint, landSize } from '../../engine/kingdomEngine';
+import type { KingdomState } from '../../types/user.types';
+import { BuildingArt } from './BuildingArt';
+import { Prop, tileHash } from './WorldProps';
+
+type Pt = [number, number];
+const P = (pts: Pt[]) => pts.map((p) => `${p[0]},${p[1]}`).join(' ');
+
+/** Pixel width of one tile diamond at zoom 1. */
+export const TILE_W = 64;
+const TILE_H = TILE_W / 2;
+/** Extra rows/columns of forest drawn around the 15x15 board. */
+const RING = 2;
+
+export function worldSize(): { W: number; H: number } {
+  const n = GRID + RING * 2;
+  const head = TILE_W * 1.5;
+  return { W: n * TILE_W, H: n * TILE_H + head * 2 };
+}
+
+type Rot = 0 | 1 | 2 | 3;
+
+/** Turns board coordinates (may be outside the board) for the view rotation. */
+function rotate(c: number, r: number, rotation: Rot): [number, number] {
+  const N = GRID;
+  switch (rotation) {
+    case 1:
+      return [N - 1 - r, c];
+    case 2:
+      return [N - 1 - c, N - 1 - r];
+    case 3:
+      return [r, N - 1 - c];
+    default:
+      return [c, r];
+  }
+}
+
+/** Ground centre of a display position in world pixels. */
+function place(dc: number, dr: number): Pt {
+  const { W, H } = worldSize();
+  return [W / 2 + (dc - dr) * (TILE_W / 2), H / 2 + (dc + dr - (GRID - 1)) * (TILE_H / 2)];
+}
+
+function diamondAt(cx: number, cy: number, scale = 1): Pt[] {
+  return [
+    [cx, cy - (TILE_H / 2) * scale],
+    [cx + (TILE_W / 2) * scale, cy],
+    [cx, cy + (TILE_H / 2) * scale],
+    [cx - (TILE_W / 2) * scale, cy],
+  ];
+}
+
+/** A cheap forest tree: shadow + two crowns (kept light because there are hundreds). */
+function Tree({
+  theme,
+  cx,
+  cy,
+  s,
+  variant,
+}: {
+  theme: ThemeDef;
+  cx: number;
+  cy: number;
+  s: number;
+  variant: number;
+}) {
+  const id = theme.id;
+  if (id === 'snow') {
+    return (
+      <G>
+        <Ellipse cx={cx} cy={cy + s * 0.04} rx={s * 0.16} ry={s * 0.06} fill="rgba(0,0,0,0.16)" />
+        <Polygon
+          points={P([
+            [cx - s * 0.17, cy],
+            [cx + s * 0.17, cy],
+            [cx, cy - s * 0.3],
+          ])}
+          fill="#2E8F6A"
+        />
+        <Polygon
+          points={P([
+            [cx - s * 0.12, cy - s * 0.16],
+            [cx + s * 0.12, cy - s * 0.16],
+            [cx, cy - s * 0.42],
+          ])}
+          fill="#3AA77C"
+        />
+        <Polygon
+          points={P([
+            [cx - s * 0.06, cy - s * 0.33],
+            [cx + s * 0.06, cy - s * 0.33],
+            [cx, cy - s * 0.42],
+          ])}
+          fill="#fff"
+        />
+      </G>
+    );
+  }
+  if (id === 'desert') {
+    return (
+      <G>
+        <Ellipse cx={cx} cy={cy + s * 0.04} rx={s * 0.14} ry={s * 0.055} fill="rgba(0,0,0,0.16)" />
+        <Rect
+          x={cx - s * 0.035}
+          y={cy - s * 0.3}
+          width={s * 0.07}
+          height={s * 0.32}
+          rx={s * 0.035}
+          fill="#4DA05E"
+        />
+        <Rect
+          x={cx - s * 0.13}
+          y={cy - s * 0.2}
+          width={s * 0.055}
+          height={s * 0.14}
+          rx={s * 0.027}
+          fill="#4DA05E"
+        />
+        <Rect
+          x={cx + s * 0.075}
+          y={cy - s * 0.24}
+          width={s * 0.055}
+          height={s * 0.14}
+          rx={s * 0.027}
+          fill="#4DA05E"
+        />
+      </G>
+    );
+  }
+  if (id === 'candy') {
+    return (
+      <G>
+        <Ellipse cx={cx} cy={cy + s * 0.04} rx={s * 0.14} ry={s * 0.055} fill="rgba(0,0,0,0.14)" />
+        <Rect
+          x={cx - s * 0.02}
+          y={cy - s * 0.24}
+          width={s * 0.04}
+          height={s * 0.28}
+          fill="#FFF3F8"
+        />
+        <Circle cx={cx} cy={cy - s * 0.3} r={s * 0.14} fill={variant % 2 ? '#FF5C9D' : '#B58CFF'} />
+        <Circle cx={cx} cy={cy - s * 0.3} r={s * 0.08} fill="#FFE3F0" />
+      </G>
+    );
+  }
+  const dark = variant % 2 ? '#2F6B21' : '#2A6120';
+  const mid = variant % 2 ? '#3E8A2E' : '#3A8029';
+  return (
+    <G>
+      <Ellipse
+        cx={cx + s * 0.03}
+        cy={cy + s * 0.04}
+        rx={s * 0.2}
+        ry={s * 0.07}
+        fill="rgba(0,0,0,0.2)"
+      />
+      <Circle cx={cx} cy={cy - s * 0.16} r={s * 0.17} fill={dark} />
+      <Circle cx={cx - s * 0.08} cy={cy - s * 0.24} r={s * 0.12} fill={mid} />
+      <Circle cx={cx + s * 0.07} cy={cy - s * 0.27} r={s * 0.11} fill={mid} />
+    </G>
+  );
+}
+
+/** Wooden fence around the cleared land, so the edge of your village is crisp. */
+function Fence({ land, off, rotation }: { land: number; off: number; rotation: Rot }) {
+  const a = rotate(off, off, rotation);
+  const b = rotate(off + land - 1, off + land - 1, rotation);
+  const lo = Math.min(a[0], b[0]);
+  const hi = Math.max(a[0], b[0]);
+  const [tx, ty] = place(lo, lo);
+  const [rx, ry] = place(hi, lo);
+  const [bx, by] = place(hi, hi);
+  const [lx, ly] = place(lo, hi);
+  const T: Pt = [tx, ty - TILE_H / 2];
+  const R: Pt = [rx + TILE_W / 2, ry];
+  const B: Pt = [bx, by + TILE_H / 2];
+  const L: Pt = [lx - TILE_W / 2, ly];
+  const lerp = (p: Pt, q: Pt, t: number): Pt => [
+    p[0] + (q[0] - p[0]) * t,
+    p[1] + (q[1] - p[1]) * t,
+  ];
+  const edges: [Pt, Pt][] = [
+    [T, R],
+    [R, B],
+    [B, L],
+    [L, T],
+  ];
+  const lift = TILE_W * 0.07;
+  return (
+    <G>
+      {edges.map(([p, q], i) => (
+        <G key={i}>
+          <Line x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke="rgba(0,0,0,0.18)" strokeWidth={5} />
+          <Line
+            x1={p[0]}
+            y1={p[1] - lift}
+            x2={q[0]}
+            y2={q[1] - lift}
+            stroke="#B07A3F"
+            strokeWidth={3}
+          />
+          <Line
+            x1={p[0]}
+            y1={p[1] - lift * 0.4}
+            x2={q[0]}
+            y2={q[1] - lift * 0.4}
+            stroke="#8A5F2E"
+            strokeWidth={2}
+          />
+          {Array.from({ length: land + 1 }, (_, k) => {
+            const pt = lerp(p, q, k / land);
+            return (
+              <Rect
+                key={k}
+                x={pt[0] - 2}
+                y={pt[1] - lift * 1.5}
+                width={4}
+                height={lift * 1.7}
+                fill="#6B4A22"
+              />
+            );
+          })}
+        </G>
+      ))}
+    </G>
+  );
+}
+
+interface TerrainProps {
+  themeId: KingdomTheme;
+  /** Side length of the unlocked land. */
+  land: number;
+  rotation: Rot;
+  /** Occupied tiles as a sorted "col,row;..." string (keeps the memo stable). */
+  occupiedKey: string;
+}
+
+/** Ground, forest and decorations. Static while you play, so it is drawn once and memoised. */
+const Terrain = memo(function Terrain({ themeId, land, rotation, occupiedKey }: TerrainProps) {
+  const theme = getTheme(themeId);
+  const { W, H } = worldSize();
+  const off = Math.floor((GRID - land) / 2);
+  const occupied = useMemo(() => new Set(occupiedKey ? occupiedKey.split(';') : []), [occupiedKey]);
+
+  const { tiles, trees, props } = useMemo(() => {
+    const tiles: { dc: number; dr: number; col: number; row: number }[] = [];
+    const trees: { depth: number; x: number; y: number; s: number; v: number }[] = [];
+    const props: { depth: number; x: number; y: number; kind: 'tree' | 'rock' | 'flower' }[] = [];
+    for (let c = -RING; c < GRID + RING; c++) {
+      for (let r = -RING; r < GRID + RING; r++) {
+        const [dc, dr] = rotate(c, r, rotation);
+        const inBoard = c >= 0 && r >= 0 && c < GRID && r < GRID;
+        const unlocked = c >= off && c < off + land && r >= off && r < off + land;
+        const h = tileHash(c + 40, r + 40);
+        const [cx, cy] = place(dc, dr);
+        if (unlocked) {
+          tiles.push({ dc, dr, col: c, row: r });
+          if (!occupied.has(`${c},${r}`) && h < 14) {
+            props.push({
+              depth: dc + dr,
+              x: cx,
+              y: cy,
+              kind: h < 6 ? 'tree' : h < 10 ? 'rock' : 'flower',
+            });
+          }
+        } else {
+          // wild land (inside the board) and the surrounding forest
+          const density = inBoard ? 78 : 88;
+          if (h < density) {
+            const jx = (((h * 37) % 100) / 100 - 0.5) * TILE_W * 0.35;
+            const jy = (((h * 53) % 100) / 100 - 0.5) * TILE_H * 0.35;
+            trees.push({
+              depth: dc + dr,
+              x: cx + jx,
+              y: cy + jy,
+              s: TILE_W * (1.0 + ((h * 7) % 10) / 40),
+              v: h,
+            });
+          }
+          if (inBoard) tiles.push({ dc, dr, col: c, row: r });
+        }
+      }
+    }
+    tiles.sort((a, b) => a.dc + a.dr - (b.dc + b.dr));
+    trees.sort((a, b) => a.depth - b.depth);
+    props.sort((a, b) => a.depth - b.depth);
+    return { tiles, trees, props };
+  }, [land, off, rotation, occupied]);
+
+  // outer ground diamond
+  const lo = -RING;
+  const hi = GRID - 1 + RING;
+  const [tx, ty] = place(lo, lo);
+  const [rx, ry] = place(hi, lo);
+  const [bx, by] = place(hi, hi);
+  const [lx, ly] = place(lo, hi);
+  const outer: Pt[] = [
+    [tx, ty - TILE_H / 2],
+    [rx + TILE_W / 2, ry],
+    [bx, by + TILE_H / 2],
+    [lx - TILE_W / 2, ly],
+  ];
+
+  return (
+    <G>
+      <Rect x={0} y={0} width={W} height={H} fill={theme.ground} />
+      <Polygon points={P(outer)} fill={shade(theme.ground, -0.08)} />
+      {tiles.map(({ dc, dr, col, row }) => {
+        const [cx, cy] = place(dc, dr);
+        const unlocked = col >= off && col < off + land && row >= off && row < off + land;
+        const d = diamondAt(cx, cy);
+        if (!unlocked) {
+          return <Polygon key={`${col},${row}`} points={P(d)} fill={theme.wild} />;
+        }
+        const fill = (col + row) % 2 === 0 ? theme.tileA : theme.tileB;
+        return (
+          <G key={`${col},${row}`}>
+            <Polygon points={P(d)} fill={fill} />
+            <Line
+              x1={d[3][0]}
+              y1={d[3][1]}
+              x2={d[0][0]}
+              y2={d[0][1]}
+              stroke="rgba(255,255,255,0.18)"
+              strokeWidth={1}
+            />
+            <Line
+              x1={d[0][0]}
+              y1={d[0][1]}
+              x2={d[1][0]}
+              y2={d[1][1]}
+              stroke="rgba(255,255,255,0.18)"
+              strokeWidth={1}
+            />
+          </G>
+        );
+      })}
+      <Fence land={land} off={off} rotation={rotation} />
+      {props.map((p, i) => (
+        <Prop key={`p${i}`} theme={themeId} kind={p.kind} cx={p.x} cy={p.y} s={TILE_W} />
+      ))}
+      {trees.map((t, i) => (
+        <Tree key={`t${i}`} theme={theme} cx={t.x} cy={t.y} s={t.s} variant={t.v} />
+      ))}
+    </G>
+  );
+});
+
+interface Props {
+  kingdom: KingdomState;
+  kingdomLevel: number;
+  selectedUid: string | null;
+  /** Anchor tiles ("col,row") where the building being placed / moved may go. */
+  highlight: Set<string> | null;
+  ghostType: BuildingType | null;
+  /** Coins waiting per factory uid. */
+  pending: Record<string, number>;
+  rotation?: Rot;
+  onTilePress: (col: number, row: number) => void;
+  onBuildingPress: (uid: string) => void;
+}
+
+/**
+ * The village: an isometric landscape of grass land surrounded by forest. Buildings sit on the
+ * unlocked land; the rest of the board is wild until the kingdom levels up. Drawn in world pixels
+ * (see worldSize) so the screen can pan and zoom it.
+ */
+function KingdomWorldBase({
+  kingdom,
+  kingdomLevel,
+  selectedUid,
+  highlight,
+  ghostType,
+  pending,
+  rotation = 0,
+  onTilePress,
+  onBuildingPress,
+}: Props) {
+  const { W, H } = worldSize();
+  const land = landSize(kingdomLevel);
+  const off = Math.floor((GRID - land) / 2);
+
+  const occupiedKey = useMemo(() => {
+    const cells: string[] = [];
+    for (const b of kingdom.buildings) {
+      for (const c of footprint(b.type, b.col, b.row)) cells.push(`${c.col},${c.row}`);
+    }
+    return cells.sort().join(';');
+  }, [kingdom.buildings]);
+
+  const sorted = useMemo(() => {
+    const depth = (b: (typeof kingdom.buildings)[number]) => {
+      const def = getBuilding(b.type);
+      const [dc, dr] = rotate(b.col + (def.w - 1) / 2, b.row + (def.h - 1) / 2, rotation);
+      return dc + dr;
+    };
+    return [...kingdom.buildings].sort((a, b) => depth(a) - depth(b));
+  }, [kingdom.buildings, rotation]);
+
+  const unlockedTiles = useMemo(() => {
+    const out: { col: number; row: number; depth: number }[] = [];
+    for (let c = off; c < off + land; c++) {
+      for (let r = off; r < off + land; r++) {
+        const [dc, dr] = rotate(c, r, rotation);
+        out.push({ col: c, row: r, depth: dc + dr });
+      }
+    }
+    return out.sort((a, b) => a.depth - b.depth);
+  }, [off, land, rotation]);
+
+  const tileCentre = (col: number, row: number): Pt => {
+    const [dc, dr] = rotate(col, row, rotation);
+    return place(dc, dr);
+  };
+
+  return (
+    <Svg width={W} height={H}>
+      <Terrain themeId={kingdom.theme} land={land} rotation={rotation} occupiedKey={occupiedKey} />
+
+      {/* tap targets for every land tile, plus the placement highlights */}
+      {unlockedTiles.map(({ col, row }) => {
+        const key = `${col},${row}`;
+        const [cx, cy] = tileCentre(col, row);
+        const valid = highlight?.has(key) ?? false;
+        return valid ? (
+          <Polygon
+            key={key}
+            points={P(diamondAt(cx, cy, 0.92))}
+            fill="rgba(255,255,255,0.45)"
+            stroke="#fff"
+            strokeWidth={2.5}
+            onPress={() => onTilePress(col, row)}
+          />
+        ) : (
+          <Polygon
+            key={key}
+            points={P(diamondAt(cx, cy))}
+            fill="rgba(255,255,255,0.001)"
+            onPress={() => onTilePress(col, row)}
+          />
+        );
+      })}
+
+      {ghostType && getBuilding(ghostType).w > 1 && highlight
+        ? [...highlight].map((key) => {
+            const [c, r] = key.split(',').map(Number);
+            return (
+              <G key={`g${key}`}>
+                {footprint(ghostType, c, r)
+                  .slice(1)
+                  .map((cell) => {
+                    const [cx, cy] = tileCentre(cell.col, cell.row);
+                    return (
+                      <Polygon
+                        key={`${cell.col},${cell.row}`}
+                        points={P(diamondAt(cx, cy, 0.92))}
+                        fill="rgba(255,255,255,0.28)"
+                        stroke="#fff"
+                        strokeWidth={1.5}
+                        onPress={() => onTilePress(c, r)}
+                      />
+                    );
+                  })}
+              </G>
+            );
+          })
+        : null}
+
+      {sorted.map((b) => {
+        const def = getBuilding(b.type);
+        const [cx, cy] = tileCentre(b.col + (def.w - 1) / 2, b.row + (def.h - 1) / 2);
+        const selected = b.uid === selectedUid;
+        const coins = pending[b.uid] ?? 0;
+        const ring: Pt[] = [
+          [cx, cy - (TILE_H * def.w) / 2],
+          [cx + (TILE_W * def.w) / 2, cy],
+          [cx, cy + (TILE_H * def.w) / 2],
+          [cx - (TILE_W * def.w) / 2, cy],
+        ];
+        return (
+          <G key={b.uid} onPress={() => onBuildingPress(b.uid)}>
+            <Ellipse
+              cx={cx + TILE_W * 0.03}
+              cy={cy + TILE_H * 0.1}
+              rx={TILE_W * def.w * 0.4}
+              ry={TILE_W * def.w * 0.2}
+              fill="rgba(0,0,0,0.25)"
+            />
+            {selected ? (
+              <Polygon
+                points={P(ring)}
+                fill="rgba(255,200,87,0.28)"
+                stroke={Brand.accent}
+                strokeWidth={3}
+              />
+            ) : null}
+            <BuildingArt
+              type={b.type}
+              level={b.level}
+              flip={b.flip}
+              cx={cx}
+              cy={cy}
+              tw={TILE_W * def.w}
+            />
+            {b.level > 1
+              ? Array.from({ length: b.level - 1 }, (_, i) => (
+                  <Circle
+                    key={i}
+                    cx={cx - (b.level - 2) * TILE_W * 0.06 + i * TILE_W * 0.12}
+                    cy={cy + TILE_H * 0.45 * def.h}
+                    r={TILE_W * 0.035}
+                    fill={Brand.accent}
+                    stroke="rgba(0,0,0,0.25)"
+                    strokeWidth={1}
+                  />
+                ))
+              : null}
+            {coins > 0 ? (
+              <G>
+                <Circle
+                  cx={cx}
+                  cy={cy - TILE_W * 0.66}
+                  r={TILE_W * 0.14}
+                  fill={Brand.accent}
+                  stroke="#fff"
+                  strokeWidth={2.5}
+                />
+                <SvgText
+                  x={cx}
+                  y={cy - TILE_W * 0.66 + TILE_W * 0.05}
+                  fontSize={TILE_W * 0.14}
+                  fontFamily={Fonts.headingExtra}
+                  fill="#4A3600"
+                  textAnchor="middle"
+                >
+                  {coins > 99 ? '99+' : coins}
+                </SvgText>
+              </G>
+            ) : null}
+          </G>
+        );
+      })}
+    </Svg>
+  );
+}
+
+export const KingdomWorld = memo(KingdomWorldBase);

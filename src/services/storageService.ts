@@ -1,8 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GameConfig } from '../constants/gameConfig';
 import { TOTAL_LEVELS } from '../constants/levels';
+import {
+  BUILDINGS,
+  MAX_BUILDING_LEVEL,
+  THEMES as KINGDOM_THEMES,
+  type BuildingType,
+  type KingdomTheme,
+} from '../constants/buildings';
 import { MISSIONS } from '../constants/missions';
 import { AVATAR_COLORS } from '../constants/progression';
+import { GRID, GRID_VERSION, LEGACY_GRID, emptyKingdom, footprint } from '../engine/kingdomEngine';
 import { emptyMissions, refreshMissions } from '../engine/missionEngine';
 import { validateUsername } from './usernameService';
 import type { LevelResult } from '../types/level.types';
@@ -34,6 +42,7 @@ export function createDefaultProgress(): ProgressData {
     avatar: 0,
     noHintSolves: 0,
     missions: emptyMissions(),
+    kingdom: emptyKingdom(),
     totalPlaytime: 0,
     totalMoves: 0,
     totalPuzzlesSolved: 0,
@@ -103,6 +112,44 @@ function sanitizeMissionEntries(
   return out;
 }
 
+/** Drops invalid / overlapping buildings; keeps everything that is valid. */
+export function sanitizeKingdom(raw: unknown): ProgressData['kingdom'] {
+  const base = emptyKingdom();
+  if (!isObject(raw)) return base;
+  const theme = KINGDOM_THEMES.some((t) => t.id === raw.theme)
+    ? (raw.theme as KingdomTheme)
+    : base.theme;
+  const buildings: ProgressData['kingdom']['buildings'] = [];
+  const taken = new Set<string>();
+  const uids = new Set<string>();
+  // Old saves used a 7x7 board centred in the new 15x15 one.
+  const shift = raw.gridVersion === GRID_VERSION ? 0 : Math.floor((GRID - LEGACY_GRID) / 2);
+  if (Array.isArray(raw.buildings)) {
+    for (const item of raw.buildings.slice(0, GRID * GRID)) {
+      if (!isObject(item)) continue;
+      const def = BUILDINGS.find((d) => d.id === item.type);
+      if (!def || typeof item.uid !== 'string' || uids.has(item.uid)) continue;
+      const col = int(item.col, -1, -1, GRID) + (item.col === undefined ? 0 : shift);
+      const row = int(item.row, -1, -1, GRID) + (item.row === undefined ? 0 : shift);
+      const cells = footprint(def.id as BuildingType, col, row);
+      const inside = cells.every((c) => c.col >= 0 && c.row >= 0 && c.col < GRID && c.row < GRID);
+      if (!inside || cells.some((c) => taken.has(`${c.col},${c.row}`))) continue;
+      cells.forEach((c) => taken.add(`${c.col},${c.row}`));
+      uids.add(item.uid);
+      buildings.push({
+        uid: item.uid.slice(0, 40),
+        type: def.id,
+        col,
+        row,
+        level: int(item.level, 1, 1, MAX_BUILDING_LEVEL),
+        flip: item.flip === true,
+        collectedAt: num(item.collectedAt, Date.now(), 0),
+      });
+    }
+  }
+  return { theme, buildings, gridVersion: GRID_VERSION };
+}
+
 export function sanitizeMissions(raw: unknown): ProgressData['missions'] {
   const base = emptyMissions();
   if (!isObject(raw)) return base;
@@ -162,6 +209,7 @@ export function sanitizeProgress(raw: unknown): ProgressData {
     avatar: int(raw.avatar, 0, 0, AVATAR_COLORS.length - 1),
     noHintSolves: int(raw.noHintSolves, 0),
     missions: sanitizeMissions(raw.missions),
+    kingdom: sanitizeKingdom(raw.kingdom),
     totalPlaytime: num(raw.totalPlaytime, 0),
     totalMoves: int(raw.totalMoves, 0),
     totalPuzzlesSolved: int(raw.totalPuzzlesSolved, 0),

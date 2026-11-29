@@ -5,6 +5,8 @@ import { levelFromXp, gemsForLevelUp, xpForSolve, AVATAR_COLORS } from '../const
 import type { MissionReward } from '../constants/missions';
 import { applyMissionEvent, claimMission, refreshMissions } from '../engine/missionEngine';
 import type { Difficulty, GameMode } from '../types/game.types';
+import { getBuilding, type BuildingType, type KingdomTheme } from '../constants/buildings';
+import * as K from '../engine/kingdomEngine';
 import { analyticsService } from '../services/analyticsService';
 import { createDefaultProgress, storageService } from '../services/storageService';
 import { changeUsername, claimUsername, type ClaimResult } from '../services/usernameService';
@@ -27,6 +29,13 @@ export interface SolveReward {
   gems: number;
 }
 
+export type BuildResult =
+  | { ok: true; uid?: string }
+  | { ok: false; error: 'level' | 'coins' | 'gems' | 'blocked' | 'max_level' | 'missing' };
+
+let uidCounter = 0;
+const newUid = () => `b${Date.now().toString(36)}${(uidCounter++).toString(36)}`;
+
 interface ProgressState extends ProgressData {
   hydrated: boolean;
   /** Achievement ids unlocked since the last `clearNewUnlocks()` (for toast display). */
@@ -43,6 +52,14 @@ interface ProgressState extends ProgressData {
   /** Claims a finished mission. Returns the reward, or null if it can't be claimed. */
   claimMissionReward: (id: string) => (MissionReward & { levelUp: boolean }) | null;
   setAvatar: (index: number) => void;
+  buildBuilding: (type: BuildingType, col: number, row: number) => BuildResult;
+  upgradeBuilding: (uid: string) => BuildResult;
+  moveBuilding: (uid: string, col: number, row: number) => BuildResult;
+  flipBuilding: (uid: string) => void;
+  sellBuilding: (uid: string) => BuildResult;
+  /** Collects all Coin Factory output. Returns the coins collected. */
+  collectKingdomCoins: () => number;
+  setKingdomTheme: (theme: KingdomTheme) => void;
   /** Starts a new day/week of missions if needed. */
   syncMissions: () => void;
   spendCoins: (amount: number) => boolean;
@@ -75,6 +92,7 @@ const DATA_KEYS: (keyof ProgressData)[] = [
   'avatar',
   'noHintSolves',
   'missions',
+  'kingdom',
   'totalPlaytime',
   'totalMoves',
   'totalPuzzlesSolved',
@@ -296,6 +314,72 @@ export const useProgressStore = create<ProgressState>((set, get) => {
     setAvatar: (index) => {
       const i = Math.min(AVATAR_COLORS.length - 1, Math.max(0, Math.floor(index)));
       commit({ avatar: i }, true);
+    },
+
+    buildBuilding: (type, col, row) => {
+      const s = get();
+      const def = getBuilding(type);
+      if (levelFromXp(s.xp).level < def.unlockLevel) return { ok: false, error: 'level' };
+      if (s.coins < def.cost.coins) return { ok: false, error: 'coins' };
+      if (s.gems < def.cost.gems) return { ok: false, error: 'gems' };
+      const uid = newUid();
+      const placed = K.placeBuilding(s.kingdom, type, col, row, uid, Date.now());
+      if ('error' in placed) return { ok: false, error: 'blocked' };
+      commit(
+        {
+          coins: s.coins - def.cost.coins,
+          gems: s.gems - def.cost.gems,
+          kingdom: placed.state,
+        },
+        true,
+      );
+      return { ok: true, uid };
+    },
+
+    upgradeBuilding: (uid) => {
+      const s = get();
+      const b = s.kingdom.buildings.find((x) => x.uid === uid);
+      if (!b) return { ok: false, error: 'missing' };
+      const cost = K.upgradeCost(b);
+      if (cost === null) return { ok: false, error: 'max_level' };
+      if (s.coins < cost) return { ok: false, error: 'coins' };
+      const next = K.upgradeBuilding(s.kingdom, uid);
+      if (!next) return { ok: false, error: 'max_level' };
+      commit({ coins: s.coins - cost, kingdom: next }, true);
+      return { ok: true, uid };
+    },
+
+    moveBuilding: (uid, col, row) => {
+      const s = get();
+      const moved = K.moveBuilding(s.kingdom, uid, col, row);
+      if ('error' in moved)
+        return { ok: false, error: moved.error === 'missing' ? 'missing' : 'blocked' };
+      commit({ kingdom: moved.state }, true);
+      return { ok: true, uid };
+    },
+
+    flipBuilding: (uid) => commit({ kingdom: K.flipBuilding(get().kingdom, uid) }, true),
+
+    sellBuilding: (uid) => {
+      const s = get();
+      const b = s.kingdom.buildings.find((x) => x.uid === uid);
+      if (!b) return { ok: false, error: 'missing' };
+      const refund = K.sellRefund(b);
+      commit({ coins: s.coins + refund, kingdom: K.removeBuilding(s.kingdom, uid) }, true);
+      return { ok: true };
+    },
+
+    collectKingdomCoins: () => {
+      const s = get();
+      const { state, coins } = K.collectAll(s.kingdom, Date.now());
+      if (coins <= 0) return 0;
+      commit({ coins: s.coins + coins, kingdom: state }, true);
+      return coins;
+    },
+
+    setKingdomTheme: (theme) => {
+      const s = get();
+      commit({ kingdom: K.setTheme(s.kingdom, theme) }, true);
     },
 
     syncMissions: () => {

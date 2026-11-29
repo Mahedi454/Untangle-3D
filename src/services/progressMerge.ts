@@ -1,3 +1,4 @@
+import { kingdomPoints } from '../engine/kingdomEngine';
 import type { LevelResult } from '../types/level.types';
 import type { ProgressData } from '../types/user.types';
 
@@ -98,6 +99,9 @@ export function mergeProgress(local: ProgressData, remote: ProgressData): Progre
     avatar: local.avatar,
     noHintSolves: Math.max(local.noHintSolves, remote.noHintSolves),
     missions: mergeMissions(local.missions, remote.missions),
+    // The kingdom is a spatial layout, so take the more advanced one instead of mixing two.
+    kingdom:
+      kingdomPoints(remote.kingdom) > kingdomPoints(local.kingdom) ? remote.kingdom : local.kingdom,
     totalPlaytime: Math.max(local.totalPlaytime, remote.totalPlaytime),
     totalMoves: Math.max(local.totalMoves, remote.totalMoves),
     totalPuzzlesSolved: Math.max(local.totalPuzzlesSolved, remote.totalPuzzlesSolved),
