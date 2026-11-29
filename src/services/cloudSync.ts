@@ -3,7 +3,6 @@ import { ensureSession, isBackendConfigured, supabase } from '../api/supabase';
 import { pickProgress, useProgressStore } from '../store/progressStore';
 import { mergeProgress } from './progressMerge';
 import { sanitizeProgress } from './storageService';
-import { parseClaimResponse } from './usernameService';
 
 /** True once the startup sync finished (or was skipped / timed out), so routing can proceed. */
 export const useSyncStatus = create<{ done: boolean }>(() => ({ done: !isBackendConfigured }));
@@ -12,31 +11,27 @@ export const useSyncStatus = create<{ done: boolean }>(() => ({ done: !isBackend
 const IDENTITY_TIMEOUT_MS = 2500;
 const PUSH_DEBOUNCE_MS = 8000;
 
-async function syncUsername(uid: string): Promise<void> {
-  if (!supabase) return;
+/**
+ * Makes the local username match the account. Returns true when the account was checked.
+ * - Account already has a name on the server: adopt it.
+ * - No name yet: the player must choose one. A name typed before this account existed is kept only
+ *   as a suggestion (it is NOT registered automatically), so the username screen is shown.
+ */
+async function syncUsername(uid: string): Promise<boolean> {
+  if (!supabase) return false;
   const progress = useProgressStore.getState();
   const { data, error } = await supabase
     .from('profiles')
     .select('username')
     .eq('user_id', uid)
     .maybeSingle();
-  if (error) return;
+  if (error) return false;
   if (data?.username) {
     progress.setServerUsername(data.username);
-    return;
+    return true;
   }
-  if (progress.usernameLocked) {
-    // This device chose a name before online accounts existed: try to register it now.
-    const { data: res, error: rpcError } = await supabase.rpc('claim_username', {
-      p_username: progress.playerName,
-    });
-    if (rpcError) return;
-    const claim = parseClaimResponse(res);
-    if (claim.ok) progress.setServerUsername(claim.username);
-    else if (claim.error === 'taken' || claim.error === 'reserved' || claim.error === 'chars') {
-      progress.releaseUsername();
-    }
-  }
+  if (progress.usernameLocked) progress.releaseUsername();
+  return true;
 }
 
 async function pullAndMerge(uid: string): Promise<void> {
@@ -67,10 +62,10 @@ export async function pushSave(): Promise<boolean> {
 }
 
 /** Quick part: who is this player (username). Needed before choosing the next screen. */
-async function syncIdentity(): Promise<string | null> {
+async function syncIdentity(): Promise<{ uid: string | null; confirmed: boolean }> {
   const uid = await ensureSession();
-  if (uid) await syncUsername(uid);
-  return uid;
+  if (!uid) return { uid: null, confirmed: false };
+  return { uid, confirmed: await syncUsername(uid) };
 }
 
 /** Slow part: merge and upload the save. Runs in the background after the player is routed. */
@@ -96,21 +91,27 @@ function installAutoPush(): void {
 }
 
 /**
- * Syncs the signed-in account: registers/loads the username, merges the cloud save and
- * uploads it, then keeps uploading changes (debounced). Does nothing without a session.
- * Called at app start and right after a successful sign-in.
+ * Syncs the signed-in account: checks the username, merges the cloud save and uploads it, then keeps
+ * uploading changes (debounced). Does nothing without a session. Called at app start and right
+ * after sign-in. Resolves to true when the account's username was confirmed with the server.
  */
-export async function syncAccount(): Promise<void> {
+export async function syncAccount(options?: { identityTimeoutMs?: number }): Promise<boolean> {
   if (!isBackendConfigured) {
     useSyncStatus.setState({ done: true });
-    return;
+    return false;
   }
+  const timeoutMs = options?.identityTimeoutMs ?? IDENTITY_TIMEOUT_MS;
   let uid: string | null = null;
+  let confirmed = false;
   try {
-    uid = await Promise.race([
+    const res = await Promise.race([
       syncIdentity(),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), IDENTITY_TIMEOUT_MS)),
+      new Promise<{ uid: null; confirmed: false }>((resolve) =>
+        setTimeout(() => resolve({ uid: null, confirmed: false }), timeoutMs),
+      ),
     ]);
+    uid = res.uid;
+    confirmed = res.confirmed;
   } catch (error) {
     console.warn('[cloud] identity sync failed', error);
   } finally {
@@ -121,6 +122,7 @@ export async function syncAccount(): Promise<void> {
     installAutoPush();
     void syncData(id).catch((error) => console.warn('[cloud] data sync failed', error));
   }
+  return confirmed;
 }
 
 export const startCloudSync = syncAccount;

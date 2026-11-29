@@ -26,6 +26,7 @@ const ERROR_KEYS: Record<UsernameError, TranslationKey> = {
   chars: 'usernameChars',
   reserved: 'usernameReserved',
   taken: 'usernameTaken',
+  cooldown: 'usernameCooldown',
   network: 'usernameNetwork',
 };
 
@@ -35,7 +36,8 @@ export default function UsernameScreen() {
   const theme = useTheme();
   const router = useRouter();
   const chooseUsername = useProgressStore((s) => s.chooseUsername);
-  const [name, setName] = useState('');
+  const suggestion = useProgressStore.getState().playerName;
+  const [name, setName] = useState(suggestion !== 'Player' ? suggestion : '');
   const [error, setError] = useState<UsernameError | null>(null);
   const [busy, setBusy] = useState(false);
 

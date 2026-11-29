@@ -26,3 +26,21 @@ describe('username', () => {
     expect(useProgressStore.getState().usernameLocked).toBe(true);
   });
 });
+
+describe('changing the username', () => {
+  it('renames an existing username locally and keeps it locked', async () => {
+    await useProgressStore.getState().resetProgress();
+    await useProgressStore.getState().chooseUsername('First_1');
+    const r = await useProgressStore.getState().renameUser('Second_2');
+    expect(r).toEqual({ ok: true, username: 'Second_2' });
+    expect(useProgressStore.getState().playerName).toBe('Second_2');
+    expect(useProgressStore.getState().usernameLocked).toBe(true);
+  });
+
+  it('rejects an invalid new name and keeps the old one', async () => {
+    await useProgressStore.getState().renameUser('Keep_Me');
+    const r = await useProgressStore.getState().renameUser('x');
+    expect(r.ok).toBe(false);
+    expect(useProgressStore.getState().playerName).toBe('Keep_Me');
+  });
+});

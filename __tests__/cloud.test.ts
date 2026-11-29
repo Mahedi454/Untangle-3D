@@ -22,6 +22,13 @@ describe('parseClaimResponse', () => {
     });
   });
 
+  it('maps the cooldown from change_username', () => {
+    expect(parseClaimResponse({ ok: false, error: 'cooldown' })).toEqual({
+      ok: false,
+      error: 'cooldown',
+    });
+  });
+
   it('treats malformed or auth responses as a network problem', () => {
     expect(parseClaimResponse(null)).toEqual({ ok: false, error: 'network' });
     expect(parseClaimResponse({ ok: false, error: 'auth' })).toEqual({

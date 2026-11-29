@@ -3,7 +3,7 @@ import { ACHIEVEMENTS } from '../constants/achievements';
 import { TOTAL_LEVELS } from '../constants/levels';
 import { analyticsService } from '../services/analyticsService';
 import { createDefaultProgress, storageService } from '../services/storageService';
-import { claimUsername, type ClaimResult } from '../services/usernameService';
+import { changeUsername, claimUsername, type ClaimResult } from '../services/usernameService';
 import type { LevelResult } from '../types/level.types';
 import type { ProgressData } from '../types/user.types';
 import { dateKey } from '../utils/formatting';
@@ -21,14 +21,16 @@ interface ProgressState extends ProgressData {
   addCoins: (amount: number) => void;
   spendCoins: (amount: number) => boolean;
   addPlaytime: (seconds: number) => void;
-  /** Sets the permanent username (only possible once). */
+  /** Sets the first username of an account. */
   chooseUsername: (name: string) => Promise<ClaimResult>;
+  /** Changes an existing username (server enforces uniqueness and a 30-day cooldown). */
+  renameUser: (name: string) => Promise<ClaimResult>;
   setOnboardingDone: () => void;
   resetProgress: () => Promise<void>;
   clearNewUnlocks: () => void;
   /** Replaces local data with a merged cloud copy and persists it. */
   applyRemote: (data: ProgressData) => void;
-  /** Adopts the username stored on the server (permanent). */
+  /** Adopts the username stored on the server. */
   setServerUsername: (name: string) => void;
   /** The server rejected this device's name (taken); the player must choose again. */
   releaseUsername: () => void;
@@ -223,6 +225,12 @@ export const useProgressStore = create<ProgressState>((set, get) => {
     chooseUsername: async (name) => {
       if (get().usernameLocked) return { ok: true, username: get().playerName };
       const result = await claimUsername(name);
+      if (result.ok) commit({ playerName: result.username, usernameLocked: true }, true);
+      return result;
+    },
+
+    renameUser: async (name) => {
+      const result = await changeUsername(name);
       if (result.ok) commit({ playerName: result.username, usernameLocked: true }, true);
       return result;
     },

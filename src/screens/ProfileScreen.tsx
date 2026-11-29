@@ -1,17 +1,21 @@
 import { useRouter } from 'expo-router';
-import { BarChart3, ChevronRight, Settings, Trophy } from 'lucide-react-native';
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BarChart3, ChevronRight, Pencil, Settings, Trophy } from 'lucide-react-native';
+import { useState, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CoinBadge } from '../components/common/CoinBadge';
+import { CustomButton } from '../components/common/CustomButton';
 import { GlassCard } from '../components/common/GlassCard';
+import { Modal } from '../components/common/Modal';
 import { PressableScale } from '../components/common/PressableScale';
 import { AppHeader } from '../components/layout/AppHeader';
 import { BottomNavigation } from '../components/layout/BottomNavigation';
 import { Screen } from '../components/layout/Screen';
 import { Brand } from '../constants/colors';
+import type { TranslationKey } from '../constants/i18n';
 import { Fonts, Typography } from '../constants/typography';
 import { useT, useTheme } from '../hooks/useGame';
 import { useGameProgress } from '../hooks/useGameProgress';
+import { USERNAME_MAX, validateUsername, type UsernameError } from '../services/usernameService';
 import { useProgressStore } from '../store/progressStore';
 import { formatNumber, formatPlaytime } from '../utils/formatting';
 
@@ -57,12 +61,51 @@ function LinkRow({
 }
 
 /** Profile tab: real data from this device; hub for achievements, statistics and settings. */
+const ERROR_KEYS: Record<UsernameError, TranslationKey> = {
+  length: 'usernameLength',
+  chars: 'usernameChars',
+  reserved: 'usernameReserved',
+  taken: 'usernameTaken',
+  cooldown: 'usernameCooldown',
+  network: 'usernameNetwork',
+};
+
 export default function ProfileScreen() {
   const t = useT();
   const theme = useTheme();
   const router = useRouter();
   const progress = useGameProgress();
   const p = useProgressStore();
+  const renameUser = useProgressStore((st) => st.renameUser);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [error, setError] = useState<UsernameError | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const format = draft.length > 0 ? validateUsername(draft) : null;
+  const shownError = error ?? format;
+  const canSave = draft.length > 0 && format === null && !busy;
+
+  const openEditor = () => {
+    setDraft(progress.playerName);
+    setError(null);
+    setEditing(true);
+  };
+
+  const save = async () => {
+    if (!canSave) return;
+    setBusy(true);
+    const result = await renameUser(draft);
+    setBusy(false);
+    if (result.ok) {
+      setEditing(false);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } else {
+      setError(result.error);
+    }
+  };
 
   return (
     <Screen>
@@ -76,9 +119,25 @@ export default function ProfileScreen() {
           <View style={[styles.avatar, { backgroundColor: Brand.primary }]}>
             <Text style={styles.avatarText}>{progress.playerName.slice(0, 1).toUpperCase()}</Text>
           </View>
-          <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
-            {progress.playerName}
-          </Text>
+          <View style={styles.nameRow}>
+            <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
+              {progress.playerName}
+            </Text>
+            <PressableScale
+              onPress={openEditor}
+              accessibilityRole="button"
+              accessibilityLabel={t('editUsername')}
+              style={[
+                styles.editBtn,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <Pencil size={16} color={theme.text} />
+            </PressableScale>
+          </View>
+          {saved ? (
+            <Text style={[styles.saved, { color: Brand.success }]}>{t('usernameUpdated')}</Text>
+          ) : null}
           <Text style={[styles.sub, { color: theme.textMuted }]}>
             {t('level')} {progress.currentLevel} · {formatNumber(progress.totalScore)} {t('score')}
           </Text>
@@ -112,6 +171,77 @@ export default function ProfileScreen() {
         />
       </ScrollView>
       <BottomNavigation active="profile" />
+      <Modal visible={editing} onRequestClose={() => setEditing(false)}>
+        <Text style={[Typography.heading, { color: theme.text }]}>{t('editUsername')}</Text>
+
+        <Text style={[Typography.caption, { color: theme.textMuted, marginTop: 6 }]}>
+          {t('changeLimitInfo')}
+        </Text>
+
+        <TextInput
+          value={draft}
+
+          onChangeText={(v) => {
+            setError(null);
+
+            setDraft(v.replace(/\s/g, ''));
+          }}
+
+          maxLength={USERNAME_MAX}
+
+          autoCapitalize="none"
+
+          autoCorrect={false}
+
+          autoFocus
+
+          placeholder={t('newUsername')}
+
+          placeholderTextColor={theme.textMuted}
+
+          accessibilityLabel={t('newUsername')}
+
+          style={[
+            styles.input,
+
+            {
+              color: theme.text,
+
+              backgroundColor: theme.surface,
+
+              borderColor: shownError ? Brand.danger : theme.border,
+            },
+          ]}
+        />
+
+        <Text style={[styles.error, { color: Brand.danger }]}>
+          {shownError ? t(ERROR_KEYS[shownError]) : ' '}
+        </Text>
+
+        <View style={styles.modalRow}>
+          <CustomButton
+            label={t('cancel')}
+
+            variant="ghost"
+
+            ghostColor={theme.textMuted}
+
+            onPress={() => setEditing(false)}
+          />
+
+          <CustomButton
+            label={t('confirmUsername')}
+
+            variant="success"
+
+            loading={busy}
+
+            disabled={!canSave}
+
+            onPress={save}
+          />
+        </View>
+      </Modal>
     </Screen>
   );
 }
@@ -127,7 +257,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 38 },
-  name: { ...Typography.title },
+  name: { ...Typography.title, flexShrink: 1 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: '100%' },
+  editBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  saved: { ...Typography.caption },
+  input: {
+    borderWidth: 2,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginTop: 12,
+    ...Typography.subheading,
+  },
+  error: { ...Typography.caption, marginTop: 6, minHeight: 18 },
+  modalRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 8 },
   sub: { ...Typography.body },
   statsCard: { gap: 14 },
   statRow: { flexDirection: 'row', gap: 12 },

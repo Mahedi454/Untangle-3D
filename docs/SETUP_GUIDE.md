@@ -17,7 +17,8 @@ game still runs fully offline (no sign-in screen).
 ## Part 2 – Create the tables
 
 1. **SQL Editor > New query**, paste all of `supabase/migrations/0001_init.sql`, click **Run**.
-2. Check **Table Editor**: `profiles`, `cloud_saves`, `reserved_usernames`.
+2. Do the same with `supabase/migrations/0002_change_username.sql` (lets players change their username once every 30 days).
+3. Check **Table Editor**: `profiles`, `cloud_saves`, `reserved_usernames`.
 
 ## Part 3 – Turn on email codes
 

@@ -94,14 +94,15 @@ export default function LoginScreen() {
       return;
     }
     // Load the account's username before choosing the next screen; the save syncs in the background.
-    await syncAccount();
+    const confirmed = await syncAccount({ identityTimeoutMs: 10000 });
     const p = useProgressStore.getState();
     router.replace(
       nextRoute({
         onboardingDone: p.onboardingDone,
         backendConfigured: true,
         signedIn: true,
-        usernameLocked: p.usernameLocked,
+        // If the server could not be asked, show the username step: claiming returns an existing name.
+        usernameLocked: confirmed && p.usernameLocked,
       }),
     );
   };

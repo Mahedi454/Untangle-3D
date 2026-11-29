@@ -3,7 +3,7 @@ import { ensureSession, isBackendConfigured, supabase } from '../api/supabase';
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 16;
 
-export type UsernameError = 'length' | 'chars' | 'reserved' | 'taken' | 'network';
+export type UsernameError = 'length' | 'chars' | 'reserved' | 'taken' | 'cooldown' | 'network';
 
 const RESERVED = new Set([
   'admin',
@@ -45,6 +45,8 @@ export function parseClaimResponse(data: unknown): ClaimResult {
       return { ok: false, error: 'taken' };
     case 'reserved':
       return { ok: false, error: 'reserved' };
+    case 'cooldown':
+      return { ok: false, error: 'cooldown' };
     case 'invalid':
       return { ok: false, error: 'chars' };
     default:
@@ -70,6 +72,29 @@ export async function claimUsername(name: string): Promise<ClaimResult> {
   if (!uid) return { ok: false, error: 'network' };
   try {
     const { data, error: rpcError } = await supabase.rpc('claim_username', {
+      p_username: username,
+    });
+    if (rpcError) return { ok: false, error: 'network' };
+    return parseClaimResponse(data);
+  } catch {
+    return { ok: false, error: 'network' };
+  }
+}
+
+/**
+ * Changes the username of a signed-in account (server: once every 30 days, still unique).
+ * Without a backend the change is applied locally with no cooldown.
+ */
+export async function changeUsername(name: string): Promise<ClaimResult> {
+  const error = validateUsername(name);
+  if (error) return { ok: false, error };
+  const username = name.trim();
+  if (!isBackendConfigured || !supabase) return { ok: true, username };
+
+  const uid = await ensureSession();
+  if (!uid) return { ok: false, error: 'network' };
+  try {
+    const { data, error: rpcError } = await supabase.rpc('change_username', {
       p_username: username,
     });
     if (rpcError) return { ok: false, error: 'network' };
