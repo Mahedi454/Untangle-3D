@@ -1,4 +1,4 @@
-import { Clock, Footprints, Heart, RotateCcw, Sparkles } from 'lucide-react-native';
+import { Clock, Footprints, Heart, RotateCcw, Sparkles, Timer } from 'lucide-react-native';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
@@ -214,10 +214,42 @@ export function DefeatModal({ onExit }: { onExit: () => void }) {
   const status = useGameStore((s) => s.status);
   const mode = useGameStore((s) => s.mode);
   const endless = useGameStore((s) => s.endless);
+  const level = useGameStore((s) => s.level);
   const retry = useGameStore((s) => s.retryEndlessRound);
-  const visible = status === 'lost' && mode === 'endless';
+  const restart = useGameStore((s) => s.restart);
+  const visible = status === 'lost';
   const score = useCountUp(visible ? endless.score : 0, 900, 200);
   if (!visible) return <Modal visible={false}>{null}</Modal>;
+
+  if (mode !== 'endless') {
+    return (
+      <Modal visible dismissable={false}>
+        <View style={styles.center}>
+          <Timer size={34} color={Brand.danger} />
+          <Text style={[styles.title, { color: Brand.danger }]}>{t('timeUp')}</Text>
+          <Text style={[styles.sub, { color: theme.textMuted }]}>
+            {mode === 'daily' ? t('dailyChallenge') : `${t('level')} ${level}`}
+          </Text>
+          <View style={styles.buttons}>
+            <CustomButton
+              label={t('retry')}
+              variant="success"
+              size="lg"
+              fullWidth
+              icon={<RotateCcw size={20} color="#fff" />}
+              onPress={restart}
+            />
+            <CustomButton
+              label={t('menu')}
+              variant="ghost"
+              ghostColor={theme.textMuted}
+              onPress={onExit}
+            />
+          </View>
+        </View>
+      </Modal>
+    );
+  }
 
   return (
     <Modal visible dismissable={false}>

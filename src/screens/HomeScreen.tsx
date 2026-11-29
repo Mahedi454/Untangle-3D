@@ -59,6 +59,7 @@ export default function HomeScreen() {
             </Text>
           </View>
         </View>
+        <View style={styles.spacer} />
         <CoinBadge amount={progress.coins} />
         <IconButton
           size={44}
@@ -176,7 +177,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 6 },
   profile: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -185,10 +186,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 999,
     borderWidth: 1,
-    flex: 1,
+    flexShrink: 1,
     minWidth: 0,
+    paddingRight: 16,
   },
   profileText: { flexShrink: 1 },
+  spacer: { flex: 1 },
   avatar: {
     width: 36,
     height: 36,
@@ -200,8 +203,8 @@ const styles = StyleSheet.create({
   avatarText: { color: '#fff', fontWeight: '900', fontSize: 17 },
   name: { ...Typography.subheading },
   meta: { ...Typography.caption },
-  scroll: { paddingBottom: 16, gap: 18 },
-  logo: { alignItems: 'center', paddingTop: 12, paddingBottom: 4 },
+  scroll: { paddingBottom: 24, gap: 18 },
+  logo: { alignItems: 'center', paddingTop: 20, paddingBottom: 8 },
   scoreCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   scoreText: { flex: 1, gap: 2 },
   scoreLabel: {

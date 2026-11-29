@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { GameConfig } from '../constants/gameConfig';
-import { TOTAL_LEVELS } from '../constants/levels';
+import { TOTAL_LEVELS, getBand } from '../constants/levels';
 import {
   getDailyConfig,
   getEndlessConfig,
@@ -243,6 +243,14 @@ export const useGameStore = create<GameState>((set, get) => {
     fx('victory', 'success');
   };
 
+  /** Level / daily run: the countdown reached zero before the puzzle was solved. */
+  const onRunOutOfTime = () => {
+    flushPlaytime();
+    clearHint();
+    set({ status: 'lost', elapsed: get().timeLimit });
+    fx('fail', 'warning');
+  };
+
   const onTimeout = () => {
     const s = get();
     flushPlaytime();
@@ -286,10 +294,17 @@ export const useGameStore = create<GameState>((set, get) => {
       const level = Math.min(TOTAL_LEVELS, Math.max(1, Math.floor(levelNumber)));
       const def = getLevelDefinition(level);
       analyticsService.track('level_start', { level });
-      load('level', def.config, def.seed, { level }, def.hints, {
-        parTime: def.parTime,
-        parMoves: def.parMoves,
-      });
+      load(
+        'level',
+        def.config,
+        def.seed,
+        { level, timeLimit: getBand(def.difficulty).timeLimit },
+        def.hints,
+        {
+          parTime: def.parTime,
+          parMoves: def.parMoves,
+        },
+      );
     },
 
     startEndless: () => {
@@ -301,7 +316,13 @@ export const useGameStore = create<GameState>((set, get) => {
     startDaily: () => {
       analyticsService.track('daily_start');
       const config = getDailyConfig();
-      load('daily', config, hashString(`untangle-daily-${dateKey()}`), { level: 0 }, 3);
+      load(
+        'daily',
+        config,
+        hashString(`untangle-daily-${dateKey()}`),
+        { level: 0, timeLimit: getBand(config.difficulty).timeLimit },
+        3,
+      );
     },
 
     nextEndlessRound: () => {
@@ -362,7 +383,10 @@ export const useGameStore = create<GameState>((set, get) => {
       set({ elapsed });
       unsavedPlaytime += dt;
       if (unsavedPlaytime >= 15) flushPlaytime();
-      if (s.mode === 'endless' && s.timeLimit > 0 && elapsed >= s.timeLimit) onTimeout();
+      if (s.timeLimit > 0 && elapsed >= s.timeLimit) {
+        if (s.mode === 'endless') onTimeout();
+        else onRunOutOfTime();
+      }
     },
 
     grab: (nodeId) => {

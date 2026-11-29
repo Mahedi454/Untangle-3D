@@ -13,6 +13,8 @@ export interface DifficultyBand {
   scramble: [number, number];
   /** Seconds per node for a perfect time. */
   secondsPerNode: number;
+  /** Fixed countdown (seconds) for every level of this difficulty. */
+  timeLimit: number;
   color: string;
 }
 
@@ -27,6 +29,7 @@ export const DIFFICULTY_BANDS: DifficultyBand[] = [
     minCrossings: [1, 3],
     scramble: [0.2, 0.6],
     secondsPerNode: 6,
+    timeLimit: 120,
     color: '#28B99E',
   },
   {
@@ -39,6 +42,7 @@ export const DIFFICULTY_BANDS: DifficultyBand[] = [
     minCrossings: [3, 6],
     scramble: [0.5, 0.8],
     secondsPerNode: 6.5,
+    timeLimit: 180,
     color: '#4DA8FF',
   },
   {
@@ -51,6 +55,7 @@ export const DIFFICULTY_BANDS: DifficultyBand[] = [
     minCrossings: [6, 12],
     scramble: [1, 1],
     secondsPerNode: 7,
+    timeLimit: 300,
     color: '#FFB020',
   },
   {
@@ -63,6 +68,7 @@ export const DIFFICULTY_BANDS: DifficultyBand[] = [
     minCrossings: [12, 20],
     scramble: [1, 1],
     secondsPerNode: 7.5,
+    timeLimit: 480,
     color: '#EE72AD',
   },
   {
@@ -75,6 +81,7 @@ export const DIFFICULTY_BANDS: DifficultyBand[] = [
     minCrossings: [20, 40],
     scramble: [1, 1],
     secondsPerNode: 8,
+    timeLimit: 600,
     color: '#FA5376',
   },
 ];
