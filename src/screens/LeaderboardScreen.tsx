@@ -104,6 +104,6 @@ const styles = StyleSheet.create({
   rankText: { ...Typography.number },
   body: { flex: 1, gap: 2 },
   name: { ...Typography.subheading },
-  meta: { ...Typography.caption, fontWeight: '500' },
+  meta: { ...Typography.caption },
   score: { ...Typography.number },
 });

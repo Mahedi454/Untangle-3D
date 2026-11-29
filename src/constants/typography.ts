@@ -1,21 +1,25 @@
-import { Platform, type TextStyle } from 'react-native';
+import type { TextStyle } from 'react-native';
 
-const family = Platform.select({
-  ios: 'Avenir Next',
-  android: 'sans-serif-medium',
-  default: 'System',
-});
+/** Font family names registered in app/_layout.tsx (Poppins for headings, Inter for body). */
+export const Fonts = {
+  heading: 'Poppins_700Bold',
+  headingExtra: 'Poppins_800ExtraBold',
+  headingSemi: 'Poppins_600SemiBold',
+  body: 'Inter_500Medium',
+  bodySemi: 'Inter_600SemiBold',
+  bodyBold: 'Inter_700Bold',
+} as const;
 
-export const Typography: Record<
-  'display' | 'title' | 'heading' | 'subheading' | 'body' | 'caption' | 'button' | 'number',
-  TextStyle
-> = {
-  display: { fontFamily: family, fontSize: 40, fontWeight: '900', letterSpacing: 1 },
-  title: { fontFamily: family, fontSize: 28, fontWeight: '800' },
-  heading: { fontFamily: family, fontSize: 22, fontWeight: '800' },
-  subheading: { fontFamily: family, fontSize: 17, fontWeight: '700' },
-  body: { fontFamily: family, fontSize: 15, fontWeight: '500' },
-  caption: { fontFamily: family, fontSize: 12, fontWeight: '600' },
-  button: { fontFamily: family, fontSize: 18, fontWeight: '800', letterSpacing: 0.5 },
-  number: { fontFamily: family, fontSize: 20, fontWeight: '800' },
+export type TypographyKey =
+  'display' | 'title' | 'heading' | 'subheading' | 'body' | 'caption' | 'button' | 'number';
+
+export const Typography: Record<TypographyKey, TextStyle> = {
+  display: { fontFamily: Fonts.headingExtra, fontSize: 38, letterSpacing: 1 },
+  title: { fontFamily: Fonts.headingExtra, fontSize: 26 },
+  heading: { fontFamily: Fonts.heading, fontSize: 21 },
+  subheading: { fontFamily: Fonts.headingSemi, fontSize: 16 },
+  body: { fontFamily: Fonts.body, fontSize: 14 },
+  caption: { fontFamily: Fonts.bodySemi, fontSize: 12 },
+  button: { fontFamily: Fonts.heading, fontSize: 17, letterSpacing: 0.4 },
+  number: { fontFamily: Fonts.headingExtra, fontSize: 20 },
 };

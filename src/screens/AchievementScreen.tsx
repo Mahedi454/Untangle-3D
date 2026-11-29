@@ -14,7 +14,6 @@ import { CoinIcon } from '../components/common/CoinBadge';
 import { GlassCard } from '../components/common/GlassCard';
 import { ProgressBar } from '../components/common/ProgressBar';
 import { AppHeader } from '../components/layout/AppHeader';
-import { BottomNavigation } from '../components/layout/BottomNavigation';
 import { Screen } from '../components/layout/Screen';
 import { ACHIEVEMENTS, type AchievementDef } from '../constants/achievements';
 import { Brand } from '../constants/colors';
@@ -101,7 +100,6 @@ export default function AchievementScreen() {
           />
         ))}
       </ScrollView>
-      <BottomNavigation active="achievements" />
     </Screen>
   );
 }
@@ -120,10 +118,10 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 3 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: { ...Typography.subheading, flexShrink: 1 },
-  desc: { ...Typography.caption, fontWeight: '500' },
+  desc: { ...Typography.caption },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
   bar: { flex: 1 },
   count: { ...Typography.caption, minWidth: 44, textAlign: 'right' },
   reward: { alignItems: 'center', gap: 2 },
-  rewardText: { ...Typography.caption, fontWeight: '800' },
+  rewardText: { ...Typography.caption },
 });

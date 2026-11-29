@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
   titleWrap: { flex: 1, alignItems: 'center', gap: 4 },
   title: { ...Typography.heading },
   chip: { paddingHorizontal: 12, paddingVertical: 2, borderRadius: 999 },
-  chipText: { color: '#fff', ...Typography.caption, fontWeight: '800' },
+  chipText: { color: '#fff', ...Typography.caption },
   hud: {
     flexDirection: 'row',
     alignItems: 'center',

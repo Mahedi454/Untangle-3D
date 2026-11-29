@@ -1,5 +1,5 @@
 import { useRouter, type Href } from 'expo-router';
-import { Gamepad2, Home, Settings, Trophy, BarChart3 } from 'lucide-react-native';
+import { Castle, Gamepad2, Home, Swords, User } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brand } from '../../constants/colors';
@@ -9,14 +9,14 @@ import { useT, useTheme } from '../../hooks/useGame';
 import { useSound } from '../../hooks/useSound';
 import { PressableScale } from '../common/PressableScale';
 
-export type NavTab = 'home' | 'modes' | 'achievements' | 'statistics' | 'settings';
+export type NavTab = 'home' | 'modes' | 'kingdom' | 'compete' | 'profile';
 
 const TABS: { id: NavTab; label: TranslationKey; icon: typeof Home; href: Href }[] = [
   { id: 'home', label: 'home', icon: Home, href: '/home' },
   { id: 'modes', label: 'play', icon: Gamepad2, href: '/modes' },
-  { id: 'achievements', label: 'awards', icon: Trophy, href: '/achievements' },
-  { id: 'statistics', label: 'stats', icon: BarChart3, href: '/statistics' },
-  { id: 'settings', label: 'settings', icon: Settings, href: '/settings' },
+  { id: 'kingdom', label: 'kingdom', icon: Castle, href: '/kingdom' },
+  { id: 'compete', label: 'compete', icon: Swords, href: '/compete' },
+  { id: 'profile', label: 'profile', icon: User, href: '/profile' },
 ];
 
 export function BottomNavigation({ active }: { active: NavTab }) {

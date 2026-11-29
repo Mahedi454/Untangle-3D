@@ -1,17 +1,35 @@
+/** UNTANGLE 3D palette. Names are kept stable; values follow the premium navy/purple/cyan/gold system. */
 export const Brand = {
-  primary: '#7653DC',
-  primaryLight: '#9B7DF0',
-  primaryDark: '#5638B5',
-  secondary: '#EE72AD',
-  secondaryDark: '#D24F8F',
-  accent: '#FFD166',
-  accentDark: '#F2B33D',
-  success: '#28B99E',
-  successDark: '#1C9A83',
-  danger: '#FA5376',
-  dangerDark: '#D8365A',
+  primary: '#6C4BFF',
+  primaryLight: '#9B7BFF',
+  primaryDark: '#4F33D6',
+  /** Coral pink: special events, premium accents. */
+  secondary: '#FF6B9A',
+  secondaryDark: '#E04D7E',
+  /** Golden yellow: coins, rewards, achievements. */
+  accent: '#FFC857',
+  accentDark: '#F0A92E',
+  /** Mint green: success, completion. */
+  success: '#36D99A',
+  successDark: '#22B67B',
+  danger: '#FF647C',
+  dangerDark: '#E0435D',
+  /** Electric blue: interactive puzzle elements. */
+  blue: '#36B8FF',
+  blueDark: '#1E94D8',
+  /** Aqua cyan: secondary highlights and progress. */
+  cyan: '#45E6D2',
   white: '#FFFFFF',
   black: '#000000',
+} as const;
+
+/** Gradient presets used across buttons, bars and cards. */
+export const Gradients = {
+  primary: ['#6C4BFF', '#36B8FF'],
+  progress: ['#36B8FF', '#45E6D2'],
+  coin: ['#FFC857', '#FF9F43'],
+  premium: ['#6C4BFF', '#FF6B9A'],
+  success: ['#45E6D2', '#36D99A'],
 } as const;
 
 export interface Theme {
@@ -31,38 +49,38 @@ export interface Theme {
   shadow: string;
 }
 
-export const lightTheme: Theme = {
-  dark: false,
-  background: '#F5F2FF',
-  backgroundGradient: ['#F5F2FF', '#E9E1FF', '#FBE6F1'],
-  surface: 'rgba(255,255,255,0.75)',
-  surfaceStrong: '#FFFFFF',
-  card: '#FFFFFF',
-  border: 'rgba(118,83,220,0.18)',
-  text: '#2A2352',
-  textMuted: '#7B7599',
-  boardBackground: ['#FFFFFF', '#EFE9FF'],
-  boardGrid: 'rgba(118,83,220,0.08)',
-  edge: '#5A4A9A',
-  edgeShadow: 'rgba(42,35,82,0.18)',
-  shadow: '#4B3A9E',
-};
-
 export const darkTheme: Theme = {
   dark: true,
-  background: '#17152B',
-  backgroundGradient: ['#17152B', '#211D40', '#2C1F45'],
-  surface: 'rgba(255,255,255,0.08)',
-  surfaceStrong: '#262245',
-  card: '#262245',
-  border: 'rgba(255,255,255,0.12)',
-  text: '#F3F0FF',
-  textMuted: '#A59FC7',
-  boardBackground: ['#2B2750', '#1E1B3A'],
-  boardGrid: 'rgba(255,255,255,0.06)',
-  edge: '#B9AEE8',
-  edgeShadow: 'rgba(0,0,0,0.4)',
+  background: '#10152B',
+  backgroundGradient: ['#10152B', '#151B38', '#1B1740'],
+  surface: '#252F50',
+  surfaceStrong: '#1B2340',
+  card: '#1B2340',
+  border: 'rgba(183,193,220,0.14)',
+  text: '#FFFFFF',
+  textMuted: '#B7C1DC',
+  boardBackground: ['#252F50', '#1B2340'],
+  boardGrid: 'rgba(183,193,220,0.07)',
+  edge: '#36B8FF',
+  edgeShadow: 'rgba(0,0,0,0.45)',
   shadow: '#000000',
+};
+
+export const lightTheme: Theme = {
+  dark: false,
+  background: '#F3F5FF',
+  backgroundGradient: ['#F3F5FF', '#E8E9FF', '#F8E9F6'],
+  surface: 'rgba(108,75,255,0.07)',
+  surfaceStrong: '#FFFFFF',
+  card: '#FFFFFF',
+  border: 'rgba(108,75,255,0.16)',
+  text: '#10152B',
+  textMuted: '#5C6788',
+  boardBackground: ['#FFFFFF', '#E9ECFF'],
+  boardGrid: 'rgba(108,75,255,0.08)',
+  edge: '#2A8FD8',
+  edgeShadow: 'rgba(16,21,43,0.16)',
+  shadow: '#3B2FA0',
 };
 
 /** Soft lighten/darken helpers for gradient highlights on nodes and buttons. */

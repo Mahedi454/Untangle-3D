@@ -7,7 +7,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { Brand } from '../../constants/colors';
+import { Gradients } from '../../constants/colors';
 import { useTheme } from '../../hooks/useGame';
 
 interface Props {
@@ -18,12 +18,7 @@ interface Props {
   style?: StyleProp<ViewStyle>;
 }
 
-export function ProgressBar({
-  progress,
-  height = 12,
-  colors = [Brand.secondary, Brand.primary],
-  style,
-}: Props) {
+export function ProgressBar({ progress, height = 12, colors = Gradients.progress, style }: Props) {
   const theme = useTheme();
   const value = useSharedValue(0);
   useEffect(() => {

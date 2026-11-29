@@ -26,6 +26,7 @@ const ERROR_KEYS: Record<UsernameError, TranslationKey> = {
   chars: 'usernameChars',
   reserved: 'usernameReserved',
   taken: 'usernameTaken',
+  network: 'usernameNetwork',
 };
 
 /** One-time, permanent username creation. */

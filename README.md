@@ -112,3 +112,20 @@ src/constants   colours, typography, spacing, level bands, i18n, achievements
 __tests__       Jest tests
 scripts         sound generator
 ```
+
+## Online services (Supabase + email code sign-in)
+
+The game works fully offline when no Supabase project is configured (no sign-in screen then).
+With a project configured, players sign in with their **email and a 6-digit code**; progress, username
+and rewards belong to that account, so a new phone or a reinstall restores everything.
+
+Full step-by-step instructions (project, SQL, email template with the code, SMTP, `.env`, testing):
+**[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)**.
+
+Short version: create a Supabase project, run `supabase/migrations/0001_init.sql`, put `{{ .Token }}`
+in the *Magic Link* and *Confirm signup* email templates, fill `.env` (see `.env.example`), restart with
+`npx expo start -c`.
+
+What is connected: email-code sign-in, atomic case-insensitive unique usernames (`claim_username`),
+cloud save merge/upload, sign-out (clears this device, the cloud copy stays). Not yet: server-validated
+rewards, leaderboards, guilds, the Wonder Project (see `docs/ARCHITECTURE.md`).

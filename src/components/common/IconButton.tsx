@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Fonts } from '../../constants/typography';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Brand } from '../../constants/colors';
 import { Typography } from '../../constants/typography';
@@ -99,6 +100,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#fff',
   },
-  badgeText: { color: '#fff', fontSize: 11, fontWeight: '900' },
+  badgeText: { color: '#fff', fontSize: 11, fontFamily: Fonts.headingExtra },
   caption: { ...Typography.caption },
 });

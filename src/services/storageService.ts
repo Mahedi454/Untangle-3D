@@ -15,7 +15,7 @@ export const defaultSettings: Settings = {
   sound: true,
   music: true,
   vibration: true,
-  theme: 'system',
+  theme: 'dark',
   language: 'en',
 };
 

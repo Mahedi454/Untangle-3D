@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 999,
   },
-  newBestText: { ...Typography.caption, color: '#4A3600', fontSize: 13, fontWeight: '900' },
+  newBestText: { ...Typography.caption, color: '#4A3600', fontSize: 13 },
   stats: { alignSelf: 'stretch', marginTop: 16, borderTopWidth: 1, paddingTop: 12, gap: 10 },
   statRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   statLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },

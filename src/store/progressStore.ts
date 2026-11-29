@@ -26,6 +26,14 @@ interface ProgressState extends ProgressData {
   setOnboardingDone: () => void;
   resetProgress: () => Promise<void>;
   clearNewUnlocks: () => void;
+  /** Replaces local data with a merged cloud copy and persists it. */
+  applyRemote: (data: ProgressData) => void;
+  /** Adopts the username stored on the server (permanent). */
+  setServerUsername: (name: string) => void;
+  /** The server rejected this device's name (taken); the player must choose again. */
+  releaseUsername: () => void;
+  /** Removes all player data from this device (used on sign-out; the cloud copy stays). */
+  wipeLocal: () => Promise<void>;
 }
 
 const DATA_KEYS: (keyof ProgressData)[] = [
@@ -233,5 +241,27 @@ export const useProgressStore = create<ProgressState>((set, get) => {
     },
 
     clearNewUnlocks: () => set({ newUnlocks: [] }),
+
+    applyRemote: (data) => {
+      set({ ...data });
+      scheduleSave(get, true);
+    },
+
+    setServerUsername: (name) => {
+      set({ playerName: name, usernameLocked: true });
+      scheduleSave(get, true);
+    },
+
+    wipeLocal: async () => {
+      const fresh = createDefaultProgress();
+      fresh.onboardingDone = true;
+      set({ ...fresh, newUnlocks: [] });
+      await storageService.saveProgress(pickProgress(get()));
+    },
+
+    releaseUsername: () => {
+      set({ playerName: 'Player', usernameLocked: false });
+      scheduleSave(get, true);
+    },
   };
 });

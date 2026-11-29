@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { Fonts } from '../constants/typography';
 import {
   Calendar,
   Check,
@@ -200,7 +201,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { color: '#fff', fontWeight: '900', fontSize: 17 },
+  avatarText: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 17 },
   name: { ...Typography.subheading },
   meta: { ...Typography.caption },
   scroll: { paddingBottom: 24, gap: 18 },
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
     color: '#4A3600',
     fontVariant: ['tabular-nums'],
   },
-  scoreSub: { ...Typography.caption, color: '#6B4C00', fontWeight: '500' },
+  scoreSub: { ...Typography.caption, color: '#6B4C00' },
   cards: { gap: 14, marginTop: 6 },
   modeCard: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 18 },
   cardBody: { flex: 1, gap: 6 },
@@ -235,5 +236,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  streakText: { fontWeight: '900', color: Brand.danger },
+  streakText: { fontFamily: Fonts.headingExtra, color: Brand.danger },
 });

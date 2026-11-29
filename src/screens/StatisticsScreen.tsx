@@ -4,7 +4,6 @@ import { CustomButton } from '../components/common/CustomButton';
 import { GlassCard } from '../components/common/GlassCard';
 import { ProgressBar } from '../components/common/ProgressBar';
 import { AppHeader } from '../components/layout/AppHeader';
-import { BottomNavigation } from '../components/layout/BottomNavigation';
 import { Screen } from '../components/layout/Screen';
 import { DIFFICULTY_BANDS, TOTAL_LEVELS } from '../constants/levels';
 import { Typography } from '../constants/typography';
@@ -94,7 +93,6 @@ export default function StatisticsScreen() {
           onPress={() => router.push('/leaderboard')}
         />
       </ScrollView>
-      <BottomNavigation active="statistics" />
     </Screen>
   );
 }

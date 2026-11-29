@@ -30,17 +30,23 @@ function Dot({ color, delay }: { color: string; delay: number }) {
   return <Animated.View style={[styles.dot, { backgroundColor: color }, style]} />;
 }
 
+export function LoadingDots() {
+  return (
+    <View style={styles.dots}>
+      <Dot color={Brand.primary} delay={0} />
+      <Dot color={Brand.secondary} delay={120} />
+      <Dot color={Brand.accent} delay={240} />
+      <Dot color={Brand.cyan} delay={360} />
+    </View>
+  );
+}
+
 /** Full-screen loading view shown while stored data is restored. */
 export function LoadingScreen({ label = 'Loading…' }: { label?: string }) {
   return (
     <LinearGradient colors={[...darkTheme.backgroundGradient]} style={styles.root}>
       <Text style={styles.title}>UNTANGLE 3D</Text>
-      <View style={styles.dots}>
-        <Dot color={Brand.primary} delay={0} />
-        <Dot color={Brand.secondary} delay={120} />
-        <Dot color={Brand.accent} delay={240} />
-        <Dot color={Brand.success} delay={360} />
-      </View>
+      <LoadingDots />
       <Text style={styles.label}>{label}</Text>
     </LinearGradient>
   );

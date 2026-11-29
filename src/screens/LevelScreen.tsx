@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { Fonts } from '../constants/typography';
 import { Lock } from 'lucide-react-native';
 import { memo, useCallback, useEffect, useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -257,7 +258,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
   },
-  tileNumber: { color: '#fff', fontSize: 22, fontWeight: '900' },
+  tileNumber: { color: '#fff', fontSize: 22, fontFamily: Fonts.headingExtra },
   ring: {
     position: 'absolute',
     top: -4,

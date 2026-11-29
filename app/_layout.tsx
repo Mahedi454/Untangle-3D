@@ -1,3 +1,10 @@
+import { Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
+import {
+  Poppins_600SemiBold,
+  Poppins_700Bold,
+  Poppins_800ExtraBold,
+  useFonts,
+} from '@expo-google-fonts/poppins';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
@@ -6,7 +13,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AchievementToast } from '../src/components/layout/AchievementToast';
 import { useBackgroundMusic } from '../src/hooks/useSound';
+import { startCloudSync } from '../src/services/cloudSync';
 import { analyticsService } from '../src/services/analyticsService';
+import { useAuthStore } from '../src/store/authStore';
 import { useProgressStore } from '../src/store/progressStore';
 import { useSettingsStore } from '../src/store/settingsStore';
 
@@ -17,12 +26,24 @@ export default function RootLayout() {
   const hydrateProgress = useProgressStore((s) => s.hydrate);
   const settingsReady = useSettingsStore((s) => s.hydrated);
   const progressReady = useProgressStore((s) => s.hydrated);
-  const ready = settingsReady && progressReady;
+  const [fontsLoaded, fontError] = useFonts({
+    Poppins_600SemiBold,
+    Poppins_700Bold,
+    Poppins_800ExtraBold,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+  // If a font fails to load we still start (system font fallback) instead of hanging.
+  const ready = settingsReady && progressReady && (fontsLoaded || !!fontError);
 
   useEffect(() => {
-    void Promise.all([hydrateSettings(), hydrateProgress()]).then(() => {
-      analyticsService.track('app_open');
-    });
+    void Promise.all([hydrateSettings(), hydrateProgress(), useAuthStore.getState().init()]).then(
+      () => {
+        analyticsService.track('app_open');
+        void startCloudSync();
+      },
+    );
   }, [hydrateSettings, hydrateProgress]);
 
   useEffect(() => {
@@ -31,6 +52,8 @@ export default function RootLayout() {
 
   useBackgroundMusic();
 
+  if (!ready) return null;
+
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
@@ -38,15 +61,17 @@ export default function RootLayout() {
           screenOptions={{
             headerShown: false,
             animation: 'fade_from_bottom',
-            contentStyle: { backgroundColor: '#17152B' },
+            contentStyle: { backgroundColor: '#10152B' },
           }}
         >
           <Stack.Screen name="index" options={{ animation: 'fade' }} />
+          <Stack.Screen name="login" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="home" options={{ animation: 'fade' }} />
           <Stack.Screen name="modes" options={{ animation: 'fade' }} />
           <Stack.Screen name="achievements" options={{ animation: 'fade' }} />
-          <Stack.Screen name="statistics" options={{ animation: 'fade' }} />
-          <Stack.Screen name="settings" options={{ animation: 'fade' }} />
+          <Stack.Screen name="kingdom" options={{ animation: 'fade' }} />
+          <Stack.Screen name="compete" options={{ animation: 'fade' }} />
+          <Stack.Screen name="profile" options={{ animation: 'fade' }} />
           <Stack.Screen name="levels" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen
             name="game/[mode]"

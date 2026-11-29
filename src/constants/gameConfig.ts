@@ -26,12 +26,12 @@ export const GameConfig = {
 } as const;
 
 export const NODE_COLORS = [
-  '#7653DC',
-  '#EE72AD',
-  '#FFD166',
-  '#28B99E',
-  '#4DA8FF',
+  '#6C4BFF',
+  '#FF6B9A',
+  '#FFC857',
+  '#36D99A',
+  '#36B8FF',
+  '#45E6D2',
   '#FF8A5B',
-  '#FA5376',
-  '#9B6BFF',
+  '#9B7BFF',
 ] as const;

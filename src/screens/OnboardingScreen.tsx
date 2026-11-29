@@ -1,23 +1,49 @@
 import { useRouter } from 'expo-router';
-import { Layers, Lightbulb, Move } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRef, useState, type ReactNode } from 'react';
 import { FlatList, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { CustomButton } from '../components/common/CustomButton';
 import { Logo } from '../components/common/Logo';
+import { IslandArt, PodiumArt } from '../components/common/OnboardingArt';
+import { UntangleAnimation } from '../components/common/UntangleAnimation';
 import { Screen } from '../components/layout/Screen';
 import { Brand } from '../constants/colors';
 import type { TranslationKey } from '../constants/i18n';
 import { Typography } from '../constants/typography';
 import { useT, useTheme } from '../hooks/useGame';
+import { isBackendConfigured } from '../api/supabase';
+import { nextRoute } from '../services/startRoute';
+import { useAuthStore } from '../store/authStore';
 import { useProgressStore } from '../store/progressStore';
 
-const SLIDES: { title: TranslationKey; body: TranslationKey; color: string; icon: typeof Move }[] =
-  [
-    { title: 'ob1Title', body: 'ob1Body', color: Brand.primary, icon: Move },
-    { title: 'ob2Title', body: 'ob2Body', color: Brand.secondary, icon: Lightbulb },
-    { title: 'ob3Title', body: 'ob3Body', color: Brand.success, icon: Layers },
-  ];
+const ART = 190;
+
+const SLIDES: {
+  title: TranslationKey;
+  body: TranslationKey;
+  colors: readonly [string, string];
+  art: () => ReactNode;
+}[] = [
+  {
+    title: 'ob1Title',
+    body: 'ob1Body',
+    colors: ['#251B66', '#1B2A66'],
+    art: () => <UntangleAnimation size={ART} delay={600} />,
+  },
+  {
+    title: 'ob2Title',
+    body: 'ob2Body',
+    colors: ['#1B3A66', '#1B5266'],
+    art: () => <IslandArt size={ART} />,
+  },
+  {
+    title: 'ob3Title',
+    body: 'ob3Body',
+    colors: ['#4A1B66', '#251B66'],
+    art: () => <PodiumArt size={ART} />,
+  },
+];
 
 export default function OnboardingScreen() {
   const t = useT();
@@ -31,7 +57,14 @@ export default function OnboardingScreen() {
 
   const finish = () => {
     setOnboardingDone();
-    router.replace(useProgressStore.getState().usernameLocked ? '/home' : '/username');
+    router.replace(
+      nextRoute({
+        onboardingDone: true,
+        backendConfigured: isBackendConfigured,
+        signedIn: useAuthStore.getState().status === 'signedIn',
+        usernameLocked: useProgressStore.getState().usernameLocked,
+      }),
+    );
   };
 
   const onViewable = useRef(({ viewableItems }: { viewableItems: { index?: number | null }[] }) => {
@@ -55,14 +88,14 @@ export default function OnboardingScreen() {
         viewabilityConfig={{ viewAreaCoveragePercentThreshold: 60 }}
         getItemLayout={(_, i) => ({ length: width - 32, offset: (width - 32) * i, index: i })}
         renderItem={({ item }) => {
-          const Icon = item.icon;
           return (
             <View style={[styles.slide, { width: width - 32 }]}>
-              <Animated.View
-                entering={FadeInDown.duration(500)}
-                style={[styles.hero, { backgroundColor: item.color }]}
-              >
-                <Icon size={72} color="#fff" />
+              <Animated.View entering={FadeInDown.duration(500)} style={styles.hero}>
+                <LinearGradient
+                  colors={[item.colors[0], item.colors[1]]}
+                  style={StyleSheet.absoluteFill}
+                />
+                {item.art()}
               </Animated.View>
               <Text style={[styles.title, { color: theme.text }]}>{t(item.title)}</Text>
               <Text style={[styles.body, { color: theme.textMuted }]}>{t(item.body)}</Text>
@@ -119,9 +152,10 @@ const styles = StyleSheet.create({
   logo: { alignItems: 'center', paddingTop: 12 },
   slide: { alignItems: 'center', justifyContent: 'center', gap: 18, paddingHorizontal: 12 },
   hero: {
-    width: 170,
-    height: 170,
-    borderRadius: 56,
+    width: 250,
+    height: 250,
+    overflow: 'hidden',
+    borderRadius: 48,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
@@ -131,7 +165,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   title: { ...Typography.title, textAlign: 'center' },
-  body: { ...Typography.subheading, fontWeight: '500', textAlign: 'center', lineHeight: 24 },
+  body: { ...Typography.subheading, textAlign: 'center', lineHeight: 24 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginVertical: 12 },
   dot: { height: 10, borderRadius: 5 },
   buttons: { gap: 6, paddingBottom: 8 },

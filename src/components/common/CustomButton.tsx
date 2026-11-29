@@ -20,10 +20,10 @@ const PALETTE: Record<
   Exclude<ButtonVariant, 'ghost'>,
   { top: string; bottom: string; lip: string; text: string }
 > = {
-  primary: { top: Brand.primaryLight, bottom: Brand.primary, lip: Brand.primaryDark, text: '#fff' },
-  secondary: { top: '#F59BC5', bottom: Brand.secondary, lip: Brand.secondaryDark, text: '#fff' },
-  success: { top: '#4FD5BB', bottom: Brand.success, lip: Brand.successDark, text: '#fff' },
-  danger: { top: '#FF7D97', bottom: Brand.danger, lip: Brand.dangerDark, text: '#fff' },
+  primary: { top: Brand.primary, bottom: Brand.blue, lip: Brand.primaryDark, text: '#fff' },
+  secondary: { top: '#FF8FB1', bottom: Brand.secondary, lip: Brand.secondaryDark, text: '#fff' },
+  success: { top: Brand.cyan, bottom: Brand.success, lip: Brand.successDark, text: '#06281E' },
+  danger: { top: '#FF8A9C', bottom: Brand.danger, lip: Brand.dangerDark, text: '#fff' },
   accent: { top: '#FFE08F', bottom: Brand.accent, lip: Brand.accentDark, text: '#4A3600' },
 };
 
