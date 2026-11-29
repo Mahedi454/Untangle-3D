@@ -15,6 +15,37 @@ function betterResult(
   };
 }
 
+function mergeEntries(
+  a: ProgressData['missions']['daily'],
+  b: ProgressData['missions']['daily'],
+): ProgressData['missions']['daily'] {
+  const out: ProgressData['missions']['daily'] = {};
+  for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    out[id] = {
+      progress: Math.max(a[id]?.progress ?? 0, b[id]?.progress ?? 0),
+      claimed: Boolean(a[id]?.claimed || b[id]?.claimed),
+    };
+  }
+  return out;
+}
+
+/** Same period: keep the most progress and any claim. Different periods: keep the newer one. */
+export function mergeMissions(
+  a: ProgressData['missions'],
+  b: ProgressData['missions'],
+): ProgressData['missions'] {
+  const pick = <T>(ka: string, kb: string, va: T, vb: T, merged: () => T): T =>
+    ka === kb ? merged() : ka > kb ? va : vb;
+  return {
+    dailyKey: a.dailyKey >= b.dailyKey ? a.dailyKey : b.dailyKey,
+    weeklyKey: a.weeklyKey >= b.weeklyKey ? a.weeklyKey : b.weeklyKey,
+    daily: pick(a.dailyKey, b.dailyKey, a.daily, b.daily, () => mergeEntries(a.daily, b.daily)),
+    weekly: pick(a.weeklyKey, b.weeklyKey, a.weekly, b.weekly, () =>
+      mergeEntries(a.weekly, b.weekly),
+    ),
+  };
+}
+
 /**
  * Merges two saves of the same player (this device and the cloud copy) without losing progress:
  * best result per level, highest counters, union of unlocks. Pure function.
@@ -61,6 +92,12 @@ export function mergeProgress(local: ProgressData, remote: ProgressData): Progre
     playerName: local.playerName,
     usernameLocked: local.usernameLocked,
     coins: Math.max(local.coins, remote.coins),
+    gems: Math.max(local.gems, remote.gems),
+    xp: Math.max(local.xp, remote.xp),
+    totalCoinsEarned: Math.max(local.totalCoinsEarned, remote.totalCoinsEarned),
+    avatar: local.avatar,
+    noHintSolves: Math.max(local.noHintSolves, remote.noHintSolves),
+    missions: mergeMissions(local.missions, remote.missions),
     totalPlaytime: Math.max(local.totalPlaytime, remote.totalPlaytime),
     totalMoves: Math.max(local.totalMoves, remote.totalMoves),
     totalPuzzlesSolved: Math.max(local.totalPuzzlesSolved, remote.totalPuzzlesSolved),

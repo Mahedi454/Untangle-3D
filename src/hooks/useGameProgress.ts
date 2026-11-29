@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { TOTAL_LEVELS } from '../constants/levels';
+import { levelFromXp } from '../constants/progression';
+import { claimableCount } from '../engine/missionEngine';
 import { useProgressStore } from '../store/progressStore';
 import { dateKey } from '../utils/formatting';
 
@@ -9,6 +11,10 @@ export function useGameProgress() {
   const unlockedLevel = useProgressStore((s) => s.unlockedLevel);
   const completed = useProgressStore((s) => s.completed);
   const playerName = useProgressStore((s) => s.playerName);
+  const gems = useProgressStore((s) => s.gems);
+  const xp = useProgressStore((s) => s.xp);
+  const avatar = useProgressStore((s) => s.avatar);
+  const missions = useProgressStore((s) => s.missions);
   const endlessHighScore = useProgressStore((s) => s.endless.highScore);
   const dailyCompleted = useProgressStore((s) => s.dailyCompleted);
   const dailyStreak = useProgressStore((s) => s.dailyStreak);
@@ -18,6 +24,11 @@ export function useGameProgress() {
     const done = results.length;
     return {
       coins,
+      gems,
+      xp,
+      avatar,
+      playerLevel: levelFromXp(xp).level,
+      claimableMissions: claimableCount(missions),
       playerName,
       unlockedLevel,
       completed,
@@ -32,5 +43,17 @@ export function useGameProgress() {
       dailyDone: dailyCompleted.includes(dateKey()),
       dailyStreak,
     };
-  }, [coins, unlockedLevel, completed, playerName, endlessHighScore, dailyCompleted, dailyStreak]);
+  }, [
+    coins,
+    gems,
+    xp,
+    avatar,
+    missions,
+    unlockedLevel,
+    completed,
+    playerName,
+    endlessHighScore,
+    dailyCompleted,
+    dailyStreak,
+  ]);
 }

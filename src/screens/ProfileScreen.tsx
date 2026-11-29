@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
-import { BarChart3, ChevronRight, Pencil, Settings, Trophy } from 'lucide-react-native';
+import { BarChart3, ChevronRight, ListChecks, Pencil, Settings, Trophy } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { CoinBadge } from '../components/common/CoinBadge';
+import { Avatar } from '../components/common/Avatar';
+import { CoinBadge, GemBadge } from '../components/common/CoinBadge';
+import { XpBar } from '../components/common/XpBar';
 import { CustomButton } from '../components/common/CustomButton';
 import { GlassCard } from '../components/common/GlassCard';
 import { Modal } from '../components/common/Modal';
@@ -11,6 +13,7 @@ import { AppHeader } from '../components/layout/AppHeader';
 import { BottomNavigation } from '../components/layout/BottomNavigation';
 import { Screen } from '../components/layout/Screen';
 import { Brand } from '../constants/colors';
+import { AVATAR_COLORS } from '../constants/progression';
 import type { TranslationKey } from '../constants/i18n';
 import { Fonts, Typography } from '../constants/typography';
 import { useT, useTheme } from '../hooks/useGame';
@@ -77,6 +80,7 @@ export default function ProfileScreen() {
   const progress = useGameProgress();
   const p = useProgressStore();
   const renameUser = useProgressStore((st) => st.renameUser);
+  const setAvatar = useProgressStore((st) => st.setAvatar);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<UsernameError | null>(null);
@@ -112,13 +116,16 @@ export default function ProfileScreen() {
       <AppHeader
         title={t('profile')}
         showBack={false}
-        right={<CoinBadge amount={progress.coins} />}
+        right={
+          <View style={styles.badges}>
+            <CoinBadge amount={progress.coins} compact />
+            <GemBadge amount={progress.gems} compact />
+          </View>
+        }
       />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <GlassCard style={styles.hero} padding={20}>
-          <View style={[styles.avatar, { backgroundColor: Brand.primary }]}>
-            <Text style={styles.avatarText}>{progress.playerName.slice(0, 1).toUpperCase()}</Text>
-          </View>
+          <Avatar name={progress.playerName} index={progress.avatar} size={88} />
           <View style={styles.nameRow}>
             <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
               {progress.playerName}
@@ -141,6 +148,28 @@ export default function ProfileScreen() {
           <Text style={[styles.sub, { color: theme.textMuted }]}>
             {t('level')} {progress.currentLevel} · {formatNumber(progress.totalScore)} {t('score')}
           </Text>
+          <View style={styles.xp}>
+            <XpBar xp={progress.xp} />
+          </View>
+          <Text style={[styles.pickerLabel, { color: theme.textMuted }]}>{t('chooseAvatar')}</Text>
+          <View style={styles.picker}>
+            {AVATAR_COLORS.map((color, i) => (
+              <PressableScale
+                key={color}
+                onPress={() => setAvatar(i)}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('chooseAvatar')} ${i + 1}`}
+                accessibilityState={{ selected: i === progress.avatar }}
+                style={[
+                  styles.swatch,
+                  { backgroundColor: color },
+                  i === progress.avatar && styles.swatchActive,
+                ]}
+              >
+                {null}
+              </PressableScale>
+            ))}
+          </View>
         </GlassCard>
 
         <GlassCard style={styles.statsCard} padding={16}>
@@ -152,8 +181,17 @@ export default function ProfileScreen() {
             <Stat label={t('highScore')} value={formatNumber(p.endless.highScore)} />
             <Stat label={t('playtime')} value={formatPlaytime(p.totalPlaytime)} />
           </View>
+          <View style={styles.statRow}>
+            <Stat label={t('totalCoinsEarned')} value={formatNumber(p.totalCoinsEarned)} />
+            <Stat label={t('noHintSolves')} value={formatNumber(p.noHintSolves)} />
+          </View>
         </GlassCard>
 
+        <LinkRow
+          icon={<ListChecks size={22} color={Brand.cyan} />}
+          label={t('missions')}
+          onPress={() => router.push('/missions')}
+        />
         <LinkRow
           icon={<Trophy size={22} color={Brand.accent} />}
           label={t('achievements')}
@@ -267,6 +305,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  badges: { gap: 4, alignItems: 'flex-end' },
+  xp: { alignSelf: 'stretch', marginTop: 8 },
+  pickerLabel: { ...Typography.caption, marginTop: 10 },
+  picker: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },
+  swatch: { width: 34, height: 34, borderRadius: 17, borderWidth: 3, borderColor: 'transparent' },
+  swatchActive: { borderColor: '#fff' },
   saved: { ...Typography.caption },
   input: {
     borderWidth: 2,

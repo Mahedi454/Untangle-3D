@@ -6,12 +6,15 @@ import {
   Flame,
   Infinity as InfinityIcon,
   Layers,
+  ListChecks,
   Play,
   Settings,
   Trophy,
 } from 'lucide-react-native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { CoinBadge } from '../components/common/CoinBadge';
+import { Avatar } from '../components/common/Avatar';
+import { CoinBadge, GemBadge } from '../components/common/CoinBadge';
+import { XpBar } from '../components/common/XpBar';
 import { CustomButton } from '../components/common/CustomButton';
 import { GlassCard } from '../components/common/GlassCard';
 import { IconButton } from '../components/common/IconButton';
@@ -48,20 +51,20 @@ export default function HomeScreen() {
           ]}
           accessibilityLabel={`${t('playerName')}: ${progress.playerName}`}
         >
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{progress.playerName.slice(0, 1).toUpperCase()}</Text>
-          </View>
+          <Avatar name={progress.playerName} index={progress.avatar} size={38} />
           <View style={styles.profileText}>
             <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
               {progress.playerName}
             </Text>
             <Text style={[styles.meta, { color: theme.textMuted }]}>
-              {t('level')} {progress.currentLevel}
+              {t('playerLevel')} {progress.playerLevel}
             </Text>
+            <XpBar xp={progress.xp} slim />
           </View>
         </View>
         <View style={styles.spacer} />
-        <CoinBadge amount={progress.coins} />
+        <CoinBadge amount={progress.coins} compact />
+        <GemBadge amount={progress.gems} compact />
         <IconButton
           size={44}
           label={t('settings')}
@@ -94,6 +97,27 @@ export default function HomeScreen() {
             onPress={() => router.push('/achievements')}
           />
         </GlassCard>
+
+        <PressableScale
+          onPress={() => router.push('/missions')}
+          accessibilityRole="button"
+          accessibilityLabel={t('missions')}
+        >
+          <GlassCard style={styles.missionCard} padding={14}>
+            <ListChecks size={26} color={Brand.cyan} />
+            <View style={styles.cardBody}>
+              <Text style={[styles.missionTitle, { color: theme.text }]}>{t('missions')}</Text>
+              <Text style={[styles.missionSub, { color: theme.textMuted }]}>
+                {t('dailyMissions')} · {t('weeklyMissions')}
+              </Text>
+            </View>
+            {progress.claimableMissions > 0 ? (
+              <View style={styles.claimBadge}>
+                <Text style={styles.claimBadgeText}>{progress.claimableMissions}</Text>
+              </View>
+            ) : null}
+          </GlassCard>
+        </PressableScale>
 
         <CustomButton
           label={`${t('play')}  ·  ${t('level')} ${progress.currentLevel}`}
@@ -206,6 +230,19 @@ const styles = StyleSheet.create({
   meta: { ...Typography.caption },
   scroll: { paddingBottom: 24, gap: 18 },
   logo: { alignItems: 'center', paddingTop: 20, paddingBottom: 8 },
+  missionCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  missionTitle: { ...Typography.heading },
+  missionSub: { ...Typography.caption },
+  claimBadge: {
+    minWidth: 28,
+    height: 28,
+    borderRadius: 14,
+    paddingHorizontal: 6,
+    backgroundColor: Brand.secondary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  claimBadgeText: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 14 },
   scoreCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   scoreText: { flex: 1, gap: 2 },
   scoreLabel: {

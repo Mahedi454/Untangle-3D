@@ -72,6 +72,7 @@ export default function RootLayout() {
           <Stack.Screen name="kingdom" options={{ animation: 'fade' }} />
           <Stack.Screen name="compete" options={{ animation: 'fade' }} />
           <Stack.Screen name="profile" options={{ animation: 'fade' }} />
+          <Stack.Screen name="missions" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="levels" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen
             name="game/[mode]"

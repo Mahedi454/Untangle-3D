@@ -84,21 +84,21 @@ Profile → achievements · statistics · settings
 | --- | --- |
 | Splash | **Done** – animated untangling lines, loader |
 | Onboarding | **Done** – 3 slides with illustrations |
-| Home dashboard | **Partial** – profile, coins, total score, modes, daily. Gems, XP bar, hero art, weekly/event/achievement carousels are Phase 3–5 |
+| Home dashboard | **Partial** – avatar, player level + XP bar, coins, gems, total score, missions card, modes, daily. Hero art, weekly/event/achievement carousels: Phase 5 |
 | Puzzle screen | **Done** (drag, live crossings, hints, undo, restart, pause, countdown). Reward screen shows coins/stars; XP and best-time status are Phase 3 |
 | Level select | **Done** – 1000 levels, 5 stages (Master/Legendary stages: Phase 2) |
 | Endless | **Partial** – score, streak, lives, timer. Combo multiplier, global board: Phase 2/5 |
-| Profile | **Partial** – real local stats. Avatar/frames/username change: Phase 3 |
+| Profile | **Done (local)** – avatar colour, level/XP, gems, stats, username change, links. Frames: later |
 | Settings | **Partial** – sound, music, vibration, theme, language, reset, privacy link. Volume sliders, reduced motion, account, restore purchases, logout: Phase 6/7 |
 | Kingdom, Shop | **Planned** (Phase 4) |
 | Compete, Guilds, Wonder Project | **Planned, needs backend** (Phase 5–6) |
-| Missions | **Planned** (Phase 3) |
+| Missions | **Done (local)** – 5 daily + 3 weekly, claim rewards, reset timers. Wonder Project mission needs Phase 5 |
 
 ## 5. Roadmap
 
 1. **Foundation** – done: theme tokens, fonts, 5-tab navigation, splash, onboarding, base components.
 2. **Core puzzle** – largely done; remaining: Master/Legendary stages, difficulty score and reward config per level, combo scoring, visual themes.
-3. **Progression** – XP/levels, gems, missions, richer profile and achievements.
+3. **Progression** – done (local): XP/levels, gems, missions, avatars, profile, extra achievements. Rewards are client-calculated; server validation comes with Phase 6.
 4. **Kingdom** – island, building placement/upgrade, shop.
 5. **Competition** – leaderboards, daily/weekly competition, Wonder Project (server).
 6. **Online** – auth, cloud saves, guilds, server validation, anti-cheat, unique usernames.

@@ -1,3 +1,4 @@
+import { levelFromXp } from './progression';
 import type { ProgressData } from '../types/user.types';
 
 export function totalStars(p: ProgressData): number {
@@ -18,6 +19,8 @@ export interface AchievementDef {
   description: string;
   target: number;
   reward: number;
+  /** Gems awarded on unlock (rare). */
+  gems?: number;
   icon: 'sparkles' | 'star' | 'trophy' | 'flame' | 'infinity' | 'clock' | 'calendar' | 'crown';
   value: (p: ProgressData) => number;
 }
@@ -69,6 +72,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     value: completedCount,
   },
   {
+    gems: 25,
     id: 'levels_1000',
     title: 'Grand Master',
     description: 'Complete all 1000 levels',
@@ -87,6 +91,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     value: totalStars,
   },
   {
+    gems: 10,
     id: 'stars_1000',
     title: 'Constellation',
     description: 'Earn 1000 stars',
@@ -114,6 +119,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     value: (p) => p.endless.bestRound,
   },
   {
+    gems: 5,
     id: 'endless_20',
     title: 'Endless Explorer',
     description: 'Reach round 20 in Endless Mode',
@@ -141,6 +147,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     value: (p) => p.dailyStreak,
   },
   {
+    gems: 3,
     id: 'marathon',
     title: 'Marathon',
     description: 'Play for one hour in total',
@@ -148,5 +155,34 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     reward: 50,
     icon: 'clock',
     value: (p) => Math.floor(p.totalPlaytime),
+  },
+  {
+    id: 'no_hint_25',
+    title: 'No Hint Hero',
+    description: 'Solve 25 puzzles without hints',
+    target: 25,
+    reward: 60,
+    gems: 3,
+    icon: 'star',
+    value: (p) => p.noHintSolves,
+  },
+  {
+    id: 'coin_collector',
+    title: 'Coin Collector',
+    description: 'Earn 1,000 coins in total',
+    target: 1000,
+    reward: 50,
+    icon: 'sparkles',
+    value: (p) => p.totalCoinsEarned,
+  },
+  {
+    id: 'player_level_10',
+    title: 'Rising Star',
+    description: 'Reach player level 10',
+    target: 10,
+    reward: 75,
+    gems: 5,
+    icon: 'crown',
+    value: (p) => levelFromXp(p.xp).level,
   },
 ];

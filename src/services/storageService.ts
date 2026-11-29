@@ -1,6 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GameConfig } from '../constants/gameConfig';
 import { TOTAL_LEVELS } from '../constants/levels';
+import { MISSIONS } from '../constants/missions';
+import { AVATAR_COLORS } from '../constants/progression';
+import { emptyMissions, refreshMissions } from '../engine/missionEngine';
 import { validateUsername } from './usernameService';
 import type { LevelResult } from '../types/level.types';
 import type {
@@ -25,6 +28,12 @@ export function createDefaultProgress(): ProgressData {
     playerName: 'Player',
     usernameLocked: false,
     coins: 50,
+    gems: 0,
+    xp: 0,
+    totalCoinsEarned: 0,
+    avatar: 0,
+    noHintSolves: 0,
+    missions: emptyMissions(),
     totalPlaytime: 0,
     totalMoves: 0,
     totalPuzzlesSolved: 0,
@@ -80,6 +89,32 @@ function sanitizeRuns(v: unknown): EndlessRun[] {
   return runs.sort((a, b) => b.score - a.score).slice(0, 10);
 }
 
+function sanitizeMissionEntries(
+  raw: unknown,
+  period: 'daily' | 'weekly',
+): Record<string, { progress: number; claimed: boolean }> {
+  const src = isObject(raw) ? raw : {};
+  const out: Record<string, { progress: number; claimed: boolean }> = {};
+  for (const m of MISSIONS) {
+    if (m.period !== period) continue;
+    const e = isObject(src[m.id]) ? (src[m.id] as Record<string, unknown>) : {};
+    out[m.id] = { progress: int(e.progress, 0, 0, m.target), claimed: e.claimed === true };
+  }
+  return out;
+}
+
+export function sanitizeMissions(raw: unknown): ProgressData['missions'] {
+  const base = emptyMissions();
+  if (!isObject(raw)) return base;
+  const state = {
+    dailyKey: typeof raw.dailyKey === 'string' ? raw.dailyKey : base.dailyKey,
+    weeklyKey: typeof raw.weeklyKey === 'string' ? raw.weeklyKey : base.weeklyKey,
+    daily: sanitizeMissionEntries(raw.daily, 'daily'),
+    weekly: sanitizeMissionEntries(raw.weekly, 'weekly'),
+  };
+  return refreshMissions(state);
+}
+
 /** Validates arbitrary parsed JSON into a safe ProgressData, filling defaults for anything bad. */
 export function sanitizeProgress(raw: unknown): ProgressData {
   const d = createDefaultProgress();
@@ -121,6 +156,12 @@ export function sanitizeProgress(raw: unknown): ProgressData {
     usernameLocked:
       raw.usernameLocked === true && validateUsername(String(raw.playerName ?? '')) === null,
     coins: int(raw.coins, d.coins),
+    gems: int(raw.gems, 0),
+    xp: int(raw.xp, 0),
+    totalCoinsEarned: int(raw.totalCoinsEarned, 0),
+    avatar: int(raw.avatar, 0, 0, AVATAR_COLORS.length - 1),
+    noHintSolves: int(raw.noHintSolves, 0),
+    missions: sanitizeMissions(raw.missions),
     totalPlaytime: num(raw.totalPlaytime, 0),
     totalMoves: int(raw.totalMoves, 0),
     totalPuzzlesSolved: int(raw.totalPuzzlesSolved, 0),

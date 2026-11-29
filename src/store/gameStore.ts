@@ -42,6 +42,12 @@ export interface RoundSummary {
   hintsUsed: number;
   isNewBest: boolean;
   streakBonus: number;
+  /** XP earned by this solve. */
+  xp: number;
+  /** Gems awarded (player level milestones). */
+  gems: number;
+  /** New player level if this solve levelled the player up, otherwise null. */
+  newPlayerLevel: number | null;
 }
 
 export interface EndlessRunState {
@@ -196,6 +202,9 @@ export const useGameStore = create<GameState>((set, get) => {
         hintsUsed: session.hintsUsed,
         isNewBest: false,
         streakBonus: r.streakBonus,
+        xp: 0,
+        gems: 0,
+        newPlayerLevel: null,
       };
       set({
         endless: {
@@ -218,6 +227,9 @@ export const useGameStore = create<GameState>((set, get) => {
         hintsUsed: session.hintsUsed,
         isNewBest: first,
         streakBonus: 0,
+        xp: 0,
+        gems: 0,
+        newPlayerLevel: null,
       };
     } else {
       const r = calculateScore(input);
@@ -236,8 +248,24 @@ export const useGameStore = create<GameState>((set, get) => {
         hintsUsed: session.hintsUsed,
         isNewBest,
         streakBonus: 0,
+        xp: 0,
+        gems: 0,
+        newPlayerLevel: null,
       };
     }
+    const reward = progress.awardSolve({
+      mode: s.mode ?? 'level',
+      difficulty: s.config.difficulty,
+      stars: summary.stars,
+      hintsUsed: session.hintsUsed,
+      coinsEarned: summary.coins,
+    });
+    summary = {
+      ...summary,
+      xp: reward.xp,
+      gems: reward.gems,
+      newPlayerLevel: reward.levelAfter > reward.levelBefore ? reward.levelAfter : null,
+    };
     clearHint();
     set({ status: 'won', summary });
     fx('victory', 'success');

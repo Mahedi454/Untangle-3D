@@ -1,4 +1,13 @@
-import { Clock, Footprints, Heart, RotateCcw, Sparkles, Timer } from 'lucide-react-native';
+import {
+  Clock,
+  Footprints,
+  Gem,
+  Heart,
+  RotateCcw,
+  Sparkles,
+  Timer,
+  Zap,
+} from 'lucide-react-native';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
@@ -164,7 +173,26 @@ export function VictoryModal({ onNextLevel, onExit }: Props) {
             label={t('coinsEarned')}
             value={`+${summary.coins}`}
           />
+          <StatRow
+            icon={<Zap size={18} color={Brand.blue} />}
+            label="XP"
+            value={`+${summary.xp}`}
+          />
+          {summary.gems > 0 ? (
+            <StatRow
+              icon={<Gem size={18} color={Brand.cyan} />}
+              label={t('gems')}
+              value={`+${summary.gems}`}
+            />
+          ) : null}
         </View>
+        {summary.newPlayerLevel ? (
+          <View style={styles.levelUp}>
+            <Text style={styles.levelUpText}>
+              {t('levelUp')} · {t('playerLevel')} {summary.newPlayerLevel}
+            </Text>
+          </View>
+        ) : null}
         <View style={styles.buttons}>
           {mode === 'endless' ? (
             <CustomButton
@@ -309,6 +337,15 @@ const styles = StyleSheet.create({
   title: { ...Typography.title, textAlign: 'center' },
   sub: { ...Typography.subheading },
   score: { ...Typography.display, fontSize: 48, fontVariant: ['tabular-nums'] },
+  levelUp: {
+    marginTop: 12,
+    alignSelf: 'center',
+    backgroundColor: Brand.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  levelUpText: { ...Typography.subheading, color: '#fff' },
   newBest: {
     marginTop: 6,
     backgroundColor: Brand.accent,

@@ -28,12 +28,36 @@ export interface EndlessRun {
   date: string;
 }
 
+export interface MissionEntry {
+  progress: number;
+  claimed: boolean;
+}
+
+/** Daily and weekly mission progress. Keys are the local date / Monday of the week. */
+export interface MissionState {
+  dailyKey: string;
+  weeklyKey: string;
+  daily: Record<string, MissionEntry>;
+  weekly: Record<string, MissionEntry>;
+}
+
 export interface ProgressData {
   version: 1;
   playerName: string;
   /** Once true the username is permanent and cannot be changed. */
   usernameLocked: boolean;
   coins: number;
+  /** Premium currency, earned rarely (level milestones, big achievements, weekly missions). */
+  gems: number;
+  /** Experience points; never spent. Player level is derived from it. */
+  xp: number;
+  /** Lifetime coins earned (not reduced by spending). */
+  totalCoinsEarned: number;
+  /** Index into AVATAR_COLORS. */
+  avatar: number;
+  /** Puzzles solved without using a hint. */
+  noHintSolves: number;
+  missions: MissionState;
   totalPlaytime: number;
   totalMoves: number;
   totalPuzzlesSolved: number;

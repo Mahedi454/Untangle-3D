@@ -1,12 +1,31 @@
 import { create } from 'zustand';
 import { ACHIEVEMENTS } from '../constants/achievements';
 import { TOTAL_LEVELS } from '../constants/levels';
+import { levelFromXp, gemsForLevelUp, xpForSolve, AVATAR_COLORS } from '../constants/progression';
+import type { MissionReward } from '../constants/missions';
+import { applyMissionEvent, claimMission, refreshMissions } from '../engine/missionEngine';
+import type { Difficulty, GameMode } from '../types/game.types';
 import { analyticsService } from '../services/analyticsService';
 import { createDefaultProgress, storageService } from '../services/storageService';
 import { changeUsername, claimUsername, type ClaimResult } from '../services/usernameService';
 import type { LevelResult } from '../types/level.types';
 import type { ProgressData } from '../types/user.types';
 import { dateKey } from '../utils/formatting';
+
+export interface SolveInput {
+  mode: GameMode;
+  difficulty: Difficulty;
+  stars: number;
+  hintsUsed: number;
+  coinsEarned: number;
+}
+
+export interface SolveReward {
+  xp: number;
+  levelBefore: number;
+  levelAfter: number;
+  gems: number;
+}
 
 interface ProgressState extends ProgressData {
   hydrated: boolean;
@@ -19,6 +38,13 @@ interface ProgressState extends ProgressData {
   finishEndlessRun: (score: number, round: number, streak: number) => { isNewHighScore: boolean };
   completeDaily: (coins: number) => boolean;
   addCoins: (amount: number) => void;
+  /** XP, missions and no-hint stats for a solved puzzle. Returns what was awarded. */
+  awardSolve: (input: SolveInput) => SolveReward;
+  /** Claims a finished mission. Returns the reward, or null if it can't be claimed. */
+  claimMissionReward: (id: string) => (MissionReward & { levelUp: boolean }) | null;
+  setAvatar: (index: number) => void;
+  /** Starts a new day/week of missions if needed. */
+  syncMissions: () => void;
   spendCoins: (amount: number) => boolean;
   addPlaytime: (seconds: number) => void;
   /** Sets the first username of an account. */
@@ -43,6 +69,12 @@ const DATA_KEYS: (keyof ProgressData)[] = [
   'playerName',
   'usernameLocked',
   'coins',
+  'gems',
+  'xp',
+  'totalCoinsEarned',
+  'avatar',
+  'noHintSolves',
+  'missions',
   'totalPlaytime',
   'totalMoves',
   'totalPuzzlesSolved',
@@ -81,10 +113,12 @@ export function evaluateAchievements(data: ProgressData): {
   achievements: ProgressData['achievements'];
   unlocked: string[];
   reward: number;
+  gemReward: number;
 } {
   const achievements = { ...data.achievements };
   const unlocked: string[] = [];
   let reward = 0;
+  let gemReward = 0;
   for (const def of ACHIEVEMENTS) {
     const progress = Math.min(def.target, def.value(data));
     const prev = achievements[def.id];
@@ -93,22 +127,28 @@ export function evaluateAchievements(data: ProgressData): {
       achievements[def.id] = { progress, unlockedAt: Date.now() };
       unlocked.push(def.id);
       reward += def.reward;
+      gemReward += def.gems ?? 0;
     } else {
       achievements[def.id] = { progress, unlockedAt: prev?.unlockedAt ?? null };
     }
   }
-  return { achievements, unlocked, reward };
+  return { achievements, unlocked, reward, gemReward };
 }
 
 export const useProgressStore = create<ProgressState>((set, get) => {
   /** Applies a data patch, re-evaluates achievements, then persists. */
   const commit = (patch: Partial<ProgressData>, immediate = false) => {
     const merged = { ...pickProgress(get()), ...patch };
-    const { achievements, unlocked, reward } = evaluateAchievements(merged);
+    const { achievements, unlocked, reward, gemReward } = evaluateAchievements(merged);
+    const before = get();
+    // Any increase of the coin balance (plus achievement coins) counts as coins earned.
+    const earned = Math.max(0, merged.coins - before.coins) + reward;
     set({
       ...patch,
       achievements,
       coins: merged.coins + reward,
+      gems: merged.gems + gemReward,
+      totalCoinsEarned: before.totalCoinsEarned + earned,
       newUnlocks: unlocked.length ? [...get().newUnlocks, ...unlocked] : get().newUnlocks,
     });
     unlocked.forEach((id) => analyticsService.track('achievement_unlocked', { id }));
@@ -206,6 +246,62 @@ export const useProgressStore = create<ProgressState>((set, get) => {
         true,
       );
       return true;
+    },
+
+    awardSolve: (input) => {
+      const s = get();
+      const xp = xpForSolve(input);
+      const levelBefore = levelFromXp(s.xp).level;
+      const levelAfter = levelFromXp(s.xp + xp).level;
+      const gems = gemsForLevelUp(levelBefore, levelAfter);
+      const noHint = input.hintsUsed === 0;
+      const missions = applyMissionEvent(s.missions, {
+        puzzles: 1,
+        noHintPuzzles: noHint ? 1 : 0,
+        coins: input.coinsEarned,
+        endlessRounds: input.mode === 'endless' ? 1 : 0,
+        threeStar: input.mode === 'level' && input.stars === 3 ? 1 : 0,
+        levels: input.mode === 'level' ? 1 : 0,
+        xp,
+        dailyChallenges: input.mode === 'daily' ? 1 : 0,
+      });
+      commit({
+        xp: s.xp + xp,
+        gems: s.gems + gems,
+        noHintSolves: s.noHintSolves + (noHint ? 1 : 0),
+        missions,
+      });
+      return { xp, levelBefore, levelAfter, gems };
+    },
+
+    claimMissionReward: (id) => {
+      const s = get();
+      const claimed = claimMission(s.missions, id);
+      if (!claimed) return null;
+      const { reward } = claimed;
+      const levelBefore = levelFromXp(s.xp).level;
+      const levelAfter = levelFromXp(s.xp + reward.xp).level;
+      commit(
+        {
+          coins: s.coins + reward.coins,
+          xp: s.xp + reward.xp,
+          gems: s.gems + reward.gems + gemsForLevelUp(levelBefore, levelAfter),
+          missions: claimed.state,
+        },
+        true,
+      );
+      return { ...reward, levelUp: levelAfter > levelBefore };
+    },
+
+    setAvatar: (index) => {
+      const i = Math.min(AVATAR_COLORS.length - 1, Math.max(0, Math.floor(index)));
+      commit({ avatar: i }, true);
+    },
+
+    syncMissions: () => {
+      const s = get();
+      const next = refreshMissions(s.missions);
+      if (next !== s.missions) commit({ missions: next });
     },
 
     addCoins: (amount) => commit({ coins: Math.max(0, get().coins + Math.round(amount)) }),
