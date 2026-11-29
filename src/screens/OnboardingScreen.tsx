@@ -31,7 +31,7 @@ export default function OnboardingScreen() {
 
   const finish = () => {
     setOnboardingDone();
-    router.replace('/home');
+    router.replace(useProgressStore.getState().usernameLocked ? '/home' : '/username');
   };
 
   const onViewable = useRef(({ viewableItems }: { viewableItems: { index?: number | null }[] }) => {

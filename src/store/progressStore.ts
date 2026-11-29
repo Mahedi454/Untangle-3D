@@ -3,6 +3,7 @@ import { ACHIEVEMENTS } from '../constants/achievements';
 import { TOTAL_LEVELS } from '../constants/levels';
 import { analyticsService } from '../services/analyticsService';
 import { createDefaultProgress, storageService } from '../services/storageService';
+import { claimUsername, type ClaimResult } from '../services/usernameService';
 import type { LevelResult } from '../types/level.types';
 import type { ProgressData } from '../types/user.types';
 import { dateKey } from '../utils/formatting';
@@ -20,7 +21,8 @@ interface ProgressState extends ProgressData {
   addCoins: (amount: number) => void;
   spendCoins: (amount: number) => boolean;
   addPlaytime: (seconds: number) => void;
-  setPlayerName: (name: string) => void;
+  /** Sets the permanent username (only possible once). */
+  chooseUsername: (name: string) => Promise<ClaimResult>;
   setOnboardingDone: () => void;
   resetProgress: () => Promise<void>;
   clearNewUnlocks: () => void;
@@ -29,6 +31,7 @@ interface ProgressState extends ProgressData {
 const DATA_KEYS: (keyof ProgressData)[] = [
   'version',
   'playerName',
+  'usernameLocked',
   'coins',
   'totalPlaytime',
   'totalMoves',
@@ -209,9 +212,11 @@ export const useProgressStore = create<ProgressState>((set, get) => {
       commit({ totalPlaytime: get().totalPlaytime + seconds });
     },
 
-    setPlayerName: (name) => {
-      const clean = name.trim().slice(0, 16);
-      if (clean) commit({ playerName: clean });
+    chooseUsername: async (name) => {
+      if (get().usernameLocked) return { ok: true, username: get().playerName };
+      const result = await claimUsername(name);
+      if (result.ok) commit({ playerName: result.username, usernameLocked: true }, true);
+      return result;
     },
 
     setOnboardingDone: () => commit({ onboardingDone: true }, true),
@@ -219,6 +224,9 @@ export const useProgressStore = create<ProgressState>((set, get) => {
     resetProgress: async () => {
       const fresh = createDefaultProgress();
       fresh.onboardingDone = true;
+      // The username is permanent: it survives a progress reset.
+      fresh.playerName = get().playerName;
+      fresh.usernameLocked = get().usernameLocked;
       set({ ...fresh, newUnlocks: [] });
       analyticsService.track('progress_reset');
       await storageService.saveProgress(pickProgress(get()));

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 interface Props extends Omit<PressableProps, 'style' | 'children'> {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -9,13 +11,17 @@ interface Props extends Omit<PressableProps, 'style' | 'children'> {
   pressedScale?: number;
 }
 
-/** Pressable with spring scale feedback (Reanimated). */
+/**
+ * Pressable with spring scale feedback (Reanimated). The scale is applied to the pressable
+ * itself, so layout styles passed in `style` (flex, width, alignment) behave as expected.
+ */
 export function PressableScale({ children, style, pressedScale = 0.94, ...rest }: Props) {
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
-    <Pressable
+    <AnimatedPressable
       {...rest}
+      style={[style, animated]}
       onPressIn={(e) => {
         scale.value = withSpring(pressedScale, { damping: 14, stiffness: 400 });
         rest.onPressIn?.(e);
@@ -25,7 +31,7 @@ export function PressableScale({ children, style, pressedScale = 0.94, ...rest }
         rest.onPressOut?.(e);
       }}
     >
-      <Animated.View style={[animated, style]}>{children}</Animated.View>
-    </Pressable>
+      {children}
+    </AnimatedPressable>
   );
 }

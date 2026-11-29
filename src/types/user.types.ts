@@ -31,6 +31,8 @@ export interface EndlessRun {
 export interface ProgressData {
   version: 1;
   playerName: string;
+  /** Once true the username is permanent and cannot be changed. */
+  usernameLocked: boolean;
   coins: number;
   totalPlaytime: number;
   totalMoves: number;

@@ -86,6 +86,11 @@ export default function GameScreen() {
     return () => sub.remove();
   }, []);
 
+  const goHome = () => {
+    useGameStore.getState().quit();
+    router.dismissTo('/home');
+  };
+
   const exit = () => {
     useGameStore.getState().quit();
     if (router.canGoBack()) router.back();
@@ -107,12 +112,20 @@ export default function GameScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <IconButton
-          size={46}
-          label={t('pause')}
-          icon={(c) => <Pause size={22} color={c} />}
-          onPress={pause}
-        />
+        <View style={styles.headerSide}>
+          <IconButton
+            size={46}
+            label={t('pause')}
+            icon={(c) => <Pause size={22} color={c} />}
+            onPress={pause}
+          />
+          <IconButton
+            size={46}
+            label={t('goHome')}
+            icon={(c) => <Home size={22} color={c} />}
+            onPress={goHome}
+          />
+        </View>
         <View style={styles.titleWrap}>
           <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">
             {title}
@@ -123,14 +136,18 @@ export default function GameScreen() {
             </View>
           ) : null}
         </View>
-        <IconButton
-          size={46}
-          label={sound ? 'Sound on' : 'Sound off'}
-          active={!sound}
-          icon={(c) => (sound ? <Volume2 size={22} color={c} /> : <VolumeX size={22} color={c} />)}
-          onPress={() => updateSettings({ sound: !sound })}
-          silent
-        />
+        <View style={[styles.headerSide, styles.headerRight]}>
+          <IconButton
+            size={46}
+            label={sound ? 'Sound on' : 'Sound off'}
+            active={!sound}
+            icon={(c) =>
+              sound ? <Volume2 size={22} color={c} /> : <VolumeX size={22} color={c} />
+            }
+            onPress={() => updateSettings({ sound: !sound })}
+            silent
+          />
+        </View>
       </View>
 
       <View
@@ -268,7 +285,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 10,
   },
-  titleWrap: { alignItems: 'center', gap: 4 },
+  headerSide: { width: 104, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headerRight: { justifyContent: 'flex-end' },
+  titleWrap: { flex: 1, alignItems: 'center', gap: 4 },
   title: { ...Typography.heading },
   chip: { paddingHorizontal: 12, paddingVertical: 2, borderRadius: 999 },
   chipText: { color: '#fff', ...Typography.caption, fontWeight: '800' },

@@ -90,6 +90,7 @@ function Segmented<T extends string>({
             <Text
               style={[styles.segText, { color: selected ? '#fff' : theme.textMuted }]}
               numberOfLines={1}
+              adjustsFontSizeToFit
             >
               {o.label}
             </Text>

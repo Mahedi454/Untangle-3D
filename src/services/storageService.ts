@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GameConfig } from '../constants/gameConfig';
 import { TOTAL_LEVELS } from '../constants/levels';
+import { validateUsername } from './usernameService';
 import type { LevelResult } from '../types/level.types';
 import type {
   EndlessRun,
@@ -22,6 +23,7 @@ export function createDefaultProgress(): ProgressData {
   return {
     version: 1,
     playerName: 'Player',
+    usernameLocked: false,
     coins: 50,
     totalPlaytime: 0,
     totalMoves: 0,
@@ -116,6 +118,8 @@ export function sanitizeProgress(raw: unknown): ProgressData {
       typeof raw.playerName === 'string' && raw.playerName.trim()
         ? raw.playerName.trim().slice(0, 16)
         : d.playerName,
+    usernameLocked:
+      raw.usernameLocked === true && validateUsername(String(raw.playerName ?? '')) === null,
     coins: int(raw.coins, d.coins),
     totalPlaytime: num(raw.totalPlaytime, 0),
     totalMoves: int(raw.totalMoves, 0),

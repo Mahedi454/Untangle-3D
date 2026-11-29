@@ -97,6 +97,18 @@ const en = {
   timeUp: "Time's up!",
   solved: 'Solved',
   playerName: 'Player name',
+  totalScore: 'Total score',
+  totalScoreDesc: 'Best level scores + Endless high score',
+  chooseUsername: 'Choose your username',
+  usernameHint:
+    '3�16 letters, numbers or underscore. Your username is permanent and cannot be changed later.',
+  usernamePlaceholder: 'Username',
+  usernameLength: 'Use 3 to 16 characters.',
+  usernameChars: 'Only letters, numbers and underscore are allowed.',
+  usernameReserved: 'This username is not available.',
+  usernameTaken: 'This username is already taken.',
+  confirmUsername: 'Confirm username',
+  goHome: 'Home',
   version: 'Version',
 };
 
@@ -200,6 +212,17 @@ const es: Partial<Dictionary> = {
   timeUp: '¡Se acabó el tiempo!',
   solved: 'Resuelto',
   playerName: 'Nombre del jugador',
+  totalScore: 'Puntuaci�n total',
+  totalScoreDesc: 'Mejores puntos de nivel + r�cord Infinito',
+  chooseUsername: 'Elige tu nombre de usuario',
+  usernameHint: '3�16 letras, n�meros o guion bajo. Tu nombre es permanente y no se podr� cambiar.',
+  usernamePlaceholder: 'Usuario',
+  usernameLength: 'Usa de 3 a 16 caracteres.',
+  usernameChars: 'Solo letras, n�meros y guion bajo.',
+  usernameReserved: 'Este nombre no est� disponible.',
+  usernameTaken: 'Este nombre ya est� en uso.',
+  confirmUsername: 'Confirmar nombre',
+  goHome: 'Inicio',
   version: 'Versión',
 };
 
@@ -300,6 +323,17 @@ const fr: Partial<Dictionary> = {
   timeUp: 'Temps écoulé !',
   solved: 'Résolu',
   playerName: 'Nom du joueur',
+  totalScore: 'Score total',
+  totalScoreDesc: 'Meilleurs scores de niveau + record Infini',
+  chooseUsername: 'Choisissez votre pseudo',
+  usernameHint: '3�16 lettres, chiffres ou tiret bas. Votre pseudo est d�finitif.',
+  usernamePlaceholder: 'Pseudo',
+  usernameLength: 'Utilisez 3 � 16 caract�res.',
+  usernameChars: 'Lettres, chiffres et tiret bas uniquement.',
+  usernameReserved: 'Ce pseudo n�est pas disponible.',
+  usernameTaken: 'Ce pseudo est d�j� pris.',
+  confirmUsername: 'Confirmer le pseudo',
+  goHome: 'Accueil',
   version: 'Version',
 };
 
@@ -400,6 +434,18 @@ const de: Partial<Dictionary> = {
   timeUp: 'Zeit abgelaufen!',
   solved: 'Gelöst',
   playerName: 'Spielername',
+  totalScore: 'Gesamtpunktzahl',
+  totalScoreDesc: 'Beste Level-Punkte + Endlos-Highscore',
+  chooseUsername: 'W�hle deinen Benutzernamen',
+  usernameHint:
+    '3�16 Buchstaben, Zahlen oder Unterstrich. Der Name ist dauerhaft und nicht �nderbar.',
+  usernamePlaceholder: 'Benutzername',
+  usernameLength: 'Nutze 3 bis 16 Zeichen.',
+  usernameChars: 'Nur Buchstaben, Zahlen und Unterstrich.',
+  usernameReserved: 'Dieser Name ist nicht verf�gbar.',
+  usernameTaken: 'Dieser Name ist bereits vergeben.',
+  confirmUsername: 'Namen best�tigen',
+  goHome: 'Start',
   version: 'Version',
 };
 

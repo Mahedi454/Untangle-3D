@@ -8,7 +8,9 @@ export default function Index() {
   const settingsReady = useSettingsStore((s) => s.hydrated);
   const progressReady = useProgressStore((s) => s.hydrated);
   const onboardingDone = useProgressStore((s) => s.onboardingDone);
+  const usernameLocked = useProgressStore((s) => s.usernameLocked);
 
   if (!settingsReady || !progressReady) return <LoadingScreen />;
-  return <Redirect href={onboardingDone ? '/home' : '/onboarding'} />;
+  if (!onboardingDone) return <Redirect href="/onboarding" />;
+  return <Redirect href={usernameLocked ? '/home' : '/username'} />;
 }
