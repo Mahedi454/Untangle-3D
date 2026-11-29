@@ -6,7 +6,7 @@ import { ProgressBar } from '../components/common/ProgressBar';
 import { AppHeader } from '../components/layout/AppHeader';
 import { BottomNavigation } from '../components/layout/BottomNavigation';
 import { Screen } from '../components/layout/Screen';
-import { DIFFICULTY_BANDS } from '../constants/levels';
+import { DIFFICULTY_BANDS, TOTAL_LEVELS } from '../constants/levels';
 import { Typography } from '../constants/typography';
 import { useT, useTheme } from '../hooks/useGame';
 import { useGameProgress } from '../hooks/useGameProgress';
@@ -44,7 +44,10 @@ export default function StatisticsScreen() {
           <Stat label={t('puzzlesSolved')} value={formatNumber(p.totalPuzzlesSolved)} />
           <Stat label={t('playtime')} value={formatPlaytime(p.totalPlaytime)} />
           <Stat label={t('totalStars')} value={`${progress.stars}/${progress.maxStars}`} />
-          <Stat label={t('levelsCompleted')} value={`${progress.completedLevels}/100`} />
+          <Stat
+            label={t('levelsCompleted')}
+            value={`${progress.completedLevels}/${TOTAL_LEVELS}`}
+          />
           <Stat label={t('totalMoves')} value={formatNumber(p.totalMoves)} />
           <Stat label={t('hintsUsed')} value={formatNumber(p.hintsUsed)} />
           <Stat label={t('highScore')} value={formatNumber(p.endless.highScore)} />

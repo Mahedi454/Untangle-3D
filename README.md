@@ -5,7 +5,7 @@ Expo Router and TypeScript (strict). Drag the glossy nodes around the board unti
 
 ## Features
 
-- **Level Mode** – 100 deterministic levels (Beginner 1–10, Easy 11–30, Medium 31–60, Hard 61–80, Expert 81–100),
+- **Level Mode** – 1000 deterministic levels (Beginner 1–100, Easy 101–300, Medium 301–600, Hard 601–800, Expert 801–1000),
   locked/unlocked levels, 3-star scoring, best-score tracking, next level and replay.
 - **Endless Mode** – infinite procedurally generated puzzles with growing node counts and edge density, per-round
   time limit, 3 lives, streaks, session score, high score and a game-over screen with retry.

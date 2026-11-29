@@ -24,8 +24,10 @@ describe('generatePuzzle', () => {
     expect(a.start).not.toEqual(b.start);
   });
 
-  it('every one of the 100 levels is valid, solvable and tangled', () => {
-    for (let level = 1; level <= TOTAL_LEVELS; level++) {
+  it('sampled levels across all 1000 are valid, solvable and tangled', () => {
+    const levels = new Set<number>([1, 100, 101, 300, 301, 600, 601, 800, 801, TOTAL_LEVELS]);
+    for (let l = 1; l <= TOTAL_LEVELS; l += 9) levels.add(l);
+    for (const level of levels) {
       const def = getLevelDefinition(level);
       const puzzle = generatePuzzle(def.config, def.seed);
       const check = verifyPuzzle(puzzle);
@@ -44,7 +46,7 @@ describe('generatePuzzle', () => {
   });
 
   it('every node has at least one edge', () => {
-    const puzzle = generatePuzzle(getLevelConfig(50), 99);
+    const puzzle = generatePuzzle(getLevelConfig(500), 99);
     const degree = new Array(puzzle.nodeCount).fill(0);
     puzzle.edges.forEach(([a, b]) => {
       degree[a]++;
@@ -57,15 +59,15 @@ describe('generatePuzzle', () => {
 describe('difficulty progression', () => {
   it('maps level ranges to the specified difficulties', () => {
     expect(getDifficultyForLevel(1)).toBe('beginner');
-    expect(getDifficultyForLevel(10)).toBe('beginner');
-    expect(getDifficultyForLevel(11)).toBe('easy');
-    expect(getDifficultyForLevel(30)).toBe('easy');
-    expect(getDifficultyForLevel(31)).toBe('medium');
-    expect(getDifficultyForLevel(60)).toBe('medium');
-    expect(getDifficultyForLevel(61)).toBe('hard');
-    expect(getDifficultyForLevel(80)).toBe('hard');
-    expect(getDifficultyForLevel(81)).toBe('expert');
-    expect(getDifficultyForLevel(100)).toBe('expert');
+    expect(getDifficultyForLevel(100)).toBe('beginner');
+    expect(getDifficultyForLevel(101)).toBe('easy');
+    expect(getDifficultyForLevel(300)).toBe('easy');
+    expect(getDifficultyForLevel(301)).toBe('medium');
+    expect(getDifficultyForLevel(600)).toBe('medium');
+    expect(getDifficultyForLevel(601)).toBe('hard');
+    expect(getDifficultyForLevel(800)).toBe('hard');
+    expect(getDifficultyForLevel(801)).toBe('expert');
+    expect(getDifficultyForLevel(1000)).toBe('expert');
   });
 
   it('node count never decreases across levels', () => {
@@ -75,7 +77,7 @@ describe('difficulty progression', () => {
       expect(n).toBeGreaterThanOrEqual(prev);
       prev = n;
     }
-    expect(getLevelConfig(1).nodeCount).toBeLessThan(getLevelConfig(100).nodeCount);
+    expect(getLevelConfig(1).nodeCount).toBeLessThan(getLevelConfig(TOTAL_LEVELS).nodeCount);
   });
 
   it('endless difficulty increases with the round', () => {

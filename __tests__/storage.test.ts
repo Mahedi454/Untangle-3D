@@ -60,7 +60,7 @@ describe('storageService', () => {
       totalPlaytime: -5,
       completed: {
         '1': { stars: 3, score: 100, moves: 5, timeSeconds: 10 },
-        '500': { stars: 3, score: 1, moves: 1, timeSeconds: 1 },
+        '5000': { stars: 3, score: 1, moves: 1, timeSeconds: 1 },
         '2': { stars: 0, score: 1, moves: 1, timeSeconds: 1 },
         x: 'bad',
       },
@@ -69,7 +69,7 @@ describe('storageService', () => {
       playerName: '   ',
     });
     expect(p.coins).toBe(createDefaultProgress().coins);
-    expect(p.unlockedLevel).toBe(100);
+    expect(p.unlockedLevel).toBe(1000);
     expect(p.totalPlaytime).toBe(0);
     expect(Object.keys(p.completed)).toEqual(['1']);
     expect(p.endless.highScore).toBe(0);

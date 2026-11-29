@@ -8,7 +8,7 @@ function mix(range: [number, number], t: number): number {
   return lerp(range[0], range[1], t);
 }
 
-/** Config for a campaign level (1..100). Same level always yields the same config. */
+/** Config for a campaign level (1..TOTAL_LEVELS). Same level always yields the same config. */
 export function getLevelConfig(levelNumber: number): PuzzleConfig {
   const level = Math.min(TOTAL_LEVELS, Math.max(1, Math.floor(levelNumber)));
   const band = getBandForLevel(level);

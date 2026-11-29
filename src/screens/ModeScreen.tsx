@@ -9,6 +9,7 @@ import { AppHeader } from '../components/layout/AppHeader';
 import { BottomNavigation } from '../components/layout/BottomNavigation';
 import { Screen } from '../components/layout/Screen';
 import { Brand } from '../constants/colors';
+import { TOTAL_LEVELS } from '../constants/levels';
 import { Typography } from '../constants/typography';
 import { useT } from '../hooks/useGame';
 import { useGameProgress } from '../hooks/useGameProgress';
@@ -69,7 +70,7 @@ export default function ModeScreen() {
         <ModeCard
           title={t('levelMode')}
           description={t('levelModeDesc')}
-          detail={`${progress.completedLevels}/100 · ${progress.stars}★`}
+          detail={`${progress.completedLevels}/${TOTAL_LEVELS} · ${progress.stars}★`}
           icon={<Layers size={30} color="#fff" />}
           gradient={[Brand.primaryLight, Brand.primaryDark]}
           variant="accent"

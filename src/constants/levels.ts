@@ -1,6 +1,6 @@
 import type { Difficulty } from '../types/game.types';
 
-export const TOTAL_LEVELS = 100;
+export const TOTAL_LEVELS = 1000;
 
 export interface DifficultyBand {
   id: Difficulty;
@@ -21,7 +21,7 @@ export const DIFFICULTY_BANDS: DifficultyBand[] = [
     id: 'beginner',
     label: 'Beginner',
     firstLevel: 1,
-    lastLevel: 10,
+    lastLevel: 100,
     nodes: [5, 7],
     edgeFactor: [1.2, 1.4],
     minCrossings: [1, 3],
@@ -32,8 +32,8 @@ export const DIFFICULTY_BANDS: DifficultyBand[] = [
   {
     id: 'easy',
     label: 'Easy',
-    firstLevel: 11,
-    lastLevel: 30,
+    firstLevel: 101,
+    lastLevel: 300,
     nodes: [7, 10],
     edgeFactor: [1.4, 1.6],
     minCrossings: [3, 6],
@@ -44,8 +44,8 @@ export const DIFFICULTY_BANDS: DifficultyBand[] = [
   {
     id: 'medium',
     label: 'Medium',
-    firstLevel: 31,
-    lastLevel: 60,
+    firstLevel: 301,
+    lastLevel: 600,
     nodes: [10, 14],
     edgeFactor: [1.6, 1.8],
     minCrossings: [6, 12],
@@ -56,9 +56,9 @@ export const DIFFICULTY_BANDS: DifficultyBand[] = [
   {
     id: 'hard',
     label: 'Hard',
-    firstLevel: 61,
-    lastLevel: 80,
-    nodes: [14, 18],
+    firstLevel: 601,
+    lastLevel: 800,
+    nodes: [14, 19],
     edgeFactor: [1.8, 2.0],
     minCrossings: [12, 20],
     scramble: [1, 1],
@@ -68,11 +68,11 @@ export const DIFFICULTY_BANDS: DifficultyBand[] = [
   {
     id: 'expert',
     label: 'Expert',
-    firstLevel: 81,
-    lastLevel: 100,
-    nodes: [18, 24],
+    firstLevel: 801,
+    lastLevel: 1000,
+    nodes: [19, 28],
     edgeFactor: [2.0, 2.2],
-    minCrossings: [20, 32],
+    minCrossings: [20, 40],
     scramble: [1, 1],
     secondsPerNode: 8,
     color: '#FA5376',

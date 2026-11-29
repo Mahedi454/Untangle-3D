@@ -91,7 +91,7 @@ describe('gameController', () => {
   });
 
   it('undo restores the previous layout', () => {
-    const p = puzzleForLevel(30);
+    const p = puzzleForLevel(500);
     let s = createSession(p, 3);
     const before = s.positions[0];
     s = beginDrag(s, 0);
