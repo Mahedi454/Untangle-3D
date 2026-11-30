@@ -3,7 +3,6 @@ import { GameConfig } from '../constants/gameConfig';
 import { TOTAL_LEVELS } from '../constants/levels';
 import {
   BUILDINGS,
-  MAX_BUILDING_LEVEL,
   THEMES as KINGDOM_THEMES,
   type BuildingType,
   type KingdomTheme,
@@ -151,7 +150,7 @@ export function sanitizeKingdom(raw: unknown): ProgressData['kingdom'] {
         type: def.id,
         col,
         row,
-        level: int(item.level, 1, 1, MAX_BUILDING_LEVEL),
+        level: int(item.level, 1, 1, def.maxLevel),
         flip: item.flip === true,
         collectedAt: num(item.collectedAt, Date.now(), 0),
         ...(isObject(item.job) && (item.job.kind === 'build' || item.job.kind === 'upgrade')

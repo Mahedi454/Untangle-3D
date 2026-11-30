@@ -84,7 +84,7 @@ export function expandLand(k: KingdomState): KingdomState {
   return { ...k, land: Math.min(LAND_SIZE.length, landLevel(k) + 1) };
 }
 
-/** Town Hall level (1..3): that of a finished Town Hall, or 1 if there is none yet. */
+/** Town Hall level (1..10): that of a finished Town Hall, or 1 if there is none yet. */
 export function townHallLevel(k: KingdomState): number {
   let level = 1;
   for (const b of k.buildings) {
@@ -93,9 +93,15 @@ export function townHallLevel(k: KingdomState): number {
   return level;
 }
 
+/** Town Hall levels 1-3, 4-6 and 7-10 open build-limit tiers 1, 2 and 3. */
+export function townHallTier(k: KingdomState): 1 | 2 | 3 {
+  const l = townHallLevel(k);
+  return l <= 3 ? 1 : l <= 6 ? 2 : 3;
+}
+
 /** How many of this building the Town Hall allows. */
 export function buildLimit(k: KingdomState, type: BuildingType): number {
-  return BUILD_LIMITS[type][townHallLevel(k) - 1];
+  return BUILD_LIMITS[type][townHallTier(k) - 1];
 }
 
 /** Lowest Town Hall level that allows at least one (0 if none does). */
@@ -200,16 +206,24 @@ export function flipBuilding(k: KingdomState, uid: string): KingdomState {
   return { ...k, buildings: k.buildings.map((x) => (x.uid === uid ? { ...x, flip: !x.flip } : x)) };
 }
 
+/** Coins to go from `level` to `level + 1` for this building type. */
+export function upgradeCostAt(type: BuildingType, level: number): number {
+  const def = getBuilding(type);
+  if (def.maxLevel <= MAX_BUILDING_LEVEL)
+    return level === 1 ? Math.round(def.upgradeCoins * 0.6) : def.upgradeCoins;
+  // ten-level buildings: a smooth curve, about 9x more expensive at the last step than the first
+  return Math.round(def.upgradeCoins * 0.6 * 1.32 ** (level - 1));
+}
+
 /** Coins to upgrade to the next level, or null at max level. */
 export function upgradeCost(b: PlacedBuilding): number | null {
-  if (b.level >= MAX_BUILDING_LEVEL) return null;
-  const base = getBuilding(b.type).upgradeCoins;
-  return b.level === 1 ? Math.round(base * 0.6) : base;
+  if (b.level >= getBuilding(b.type).maxLevel) return null;
+  return upgradeCostAt(b.type, b.level);
 }
 
 export function upgradeBuilding(k: KingdomState, uid: string): KingdomState | null {
   const b = k.buildings.find((x) => x.uid === uid);
-  if (!b || b.level >= MAX_BUILDING_LEVEL) return null;
+  if (!b || b.level >= getBuilding(b.type).maxLevel) return null;
   return {
     ...k,
     buildings: k.buildings.map((x) => (x.uid === uid ? { ...x, level: x.level + 1 } : x)),
@@ -220,8 +234,7 @@ export function upgradeBuilding(k: KingdomState, uid: string): KingdomState | nu
 export function invested(b: PlacedBuilding): number {
   const def = getBuilding(b.type);
   let total = def.cost.coins;
-  for (let l = 1; l < b.level; l++)
-    total += l === 1 ? Math.round(def.upgradeCoins * 0.6) : def.upgradeCoins;
+  for (let l = 1; l < b.level; l++) total += upgradeCostAt(b.type, l);
   return total;
 }
 
@@ -314,15 +327,24 @@ export function settleJobs(k: KingdomState, now: number): KingdomState {
       if (!b.job || b.job.endsAt > now) return b;
       const { job, ...rest } = b;
       return job.kind === 'upgrade'
-        ? { ...rest, level: Math.min(MAX_BUILDING_LEVEL, b.level + 1) }
+        ? { ...rest, level: Math.min(getBuilding(b.type).maxLevel, b.level + 1) }
         : rest;
     }),
   };
 }
 
+/** All builders: the kingdom's own plus one per finished Builder's Hut. */
+export function totalBuilders(k: KingdomState, now: number): number {
+  const settled = settleJobs(k, now);
+  const huts = settled.buildings.filter(
+    (b) => b.type === 'builders_hut' && b.job?.kind !== 'build',
+  ).length;
+  return builderCount(kingdomLevel(settled).level) + huts;
+}
+
 export function freeBuilders(k: KingdomState, now: number): number {
   const settled = settleJobs(k, now);
-  return builderCount(kingdomLevel(settled).level) - busyBuilders(settled, now);
+  return totalBuilders(settled, now) - busyBuilders(settled, now);
 }
 
 /** Puts a builder on a building. */
@@ -339,7 +361,9 @@ export function startJob(
       const seconds = kind === 'build' ? getBuilding(b.type).buildSeconds : upgradeSeconds(b);
       // instant work (walls): no builder is needed
       if (seconds <= 0) {
-        return kind === 'upgrade' ? { ...b, level: Math.min(MAX_BUILDING_LEVEL, b.level + 1) } : b;
+        return kind === 'upgrade'
+          ? { ...b, level: Math.min(getBuilding(b.type).maxLevel, b.level + 1) }
+          : b;
       }
       return { ...b, job: { kind, endsAt: now + seconds * 1000 } };
     }),

@@ -1,105 +1,24 @@
 import { memo, type ReactElement } from 'react';
 import { Circle, Ellipse, G, Line, Polygon, Rect } from 'react-native-svg';
-import { Brand, shade } from '../../constants/colors';
+import { BuildersHutArt } from './art/BuildersHutArt';
+import { CoinMineArt } from './art/CoinMineArt';
+import { FountainArt } from './art/FountainArt';
+import { LibraryArt } from './art/LibraryArt';
+import { MarketArt } from './art/MarketArt';
+import { PuzzleTowerArt } from './art/PuzzleTowerArt';
+import { RoyalCastleArt } from './art/RoyalCastleArt';
+import { RoyalGardenArt } from './art/RoyalGardenArt';
+import { WindmillArt } from './art/WindmillArt';
+import { ModernHouseArt } from './art/ModernHouseArt';
+import { RoyalMansionArt } from './art/RoyalMansionArt';
+import { SmallHouseArt } from './art/SmallHouseArt';
+import { CoinStorageArt } from './art/CoinStorageArt';
+import { GemMineArt } from './art/GemMineArt';
+import { TownHallArt } from './art/TownHallArt';
+import { FaceRect, Flag, Prism, Pyramid, faces, P, type Faces, type Pt } from './artKit';
+import { Brand } from '../../constants/colors';
 import type { BuildingType } from '../../constants/buildings';
 import { NODE_COLORS } from '../../constants/gameConfig';
-
-type Pt = [number, number];
-const P = (pts: Pt[]) => pts.map((p) => `${p[0]},${p[1]}`).join(' ');
-
-interface Faces {
-  top: string;
-  left: string;
-  right: string;
-}
-
-/** Colour set for a base colour: lit top, mid left, dark right. */
-function faces(base: string): Faces {
-  return { top: shade(base, 0.22), left: base, right: shade(base, -0.22) };
-}
-
-/** An isometric box standing on the ground at (cx, y) with a diamond footprint `bw` wide. */
-function Prism({ cx, y, bw, bh, c }: { cx: number; y: number; bw: number; bh: number; c: Faces }) {
-  const hh = bw / 4;
-  const ty = y - bh;
-  const T: Pt = [cx, ty - hh];
-  const R: Pt = [cx + bw / 2, ty];
-  const B: Pt = [cx, ty + hh];
-  const L: Pt = [cx - bw / 2, ty];
-  const Bg: Pt = [cx, y + hh];
-  const Rg: Pt = [cx + bw / 2, y];
-  const Lg: Pt = [cx - bw / 2, y];
-  return (
-    <G>
-      <Polygon points={P([L, B, Bg, Lg])} fill={c.left} />
-      <Polygon points={P([R, B, Bg, Rg])} fill={c.right} />
-      <Polygon points={P([T, R, B, L])} fill={c.top} />
-    </G>
-  );
-}
-
-/** Pyramid roof sitting on a prism of the same width. */
-function Pyramid({
-  cx,
-  y,
-  bw,
-  bh,
-  rh,
-  c,
-}: {
-  cx: number;
-  y: number;
-  bw: number;
-  bh: number;
-  rh: number;
-  c: Faces;
-}) {
-  const hh = bw / 4;
-  const ty = y - bh;
-  const apex: Pt = [cx, ty - rh];
-  const R: Pt = [cx + bw / 2, ty];
-  const B: Pt = [cx, ty + hh];
-  const L: Pt = [cx - bw / 2, ty];
-  return (
-    <G>
-      <Polygon points={P([L, B, apex])} fill={c.left} />
-      <Polygon points={P([R, B, apex])} fill={c.right} />
-    </G>
-  );
-}
-
-/** A rectangle on a prism face. face 'l' = left side, 'r' = right side. u: 0..1 across, v: 0..1 down. */
-function FaceRect({
-  cx,
-  y,
-  bw,
-  bh,
-  face,
-  u0,
-  u1,
-  v0,
-  v1,
-  fill,
-}: {
-  cx: number;
-  y: number;
-  bw: number;
-  bh: number;
-  face: 'l' | 'r';
-  u0: number;
-  u1: number;
-  v0: number;
-  v1: number;
-  fill: string;
-}) {
-  const hh = bw / 4;
-  const ty = y - bh;
-  const pt = (u: number, v: number): Pt =>
-    face === 'l'
-      ? [cx - bw / 2 + u * (bw / 2), ty + u * hh + v * bh]
-      : [cx + bw / 2 - u * (bw / 2), ty + u * hh + v * bh];
-  return <Polygon points={P([pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1)])} fill={fill} />;
-}
 
 /** One wall section from the middle of the tile to the middle of its side. */
 function WallSegment({
@@ -139,22 +58,6 @@ function WallSegment({
           [cx, y - h - t],
         ])}
         fill={stone.top}
-      />
-    </G>
-  );
-}
-
-function Flag({ x, y, size }: { x: number; y: number; size: number }) {
-  return (
-    <G>
-      <Line x1={x} y1={y} x2={x} y2={y - size} stroke="#5B4636" strokeWidth={size * 0.06} />
-      <Polygon
-        points={P([
-          [x, y - size],
-          [x + size * 0.5, y - size * 0.82],
-          [x, y - size * 0.64],
-        ])}
-        fill={Brand.accent}
       />
     </G>
   );
@@ -220,111 +123,15 @@ function BuildingArtBase({ type, level, flip, cx, cy, tw, links = 0 }: Props) {
       break;
     }
     case 'small_house': {
-      const bh = tw * (up ? 0.42 : 0.32);
-      const bw = tw * 0.6;
-      art = (
-        <G>
-          <Prism cx={cx} y={y} bw={bw} bh={bh} c={faces('#F0DDC4')} />
-          <FaceRect
-            cx={cx}
-            y={y}
-            bw={bw}
-            bh={bh}
-            face="l"
-            u0={0.3}
-            u1={0.7}
-            v0={0.25}
-            v1={0.65}
-            fill="#5BB6F0"
-          />
-          <FaceRect
-            cx={cx}
-            y={y}
-            bw={bw}
-            bh={bh}
-            face="r"
-            u0={0.3}
-            u1={0.7}
-            v0={0.25}
-            v1={0.65}
-            fill="#4A9ED8"
-          />
-          <Pyramid
-            cx={cx}
-            y={y}
-            bw={bw * 1.12}
-            bh={bh}
-            rh={tw * 0.26}
-            c={faces(max ? '#E7B02E' : '#E0584A')}
-          />
-          {up ? (
-            <Prism
-              cx={cx + bw * 0.22}
-              y={y - bh - tw * 0.1}
-              bw={tw * 0.1}
-              bh={tw * 0.16}
-              c={faces('#B5503E')}
-            />
-          ) : null}
-          {max ? <Flag x={cx} y={y - bh - tw * 0.26} size={tw * 0.2} /> : null}
-        </G>
-      );
+      art = <SmallHouseArt level={level} cx={cx} cy={cy} tw={tw} />;
       break;
     }
     case 'modern_house': {
-      const bw = tw * 0.66;
-      const bh = tw * 0.3;
-      art = (
-        <G>
-          <Prism cx={cx} y={y} bw={bw} bh={bh} c={faces('#E9EDF5')} />
-          <FaceRect
-            cx={cx}
-            y={y}
-            bw={bw}
-            bh={bh}
-            face="l"
-            u0={0.12}
-            u1={0.88}
-            v0={0.3}
-            v1={0.6}
-            fill="#3E7BD8"
-          />
-          <FaceRect
-            cx={cx}
-            y={y}
-            bw={bw}
-            bh={bh}
-            face="r"
-            u0={0.12}
-            u1={0.88}
-            v0={0.3}
-            v1={0.6}
-            fill="#336BC0"
-          />
-          <Prism
-            cx={cx}
-            y={y - bh}
-            bw={bw * 0.72}
-            bh={tw * (up ? 0.24 : 0.16)}
-            c={faces('#B9C4DA')}
-          />
-          {up ? (
-            <FaceRect
-              cx={cx}
-              y={y - bh}
-              bw={bw * 0.72}
-              bh={tw * 0.24}
-              face="l"
-              u0={0.15}
-              u1={0.85}
-              v0={0.3}
-              v1={0.65}
-              fill="#3E7BD8"
-            />
-          ) : null}
-          {max ? <Circle cx={cx} cy={y - bh - tw * 0.3} r={tw * 0.04} fill={Brand.cyan} /> : null}
-        </G>
-      );
+      art = <ModernHouseArt level={level} cx={cx} cy={cy} tw={tw} />;
+      break;
+    }
+    case 'royal_mansion': {
+      art = <RoyalMansionArt level={level} cx={cx} cy={cy} tw={tw} />;
       break;
     }
     case 'coin_factory': {
@@ -385,41 +192,19 @@ function BuildingArtBase({ type, level, flip, cx, cy, tw, links = 0 }: Props) {
       break;
     }
     case 'puzzle_tower': {
-      const blocks = 3 + level;
-      const parts: ReactElement[] = [];
-      let top = y;
-      for (let i = 0; i < blocks; i++) {
-        const bw = tw * (0.6 - i * 0.07);
-        const bh = tw * 0.14;
-        parts.push(
-          <Prism
-            key={i}
-            cx={cx}
-            y={top}
-            bw={bw}
-            bh={bh}
-            c={faces(NODE_COLORS[(i + 3) % NODE_COLORS.length])}
-          />,
-        );
-        top -= bh;
-      }
-      art = (
-        <G>
-          {parts}
-          <Circle
-            cx={cx}
-            cy={top - tw * 0.06}
-            r={tw * 0.07}
-            fill={max ? Brand.accent : Brand.cyan}
-          />
-          <Circle
-            cx={cx - tw * 0.02}
-            cy={top - tw * 0.08}
-            r={tw * 0.025}
-            fill="rgba(255,255,255,0.7)"
-          />
-        </G>
-      );
+      art = <PuzzleTowerArt level={level} cx={cx} cy={cy} tw={tw} />;
+      break;
+    }
+    case 'market': {
+      art = <MarketArt level={level} cx={cx} cy={cy} tw={tw} />;
+      break;
+    }
+    case 'library': {
+      art = <LibraryArt level={level} cx={cx} cy={cy} tw={tw} />;
+      break;
+    }
+    case 'royal_castle': {
+      art = <RoyalCastleArt level={level} cx={cx} cy={cy} tw={tw} />;
       break;
     }
     case 'crystal_tower': {
@@ -470,23 +255,15 @@ function BuildingArtBase({ type, level, flip, cx, cy, tw, links = 0 }: Props) {
       break;
     }
     case 'fountain': {
-      art = (
-        <G>
-          <Prism cx={cx} y={y} bw={tw * 0.74} bh={tw * 0.08} c={faces('#B9C4DA')} />
-          <Ellipse cx={cx} cy={y - tw * 0.08} rx={tw * 0.27} ry={tw * 0.135} fill="#5BC8FF" />
-          <Ellipse cx={cx} cy={y - tw * 0.1} rx={tw * 0.2} ry={tw * 0.1} fill="#8EDBFF" />
-          <Rect
-            x={cx - tw * 0.03}
-            y={y - tw * (0.3 + level * 0.04)}
-            width={tw * 0.06}
-            height={tw * (0.2 + level * 0.04)}
-            fill="#D5DEF0"
-          />
-          <Circle cx={cx} cy={y - tw * (0.3 + level * 0.04)} r={tw * 0.05} fill="#BFEFFF" />
-          <Circle cx={cx - tw * 0.1} cy={y - tw * 0.2} r={tw * 0.022} fill="#BFEFFF" />
-          <Circle cx={cx + tw * 0.1} cy={y - tw * 0.2} r={tw * 0.022} fill="#BFEFFF" />
-        </G>
-      );
+      art = <FountainArt level={level} cx={cx} cy={cy} tw={tw} />;
+      break;
+    }
+    case 'royal_garden': {
+      art = <RoyalGardenArt level={level} cx={cx} cy={cy} tw={tw} />;
+      break;
+    }
+    case 'windmill': {
+      art = <WindmillArt level={level} cx={cx} cy={cy} tw={tw} />;
       break;
     }
     case 'bridge': {
@@ -576,58 +353,23 @@ function BuildingArtBase({ type, level, flip, cx, cy, tw, links = 0 }: Props) {
       break;
     }
     case 'town_hall': {
-      const bh = tw * (up ? 0.3 : 0.24);
-      const th = tw * (up ? 0.52 : 0.44);
-      art = (
-        <G>
-          <Prism cx={cx} y={y + tw * 0.1} bw={tw * 0.7} bh={bh} c={faces('#E6D6B0')} />
-          <Pyramid
-            cx={cx}
-            y={y + tw * 0.1}
-            bw={tw * 0.74}
-            bh={bh}
-            rh={tw * 0.14}
-            c={faces('#B5523B')}
-          />
-          <FaceRect
-            cx={cx}
-            y={y + tw * 0.1}
-            bw={tw * 0.7}
-            bh={bh}
-            face="r"
-            u0={0.4}
-            u1={0.6}
-            v0={0.4}
-            v1={1}
-            fill="#6B4A22"
-          />
-          <Prism cx={cx} y={y - tw * 0.04} bw={tw * 0.26} bh={th} c={faces('#F1E6C6')} />
-          <FaceRect
-            cx={cx}
-            y={y - tw * 0.04}
-            bw={tw * 0.26}
-            bh={th}
-            face="l"
-            u0={0.25}
-            u1={0.75}
-            v0={0.15}
-            v1={0.45}
-            fill="#FFFFFF"
-          />
-          <Pyramid
-            cx={cx}
-            y={y - tw * 0.04}
-            bw={tw * 0.3}
-            bh={th}
-            rh={tw * 0.16}
-            c={faces('#B5523B')}
-          />
-          <Flag x={cx} y={y - tw * 0.04 - th - tw * 0.14} size={tw * 0.18} />
-          {max ? (
-            <Circle cx={cx} cy={y - tw * 0.04 - th - tw * 0.1} r={tw * 0.025} fill={Brand.accent} />
-          ) : null}
-        </G>
-      );
+      art = <TownHallArt level={level} cx={cx} cy={cy} tw={tw} />;
+      break;
+    }
+    case 'coin_mine': {
+      art = <CoinMineArt level={level} cx={cx} cy={cy} tw={tw} />;
+      break;
+    }
+    case 'coin_storage': {
+      art = <CoinStorageArt level={level} cx={cx} cy={cy} tw={tw} />;
+      break;
+    }
+    case 'gem_mine': {
+      art = <GemMineArt level={level} cx={cx} cy={cy} tw={tw} />;
+      break;
+    }
+    case 'builders_hut': {
+      art = <BuildersHutArt level={level} cx={cx} cy={cy} tw={tw} />;
       break;
     }
     case 'lamp_post': {

@@ -207,7 +207,7 @@ declare
   allowed    text[] := array[
     'small_house','modern_house','castle','puzzle_tower','coin_factory','crystal_tower',
     'garden','fountain','bridge','royal_palace','town_hall','lamp_post','statue',
-    'wall','gate','guard_tower'
+    'wall','gate','guard_tower','builders_hut','coin_mine','coin_storage','gem_mine','royal_mansion','royal_garden','windmill','market','library','royal_castle'
   ];
   n          integer;
   server_trophies integer;
@@ -233,7 +233,7 @@ begin
          or not ((b ->> 'type') = any (allowed))
          or coalesce((b ->> 'col')::integer, -1) not between 0 and 14
          or coalesce((b ->> 'row')::integer, -1) not between 0 and 14
-         or coalesce((b ->> 'level')::integer, 0) not between 1 and 3 then
+         or coalesce((b ->> 'level')::integer, 0) not between 1 and 10 then
         raise exception 'invalid save: building';
       end if;
       uid_text := b ->> 'uid';

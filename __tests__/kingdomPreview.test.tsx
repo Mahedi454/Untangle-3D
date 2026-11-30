@@ -130,7 +130,15 @@ maybe('kingdom preview', () => {
       ['small_house', 3, 5, 1],
       ['garden', 4, 4, 1],
     ]);
+    const fresh = mk([
+      ['town_hall', 7, 7, 6],
+      ['builders_hut', 5, 6, 5],
+      ['builders_hut', 10, 7, 9],
+      ['small_house', 6, 9, 2],
+      ['fountain', 9, 9, 1],
+    ]);
     const list = [
+      ['village_new', 3, 'meadow', fresh, 0],
       [
         'village_lv1',
         1,

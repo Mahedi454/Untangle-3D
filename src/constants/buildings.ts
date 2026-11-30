@@ -16,13 +16,25 @@ export type BuildingType =
   | 'statue'
   | 'wall'
   | 'gate'
-  | 'guard_tower';
+  | 'guard_tower'
+  | 'builders_hut'
+  | 'coin_mine'
+  | 'coin_storage'
+  | 'gem_mine'
+  | 'royal_mansion'
+  | 'royal_garden'
+  | 'windmill'
+  | 'market'
+  | 'library'
+  | 'royal_castle';
 
 export const MAX_BUILDING_LEVEL = 3;
 
-export type BuildingCategory = 'economy' | 'kingdom' | 'defense' | 'special' | 'decoration';
+export type BuildingCategory =
+  'economy' | 'residential' | 'kingdom' | 'defense' | 'special' | 'decoration';
 export const BUILDING_CATEGORIES: BuildingCategory[] = [
   'economy',
+  'residential',
   'kingdom',
   'defense',
   'special',
@@ -38,6 +50,8 @@ export interface BuildingDef {
   category: BuildingCategory;
   /** Seconds a builder needs to construct it (upgrades take longer, see upgradeSeconds). */
   buildSeconds: number;
+  /** Highest upgrade level (3 for most buildings, 10 for the new art-directed ones). */
+  maxLevel: number;
   /** Footprint in tiles. */
   w: number;
   h: number;
@@ -49,17 +63,36 @@ export interface BuildingDef {
   /** Coins for upgrades (level 2 costs 60%, level 3 costs 100%). */
   upgradeCoins: number;
   /** Coin Factory only: coins per hour at levels 1..3. */
-  production?: [number, number, number];
+  production?: number[];
 }
 
-type RawBuilding = Omit<BuildingDef, 'category' | 'buildSeconds'>;
+type RawBuilding = Omit<BuildingDef, 'category' | 'buildSeconds' | 'maxLevel'>;
+
+/** Buildings with the full 10-level visual progression. */
+const TEN_LEVELS: BuildingType[] = [
+  'town_hall',
+  'builders_hut',
+  'coin_mine',
+  'coin_storage',
+  'gem_mine',
+  'small_house',
+  'modern_house',
+  'royal_mansion',
+  'fountain',
+  'royal_garden',
+  'windmill',
+  'puzzle_tower',
+  'market',
+  'library',
+  'royal_castle',
+];
 
 const META: Record<BuildingType, { category: BuildingCategory; buildSeconds: number }> = {
   garden: { category: 'decoration', buildSeconds: 15 },
-  small_house: { category: 'kingdom', buildSeconds: 30 },
+  small_house: { category: 'residential', buildSeconds: 30 },
   bridge: { category: 'decoration', buildSeconds: 45 },
   fountain: { category: 'decoration', buildSeconds: 90 },
-  modern_house: { category: 'kingdom', buildSeconds: 180 },
+  modern_house: { category: 'residential', buildSeconds: 180 },
   coin_factory: { category: 'economy', buildSeconds: 300 },
   puzzle_tower: { category: 'special', buildSeconds: 600 },
   castle: { category: 'kingdom', buildSeconds: 1800 },
@@ -71,6 +104,16 @@ const META: Record<BuildingType, { category: BuildingCategory; buildSeconds: num
   wall: { category: 'defense', buildSeconds: 0 },
   gate: { category: 'defense', buildSeconds: 0 },
   guard_tower: { category: 'defense', buildSeconds: 90 },
+  builders_hut: { category: 'kingdom', buildSeconds: 60 },
+  coin_mine: { category: 'economy', buildSeconds: 240 },
+  coin_storage: { category: 'economy', buildSeconds: 180 },
+  gem_mine: { category: 'economy', buildSeconds: 420 },
+  royal_mansion: { category: 'residential', buildSeconds: 900 },
+  royal_garden: { category: 'decoration', buildSeconds: 300 },
+  windmill: { category: 'economy', buildSeconds: 300 },
+  market: { category: 'economy', buildSeconds: 240 },
+  library: { category: 'special', buildSeconds: 360 },
+  royal_castle: { category: 'kingdom', buildSeconds: 1800 },
 };
 
 /**
@@ -94,6 +137,16 @@ export const BUILD_LIMITS: Record<BuildingType, [number, number, number]> = {
   wall: [20, 40, 60],
   gate: [0, 2, 4],
   guard_tower: [0, 2, 4],
+  builders_hut: [1, 2, 3],
+  coin_mine: [0, 1, 2],
+  coin_storage: [1, 2, 3],
+  gem_mine: [0, 1, 2],
+  royal_mansion: [0, 1, 2],
+  royal_garden: [0, 1, 2],
+  windmill: [1, 2, 3],
+  market: [1, 2, 3],
+  library: [0, 1, 2],
+  royal_castle: [0, 0, 1],
 };
 
 const RAW_BUILDINGS: RawBuilding[] = [
@@ -113,7 +166,8 @@ const RAW_BUILDINGS: RawBuilding[] = [
   {
     id: 'small_house',
     name: 'Small House',
-    description: 'A cosy home for your citizens. The first step of every kingdom.',
+    description:
+      'A cosy home for your citizens. It grows from a wooden cottage into a premium village residence.',
     rarity: 'common',
     w: 1,
     h: 1,
@@ -137,7 +191,8 @@ const RAW_BUILDINGS: RawBuilding[] = [
   {
     id: 'fountain',
     name: 'Fountain',
-    description: 'A sparkling stone fountain. Citizens love to rest beside it.',
+    description:
+      'A sparkling fountain that citizens love to rest beside. It grows from a small stone fountain into a magnificent crystal centrepiece.',
     rarity: 'rare',
     w: 1,
     h: 1,
@@ -150,7 +205,7 @@ const RAW_BUILDINGS: RawBuilding[] = [
     id: 'modern_house',
     name: 'Modern House',
     description:
-      'A stylish two-storey house with big windows. Worth more points than a small house.',
+      'A stylish home with big windows. It grows from a compact modern house into a grand luxury villa.',
     rarity: 'rare',
     w: 1,
     h: 1,
@@ -176,7 +231,8 @@ const RAW_BUILDINGS: RawBuilding[] = [
   {
     id: 'puzzle_tower',
     name: 'Puzzle Tower',
-    description: 'A tower built from colourful puzzle blocks. It grows taller with every upgrade.',
+    description:
+      'The puzzle landmark of your kingdom. It grows from a small stone tower into a magical tower with floating shapes and a glowing crystal.',
     rarity: 'epic',
     w: 1,
     h: 1,
@@ -295,9 +351,146 @@ const RAW_BUILDINGS: RawBuilding[] = [
     points: 10,
     upgradeCoins: 150,
   },
+  {
+    id: 'builders_hut',
+    name: "Builder's Hut",
+    description:
+      'A workshop for your master builders. Every finished hut gives you one more builder, so you can build and upgrade in parallel.',
+    rarity: 'rare',
+    w: 1,
+    h: 1,
+    cost: { coins: 200, gems: 0 },
+    unlockLevel: 2,
+    points: 6,
+    upgradeCoins: 120,
+  },
+  {
+    id: 'coin_mine',
+    name: 'Coin Mine',
+    description:
+      'Digs gold out of the hillside and pays coins over time, up to a 4-hour storage cap. Tap it to collect. Every upgrade speeds up the digging.',
+    rarity: 'epic',
+    w: 2,
+    h: 2,
+    cost: { coins: 400, gems: 0 },
+    unlockLevel: 4,
+    points: 12,
+    upgradeCoins: 200,
+    production: [20, 28, 38, 50, 66, 86, 110, 140, 180, 230],
+  },
+  {
+    id: 'coin_storage',
+    name: 'Coin Storage',
+    description:
+      'A safe treasury for your gold. It is a showpiece of your kingdom and grows from a wooden shed into a golden vault.',
+    rarity: 'rare',
+    w: 2,
+    h: 2,
+    cost: { coins: 250, gems: 0 },
+    unlockLevel: 3,
+    points: 7,
+    upgradeCoins: 150,
+  },
+  {
+    id: 'gem_mine',
+    name: 'Gem Mine',
+    description:
+      'A glittering crystal cave. It grows from a small cave into a sanctuary of floating legendary crystals.',
+    rarity: 'legendary',
+    w: 2,
+    h: 2,
+    cost: { coins: 800, gems: 0 },
+    unlockLevel: 6,
+    points: 14,
+    upgradeCoins: 350,
+  },
+  {
+    id: 'royal_mansion',
+    name: 'Royal Mansion',
+    description:
+      'A grand home fit for royalty. It starts as an elegant manor and grows wings, columns, towers and royal gardens.',
+    rarity: 'legendary',
+    w: 2,
+    h: 2,
+    cost: { coins: 1200, gems: 0 },
+    unlockLevel: 8,
+    points: 18,
+    upgradeCoins: 500,
+  },
+  {
+    id: 'royal_garden',
+    name: 'Royal Garden',
+    description:
+      'A lovely garden that makes your kingdom beautiful and adds kingdom points. It grows from a simple lawn into a grand botanical garden.',
+    rarity: 'epic',
+    w: 2,
+    h: 2,
+    cost: { coins: 500, gems: 0 },
+    unlockLevel: 5,
+    points: 12,
+    upgradeCoins: 220,
+  },
+  {
+    id: 'windmill',
+    name: 'Windmill',
+    description:
+      'A peaceful mill that grinds grain into coins over time, up to a 4-hour storage cap. Tap it to collect. Upgrades make it faster and grander.',
+    rarity: 'rare',
+    w: 2,
+    h: 2,
+    cost: { coins: 350, gems: 0 },
+    unlockLevel: 4,
+    points: 9,
+    upgradeCoins: 160,
+    production: [8, 11, 15, 20, 26, 34, 44, 56, 72, 92],
+  },
+  {
+    id: 'market',
+    name: 'Market',
+    description:
+      'A lively marketplace where traders pay coins over time, up to a 4-hour storage cap. Tap it to collect. It grows from a wooden stall into a grand royal market square.',
+    rarity: 'rare',
+    w: 2,
+    h: 2,
+    cost: { coins: 450, gems: 0 },
+    unlockLevel: 5,
+    points: 10,
+    upgradeCoins: 200,
+    production: [10, 14, 19, 25, 33, 43, 55, 70, 90, 115],
+  },
+  {
+    id: 'library',
+    name: 'Library',
+    description:
+      'A knowledge centre for your citizens that adds plenty of kingdom points. It grows from a wooden reading house into a magnificent royal library.',
+    rarity: 'epic',
+    w: 2,
+    h: 2,
+    cost: { coins: 700, gems: 0 },
+    unlockLevel: 6,
+    points: 14,
+    upgradeCoins: 300,
+  },
+  {
+    id: 'royal_castle',
+    name: 'Royal Castle',
+    description:
+      'The ultimate landmark of your kingdom. It grows from a small stone keep into a spectacular crystal-crowned castle and is worth a huge number of kingdom points. Needs a 3x3 area.',
+    rarity: 'mythic',
+    w: 3,
+    h: 3,
+    cost: { coins: 3500, gems: 0 },
+    unlockLevel: 10,
+    points: 40,
+    upgradeCoins: 900,
+  },
 ];
 
-export const BUILDINGS: BuildingDef[] = RAW_BUILDINGS.map((b) => ({ ...b, ...META[b.id] }));
+export const BUILDINGS: BuildingDef[] = RAW_BUILDINGS.map((b) => ({
+  ...b,
+  ...META[b.id],
+  maxLevel: TEN_LEVELS.includes(b.id) ? 10 : MAX_BUILDING_LEVEL,
+}));
 
 /** Walls and gates join up with each other (and with guard towers). */
 export const CONNECTS_WALLS: BuildingType[] = ['wall', 'gate', 'guard_tower'];

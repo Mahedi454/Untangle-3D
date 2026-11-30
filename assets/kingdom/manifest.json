@@ -1,0 +1,2105 @@
+{
+  "total": 150,
+  "assets": [
+    {
+      "building": "town_hall",
+      "name": "Town Hall",
+      "level": 1,
+      "file": "assets/kingdom/references/town_hall_lv01.png",
+      "feature": "Wooden hut",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "town_hall",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "town_hall",
+      "name": "Town Hall",
+      "level": 2,
+      "file": "assets/kingdom/references/town_hall_lv02.png",
+      "feature": "Larger hut with stone base",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "town_hall",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "town_hall",
+      "name": "Town Hall",
+      "level": 3,
+      "file": "assets/kingdom/references/town_hall_lv03.png",
+      "feature": "Blue-roofed town office",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "town_hall",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "town_hall",
+      "name": "Town Hall",
+      "level": 4,
+      "file": "assets/kingdom/references/town_hall_lv04.png",
+      "feature": "Stone town hall",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "town_hall",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "town_hall",
+      "name": "Town Hall",
+      "level": 5,
+      "file": "assets/kingdom/references/town_hall_lv05.png",
+      "feature": "Central tower",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "town_hall",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "town_hall",
+      "name": "Town Hall",
+      "level": 6,
+      "file": "assets/kingdom/references/town_hall_lv06.png",
+      "feature": "Blue and gold roof",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "town_hall",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "town_hall",
+      "name": "Town Hall",
+      "level": 7,
+      "file": "assets/kingdom/references/town_hall_lv07.png",
+      "feature": "Royal side towers",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "town_hall",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "town_hall",
+      "name": "Town Hall",
+      "level": 8,
+      "file": "assets/kingdom/references/town_hall_lv08.png",
+      "feature": "Clock and balconies",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "town_hall",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "town_hall",
+      "name": "Town Hall",
+      "level": 9,
+      "file": "assets/kingdom/references/town_hall_lv09.png",
+      "feature": "Palace-style town hall",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "town_hall",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "town_hall",
+      "name": "Town Hall",
+      "level": 10,
+      "file": "assets/kingdom/references/town_hall_lv10.png",
+      "feature": "Legendary golden town hall with crystal crown",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "town_hall",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "builders_hut",
+      "name": "Builder's Hut",
+      "level": 1,
+      "file": "assets/kingdom/references/builders_hut_lv01.png",
+      "feature": "Wooden hut",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "builders_hut",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "builders_hut",
+      "name": "Builder's Hut",
+      "level": 2,
+      "file": "assets/kingdom/references/builders_hut_lv02.png",
+      "feature": "Chimney",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "builders_hut",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "builders_hut",
+      "name": "Builder's Hut",
+      "level": 3,
+      "file": "assets/kingdom/references/builders_hut_lv03.png",
+      "feature": "Tool rack",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "builders_hut",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "builders_hut",
+      "name": "Builder's Hut",
+      "level": 4,
+      "file": "assets/kingdom/references/builders_hut_lv04.png",
+      "feature": "Stone workshop",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "builders_hut",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "builders_hut",
+      "name": "Builder's Hut",
+      "level": 5,
+      "file": "assets/kingdom/references/builders_hut_lv05.png",
+      "feature": "Storage shed",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "builders_hut",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "builders_hut",
+      "name": "Builder's Hut",
+      "level": 6,
+      "file": "assets/kingdom/references/builders_hut_lv06.png",
+      "feature": "Mechanical equipment",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "builders_hut",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "builders_hut",
+      "name": "Builder's Hut",
+      "level": 7,
+      "file": "assets/kingdom/references/builders_hut_lv07.png",
+      "feature": "Two chimneys",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "builders_hut",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "builders_hut",
+      "name": "Builder's Hut",
+      "level": 8,
+      "file": "assets/kingdom/references/builders_hut_lv08.png",
+      "feature": "Crane",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "builders_hut",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "builders_hut",
+      "name": "Builder's Hut",
+      "level": 9,
+      "file": "assets/kingdom/references/builders_hut_lv09.png",
+      "feature": "Master workshop",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "builders_hut",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "builders_hut",
+      "name": "Builder's Hut",
+      "level": 10,
+      "file": "assets/kingdom/references/builders_hut_lv10.png",
+      "feature": "Royal construction headquarters",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "builders_hut",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_mine",
+      "name": "Coin Mine",
+      "level": 1,
+      "file": "assets/kingdom/references/coin_mine_lv01.png",
+      "feature": "Wooden mine entrance",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_mine",
+      "name": "Coin Mine",
+      "level": 2,
+      "file": "assets/kingdom/references/coin_mine_lv02.png",
+      "feature": "Mining cart",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_mine",
+      "name": "Coin Mine",
+      "level": 3,
+      "file": "assets/kingdom/references/coin_mine_lv03.png",
+      "feature": "Stone entrance",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_mine",
+      "name": "Coin Mine",
+      "level": 4,
+      "file": "assets/kingdom/references/coin_mine_lv04.png",
+      "feature": "Reinforced beams",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_mine",
+      "name": "Coin Mine",
+      "level": 5,
+      "file": "assets/kingdom/references/coin_mine_lv05.png",
+      "feature": "Gold decorations",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_mine",
+      "name": "Coin Mine",
+      "level": 6,
+      "file": "assets/kingdom/references/coin_mine_lv06.png",
+      "feature": "Mechanical extractor",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_mine",
+      "name": "Coin Mine",
+      "level": 7,
+      "file": "assets/kingdom/references/coin_mine_lv07.png",
+      "feature": "Conveyor system",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_mine",
+      "name": "Coin Mine",
+      "level": 8,
+      "file": "assets/kingdom/references/coin_mine_lv08.png",
+      "feature": "Advanced mining complex",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_mine",
+      "name": "Coin Mine",
+      "level": 9,
+      "file": "assets/kingdom/references/coin_mine_lv09.png",
+      "feature": "Royal gold facility",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_mine",
+      "name": "Coin Mine",
+      "level": 10,
+      "file": "assets/kingdom/references/coin_mine_lv10.png",
+      "feature": "Glowing legendary gold mine",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_storage",
+      "name": "Coin Storage",
+      "level": 1,
+      "file": "assets/kingdom/references/coin_storage_lv01.png",
+      "feature": "Wooden coin shed",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_storage",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_storage",
+      "name": "Coin Storage",
+      "level": 2,
+      "file": "assets/kingdom/references/coin_storage_lv02.png",
+      "feature": "Coin emblem",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_storage",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_storage",
+      "name": "Coin Storage",
+      "level": 3,
+      "file": "assets/kingdom/references/coin_storage_lv03.png",
+      "feature": "Stone storage",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_storage",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_storage",
+      "name": "Coin Storage",
+      "level": 4,
+      "file": "assets/kingdom/references/coin_storage_lv04.png",
+      "feature": "Metal vault door",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_storage",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_storage",
+      "name": "Coin Storage",
+      "level": 5,
+      "file": "assets/kingdom/references/coin_storage_lv05.png",
+      "feature": "Golden roof",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_storage",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_storage",
+      "name": "Coin Storage",
+      "level": 6,
+      "file": "assets/kingdom/references/coin_storage_lv06.png",
+      "feature": "Large treasury with columns",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_storage",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_storage",
+      "name": "Coin Storage",
+      "level": 7,
+      "file": "assets/kingdom/references/coin_storage_lv07.png",
+      "feature": "Royal vault",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_storage",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_storage",
+      "name": "Coin Storage",
+      "level": 8,
+      "file": "assets/kingdom/references/coin_storage_lv08.png",
+      "feature": "Multiple storage chambers",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_storage",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_storage",
+      "name": "Coin Storage",
+      "level": 9,
+      "file": "assets/kingdom/references/coin_storage_lv09.png",
+      "feature": "Palace treasury",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_storage",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "coin_storage",
+      "name": "Coin Storage",
+      "level": 10,
+      "file": "assets/kingdom/references/coin_storage_lv10.png",
+      "feature": "Legendary golden vault",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "coin_storage",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "gem_mine",
+      "name": "Gem Mine",
+      "level": 1,
+      "file": "assets/kingdom/references/gem_mine_lv01.png",
+      "feature": "Small crystal cave",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "gem_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "gem_mine",
+      "name": "Gem Mine",
+      "level": 2,
+      "file": "assets/kingdom/references/gem_mine_lv02.png",
+      "feature": "Blue crystals",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "gem_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "gem_mine",
+      "name": "Gem Mine",
+      "level": 3,
+      "file": "assets/kingdom/references/gem_mine_lv03.png",
+      "feature": "Purple crystals",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "gem_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "gem_mine",
+      "name": "Gem Mine",
+      "level": 4,
+      "file": "assets/kingdom/references/gem_mine_lv04.png",
+      "feature": "Crystal extraction station",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "gem_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "gem_mine",
+      "name": "Gem Mine",
+      "level": 5,
+      "file": "assets/kingdom/references/gem_mine_lv05.png",
+      "feature": "Colorful crystal workshop",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "gem_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "gem_mine",
+      "name": "Gem Mine",
+      "level": 6,
+      "file": "assets/kingdom/references/gem_mine_lv06.png",
+      "feature": "Advanced extraction machinery",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "gem_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "gem_mine",
+      "name": "Gem Mine",
+      "level": 7,
+      "file": "assets/kingdom/references/gem_mine_lv07.png",
+      "feature": "Giant crystal pillars",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "gem_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "gem_mine",
+      "name": "Gem Mine",
+      "level": 8,
+      "file": "assets/kingdom/references/gem_mine_lv08.png",
+      "feature": "Glowing crystal complex",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "gem_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "gem_mine",
+      "name": "Gem Mine",
+      "level": 9,
+      "file": "assets/kingdom/references/gem_mine_lv09.png",
+      "feature": "Grand gem sanctuary",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "gem_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "gem_mine",
+      "name": "Gem Mine",
+      "level": 10,
+      "file": "assets/kingdom/references/gem_mine_lv10.png",
+      "feature": "Floating legendary crystals",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "gem_mine",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "small_house",
+      "name": "Small House",
+      "level": 1,
+      "file": "assets/kingdom/references/small_house_lv01.png",
+      "feature": "Tiny cottage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "small_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "small_house",
+      "name": "Small House",
+      "level": 2,
+      "file": "assets/kingdom/references/small_house_lv02.png",
+      "feature": "Chimney",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "small_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "small_house",
+      "name": "Small House",
+      "level": 3,
+      "file": "assets/kingdom/references/small_house_lv03.png",
+      "feature": "Colorful roof",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "small_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "small_house",
+      "name": "Small House",
+      "level": 4,
+      "file": "assets/kingdom/references/small_house_lv04.png",
+      "feature": "Stone and wood",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "small_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "small_house",
+      "name": "Small House",
+      "level": 5,
+      "file": "assets/kingdom/references/small_house_lv05.png",
+      "feature": "Balcony",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "small_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "small_house",
+      "name": "Small House",
+      "level": 6,
+      "file": "assets/kingdom/references/small_house_lv06.png",
+      "feature": "Two floors",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "small_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "small_house",
+      "name": "Small House",
+      "level": 7,
+      "file": "assets/kingdom/references/small_house_lv07.png",
+      "feature": "Decorative garden",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "small_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "small_house",
+      "name": "Small House",
+      "level": 8,
+      "file": "assets/kingdom/references/small_house_lv08.png",
+      "feature": "Elegant cottage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "small_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "small_house",
+      "name": "Small House",
+      "level": 9,
+      "file": "assets/kingdom/references/small_house_lv09.png",
+      "feature": "Luxury residence",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "small_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "small_house",
+      "name": "Small House",
+      "level": 10,
+      "file": "assets/kingdom/references/small_house_lv10.png",
+      "feature": "Grand fantasy residence",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "small_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "modern_house",
+      "name": "Modern House",
+      "level": 1,
+      "file": "assets/kingdom/references/modern_house_lv01.png",
+      "feature": "Small modern home",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "modern_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "modern_house",
+      "name": "Modern House",
+      "level": 2,
+      "file": "assets/kingdom/references/modern_house_lv02.png",
+      "feature": "Large windows",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "modern_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "modern_house",
+      "name": "Modern House",
+      "level": 3,
+      "file": "assets/kingdom/references/modern_house_lv03.png",
+      "feature": "Balcony",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "modern_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "modern_house",
+      "name": "Modern House",
+      "level": 4,
+      "file": "assets/kingdom/references/modern_house_lv04.png",
+      "feature": "Two floors",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "modern_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "modern_house",
+      "name": "Modern House",
+      "level": 5,
+      "file": "assets/kingdom/references/modern_house_lv05.png",
+      "feature": "Garage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "modern_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "modern_house",
+      "name": "Modern House",
+      "level": 6,
+      "file": "assets/kingdom/references/modern_house_lv06.png",
+      "feature": "Luxury villa",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "modern_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "modern_house",
+      "name": "Modern House",
+      "level": 7,
+      "file": "assets/kingdom/references/modern_house_lv07.png",
+      "feature": "Mansion with pool",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "modern_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "modern_house",
+      "name": "Modern House",
+      "level": 8,
+      "file": "assets/kingdom/references/modern_house_lv08.png",
+      "feature": "Rooftop villa",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "modern_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "modern_house",
+      "name": "Modern House",
+      "level": 9,
+      "file": "assets/kingdom/references/modern_house_lv09.png",
+      "feature": "Grand mansion",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "modern_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "modern_house",
+      "name": "Modern House",
+      "level": 10,
+      "file": "assets/kingdom/references/modern_house_lv10.png",
+      "feature": "Legendary landscaped luxury villa",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "modern_house",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_mansion",
+      "name": "Royal Mansion",
+      "level": 1,
+      "file": "assets/kingdom/references/royal_mansion_lv01.png",
+      "feature": "Small manor",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_mansion",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_mansion",
+      "name": "Royal Mansion",
+      "level": 2,
+      "file": "assets/kingdom/references/royal_mansion_lv02.png",
+      "feature": "Decorated roof",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_mansion",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_mansion",
+      "name": "Royal Mansion",
+      "level": 3,
+      "file": "assets/kingdom/references/royal_mansion_lv03.png",
+      "feature": "Stone residence",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_mansion",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_mansion",
+      "name": "Royal Mansion",
+      "level": 4,
+      "file": "assets/kingdom/references/royal_mansion_lv04.png",
+      "feature": "Side tower",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_mansion",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_mansion",
+      "name": "Royal Mansion",
+      "level": 5,
+      "file": "assets/kingdom/references/royal_mansion_lv05.png",
+      "feature": "Balcony",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_mansion",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_mansion",
+      "name": "Royal Mansion",
+      "level": 6,
+      "file": "assets/kingdom/references/royal_mansion_lv06.png",
+      "feature": "Twin towers",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_mansion",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_mansion",
+      "name": "Royal Mansion",
+      "level": 7,
+      "file": "assets/kingdom/references/royal_mansion_lv07.png",
+      "feature": "Courtyard",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_mansion",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_mansion",
+      "name": "Royal Mansion",
+      "level": 8,
+      "file": "assets/kingdom/references/royal_mansion_lv08.png",
+      "feature": "Gold decorations",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_mansion",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_mansion",
+      "name": "Royal Mansion",
+      "level": 9,
+      "file": "assets/kingdom/references/royal_mansion_lv09.png",
+      "feature": "Magnificent mansion",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_mansion",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_mansion",
+      "name": "Royal Mansion",
+      "level": 10,
+      "file": "assets/kingdom/references/royal_mansion_lv10.png",
+      "feature": "Legendary royal residence",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_mansion",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_garden",
+      "name": "Royal Garden",
+      "level": 1,
+      "file": "assets/kingdom/references/royal_garden_lv01.png",
+      "feature": "Grass garden",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_garden",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_garden",
+      "name": "Royal Garden",
+      "level": 2,
+      "file": "assets/kingdom/references/royal_garden_lv02.png",
+      "feature": "Flowers",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_garden",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_garden",
+      "name": "Royal Garden",
+      "level": 3,
+      "file": "assets/kingdom/references/royal_garden_lv03.png",
+      "feature": "Stone paths",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_garden",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_garden",
+      "name": "Royal Garden",
+      "level": 4,
+      "file": "assets/kingdom/references/royal_garden_lv04.png",
+      "feature": "Benches",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_garden",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_garden",
+      "name": "Royal Garden",
+      "level": 5,
+      "file": "assets/kingdom/references/royal_garden_lv05.png",
+      "feature": "Flower beds",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_garden",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_garden",
+      "name": "Royal Garden",
+      "level": 6,
+      "file": "assets/kingdom/references/royal_garden_lv06.png",
+      "feature": "Symmetrical garden",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_garden",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_garden",
+      "name": "Royal Garden",
+      "level": 7,
+      "file": "assets/kingdom/references/royal_garden_lv07.png",
+      "feature": "Decorative hedges",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_garden",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_garden",
+      "name": "Royal Garden",
+      "level": 8,
+      "file": "assets/kingdom/references/royal_garden_lv08.png",
+      "feature": "Statues",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_garden",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_garden",
+      "name": "Royal Garden",
+      "level": 9,
+      "file": "assets/kingdom/references/royal_garden_lv09.png",
+      "feature": "Botanical garden",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_garden",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_garden",
+      "name": "Royal Garden",
+      "level": 10,
+      "file": "assets/kingdom/references/royal_garden_lv10.png",
+      "feature": "Elaborate royal garden",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "royal_garden",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "fountain",
+      "name": "Fountain",
+      "level": 1,
+      "file": "assets/kingdom/references/fountain_lv01.png",
+      "feature": "Stone fountain",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "fountain",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "fountain",
+      "name": "Fountain",
+      "level": 2,
+      "file": "assets/kingdom/references/fountain_lv02.png",
+      "feature": "Round fountain",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "fountain",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "fountain",
+      "name": "Fountain",
+      "level": 3,
+      "file": "assets/kingdom/references/fountain_lv03.png",
+      "feature": "Blue water",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "fountain",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "fountain",
+      "name": "Fountain",
+      "level": 4,
+      "file": "assets/kingdom/references/fountain_lv04.png",
+      "feature": "Two tiers",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "fountain",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "fountain",
+      "name": "Fountain",
+      "level": 5,
+      "file": "assets/kingdom/references/fountain_lv05.png",
+      "feature": "Statue",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "fountain",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "fountain",
+      "name": "Fountain",
+      "level": 6,
+      "file": "assets/kingdom/references/fountain_lv06.png",
+      "feature": "Three tiers",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "fountain",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "fountain",
+      "name": "Fountain",
+      "level": 7,
+      "file": "assets/kingdom/references/fountain_lv07.png",
+      "feature": "Golden details",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "fountain",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "fountain",
+      "name": "Fountain",
+      "level": 8,
+      "file": "assets/kingdom/references/fountain_lv08.png",
+      "feature": "Large sculptural fountain",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "fountain",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "fountain",
+      "name": "Fountain",
+      "level": 9,
+      "file": "assets/kingdom/references/fountain_lv09.png",
+      "feature": "Grand palace fountain",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "fountain",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "fountain",
+      "name": "Fountain",
+      "level": 10,
+      "file": "assets/kingdom/references/fountain_lv10.png",
+      "feature": "Magical crystal centerpiece",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "fountain",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "windmill",
+      "name": "Windmill",
+      "level": 1,
+      "file": "assets/kingdom/references/windmill_lv01.png",
+      "feature": "Wooden windmill",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "windmill",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "windmill",
+      "name": "Windmill",
+      "level": 2,
+      "file": "assets/kingdom/references/windmill_lv02.png",
+      "feature": "Larger blades",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "windmill",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "windmill",
+      "name": "Windmill",
+      "level": 3,
+      "file": "assets/kingdom/references/windmill_lv03.png",
+      "feature": "Stone base",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "windmill",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "windmill",
+      "name": "Windmill",
+      "level": 4,
+      "file": "assets/kingdom/references/windmill_lv04.png",
+      "feature": "Colored roof",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "windmill",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "windmill",
+      "name": "Windmill",
+      "level": 5,
+      "file": "assets/kingdom/references/windmill_lv05.png",
+      "feature": "Storage area",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "windmill",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "windmill",
+      "name": "Windmill",
+      "level": 6,
+      "file": "assets/kingdom/references/windmill_lv06.png",
+      "feature": "Two stories",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "windmill",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "windmill",
+      "name": "Windmill",
+      "level": 7,
+      "file": "assets/kingdom/references/windmill_lv07.png",
+      "feature": "Decorative blades",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "windmill",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "windmill",
+      "name": "Windmill",
+      "level": 8,
+      "file": "assets/kingdom/references/windmill_lv08.png",
+      "feature": "Large complex",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "windmill",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "windmill",
+      "name": "Windmill",
+      "level": 9,
+      "file": "assets/kingdom/references/windmill_lv09.png",
+      "feature": "Royal details",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "windmill",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "windmill",
+      "name": "Windmill",
+      "level": 10,
+      "file": "assets/kingdom/references/windmill_lv10.png",
+      "feature": "Legendary ornate windmill",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "windmill",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "market",
+      "name": "Market",
+      "level": 1,
+      "file": "assets/kingdom/references/market_lv01.png",
+      "feature": "Wooden stall",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "market",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "market",
+      "name": "Market",
+      "level": 2,
+      "file": "assets/kingdom/references/market_lv02.png",
+      "feature": "Colorful canopy",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "market",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "market",
+      "name": "Market",
+      "level": 3,
+      "file": "assets/kingdom/references/market_lv03.png",
+      "feature": "Two stalls",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "market",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "market",
+      "name": "Market",
+      "level": 4,
+      "file": "assets/kingdom/references/market_lv04.png",
+      "feature": "Stone market",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "market",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "market",
+      "name": "Market",
+      "level": 5,
+      "file": "assets/kingdom/references/market_lv05.png",
+      "feature": "Multiple shops",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "market",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "market",
+      "name": "Market",
+      "level": 6,
+      "file": "assets/kingdom/references/market_lv06.png",
+      "feature": "Covered marketplace",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "market",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "market",
+      "name": "Market",
+      "level": 7,
+      "file": "assets/kingdom/references/market_lv07.png",
+      "feature": "Central plaza",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "market",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "market",
+      "name": "Market",
+      "level": 8,
+      "file": "assets/kingdom/references/market_lv08.png",
+      "feature": "Merchant district",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "market",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "market",
+      "name": "Market",
+      "level": 9,
+      "file": "assets/kingdom/references/market_lv09.png",
+      "feature": "Royal trading market",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "market",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "market",
+      "name": "Market",
+      "level": 10,
+      "file": "assets/kingdom/references/market_lv10.png",
+      "feature": "Grand market square",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "market",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "library",
+      "name": "Library",
+      "level": 1,
+      "file": "assets/kingdom/references/library_lv01.png",
+      "feature": "Wooden reading house",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "library",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "library",
+      "name": "Library",
+      "level": 2,
+      "file": "assets/kingdom/references/library_lv02.png",
+      "feature": "Bookshelves",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "library",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "library",
+      "name": "Library",
+      "level": 3,
+      "file": "assets/kingdom/references/library_lv03.png",
+      "feature": "Stone library",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "library",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "library",
+      "name": "Library",
+      "level": 4,
+      "file": "assets/kingdom/references/library_lv04.png",
+      "feature": "Upper floor",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "library",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "library",
+      "name": "Library",
+      "level": 5,
+      "file": "assets/kingdom/references/library_lv05.png",
+      "feature": "Clock",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "library",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "library",
+      "name": "Library",
+      "level": 6,
+      "file": "assets/kingdom/references/library_lv06.png",
+      "feature": "Columns",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "library",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "library",
+      "name": "Library",
+      "level": 7,
+      "file": "assets/kingdom/references/library_lv07.png",
+      "feature": "Grand entrance",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "library",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "library",
+      "name": "Library",
+      "level": 8,
+      "file": "assets/kingdom/references/library_lv08.png",
+      "feature": "Royal towers",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "library",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "library",
+      "name": "Library",
+      "level": 9,
+      "file": "assets/kingdom/references/library_lv09.png",
+      "feature": "Glass dome",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "library",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "library",
+      "name": "Library",
+      "level": 10,
+      "file": "assets/kingdom/references/library_lv10.png",
+      "feature": "Magical glowing crystal dome",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "gameType": "library",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "name": "Puzzle Tower",
+      "level": 1,
+      "file": "assets/kingdom/references/puzzle_tower_lv01.png",
+      "feature": "Wooden tower",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "puzzle_tower",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "name": "Puzzle Tower",
+      "level": 2,
+      "file": "assets/kingdom/references/puzzle_tower_lv02.png",
+      "feature": "Stone base",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "puzzle_tower",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "name": "Puzzle Tower",
+      "level": 3,
+      "file": "assets/kingdom/references/puzzle_tower_lv03.png",
+      "feature": "Puzzle symbols",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "puzzle_tower",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "name": "Puzzle Tower",
+      "level": 4,
+      "file": "assets/kingdom/references/puzzle_tower_lv04.png",
+      "feature": "Clock",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "puzzle_tower",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "name": "Puzzle Tower",
+      "level": 5,
+      "file": "assets/kingdom/references/puzzle_tower_lv05.png",
+      "feature": "Glowing puzzle centerpiece",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "puzzle_tower",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "name": "Puzzle Tower",
+      "level": 6,
+      "file": "assets/kingdom/references/puzzle_tower_lv06.png",
+      "feature": "Multiple floors",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "puzzle_tower",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "name": "Puzzle Tower",
+      "level": 7,
+      "file": "assets/kingdom/references/puzzle_tower_lv07.png",
+      "feature": "Floating geometric shapes",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "puzzle_tower",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "name": "Puzzle Tower",
+      "level": 8,
+      "file": "assets/kingdom/references/puzzle_tower_lv08.png",
+      "feature": "Royal crystal details",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "puzzle_tower",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "name": "Puzzle Tower",
+      "level": 9,
+      "file": "assets/kingdom/references/puzzle_tower_lv09.png",
+      "feature": "Grand magical tower",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "puzzle_tower",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "name": "Puzzle Tower",
+      "level": 10,
+      "file": "assets/kingdom/references/puzzle_tower_lv10.png",
+      "feature": "Legendary tower with floating rings and glowing crystal",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "gameType": "puzzle_tower",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_castle",
+      "name": "Royal Castle",
+      "level": 1,
+      "file": "assets/kingdom/references/royal_castle_lv01.png",
+      "feature": "Small stone keep",
+      "footprint": {
+        "w": 3,
+        "h": 3
+      },
+      "gameType": "royal_castle",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_castle",
+      "name": "Royal Castle",
+      "level": 2,
+      "file": "assets/kingdom/references/royal_castle_lv02.png",
+      "feature": "One tower",
+      "footprint": {
+        "w": 3,
+        "h": 3
+      },
+      "gameType": "royal_castle",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_castle",
+      "name": "Royal Castle",
+      "level": 3,
+      "file": "assets/kingdom/references/royal_castle_lv03.png",
+      "feature": "Two towers",
+      "footprint": {
+        "w": 3,
+        "h": 3
+      },
+      "gameType": "royal_castle",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_castle",
+      "name": "Royal Castle",
+      "level": 4,
+      "file": "assets/kingdom/references/royal_castle_lv04.png",
+      "feature": "Blue roofs",
+      "footprint": {
+        "w": 3,
+        "h": 3
+      },
+      "gameType": "royal_castle",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_castle",
+      "name": "Royal Castle",
+      "level": 5,
+      "file": "assets/kingdom/references/royal_castle_lv05.png",
+      "feature": "Central courtyard",
+      "footprint": {
+        "w": 3,
+        "h": 3
+      },
+      "gameType": "royal_castle",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_castle",
+      "name": "Royal Castle",
+      "level": 6,
+      "file": "assets/kingdom/references/royal_castle_lv06.png",
+      "feature": "Four towers",
+      "footprint": {
+        "w": 3,
+        "h": 3
+      },
+      "gameType": "royal_castle",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_castle",
+      "name": "Royal Castle",
+      "level": 7,
+      "file": "assets/kingdom/references/royal_castle_lv07.png",
+      "feature": "Decorative bridges",
+      "footprint": {
+        "w": 3,
+        "h": 3
+      },
+      "gameType": "royal_castle",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_castle",
+      "name": "Royal Castle",
+      "level": 8,
+      "file": "assets/kingdom/references/royal_castle_lv08.png",
+      "feature": "Gold details",
+      "footprint": {
+        "w": 3,
+        "h": 3
+      },
+      "gameType": "royal_castle",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_castle",
+      "name": "Royal Castle",
+      "level": 9,
+      "file": "assets/kingdom/references/royal_castle_lv09.png",
+      "feature": "Magnificent castle",
+      "footprint": {
+        "w": 3,
+        "h": 3
+      },
+      "gameType": "royal_castle",
+      "status": "rendered-2d-vector",
+      "verified": true
+    },
+    {
+      "building": "royal_castle",
+      "name": "Royal Castle",
+      "level": 10,
+      "file": "assets/kingdom/references/royal_castle_lv10.png",
+      "feature": "Legendary castle with crystal spires and royal banners",
+      "footprint": {
+        "w": 3,
+        "h": 3
+      },
+      "gameType": "royal_castle",
+      "status": "rendered-2d-vector",
+      "verified": true
+    }
+  ]
+}

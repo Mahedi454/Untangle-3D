@@ -611,19 +611,40 @@ function KingdomWorldBase({
                 </SvgText>
               </G>
             ) : null}
-            {b.level > 1
-              ? Array.from({ length: b.level - 1 }, (_, i) => (
-                  <Circle
-                    key={i}
-                    cx={cx - (b.level - 2) * TILE_W * 0.06 + i * TILE_W * 0.12}
-                    cy={cy + TILE_H * 0.45 * def.h}
-                    r={TILE_W * 0.035}
-                    fill={Brand.accent}
-                    stroke="rgba(0,0,0,0.25)"
-                    strokeWidth={1}
-                  />
-                ))
-              : null}
+            {def.maxLevel > 3 ? (
+              <G>
+                <Circle
+                  cx={cx}
+                  cy={cy + TILE_H * 0.5 * def.h}
+                  r={TILE_W * 0.1}
+                  fill={Brand.accent}
+                  stroke="rgba(0,0,0,0.3)"
+                  strokeWidth={1.2}
+                />
+                <SvgText
+                  x={cx}
+                  y={cy + TILE_H * 0.5 * def.h + TILE_W * 0.04}
+                  fontSize={TILE_W * 0.12}
+                  fontFamily={Fonts.headingExtra}
+                  fill="#4A3600"
+                  textAnchor="middle"
+                >
+                  {b.level}
+                </SvgText>
+              </G>
+            ) : b.level > 1 ? (
+              Array.from({ length: b.level - 1 }, (_, i) => (
+                <Circle
+                  key={i}
+                  cx={cx - (b.level - 2) * TILE_W * 0.06 + i * TILE_W * 0.12}
+                  cy={cy + TILE_H * 0.45 * def.h}
+                  r={TILE_W * 0.035}
+                  fill={Brand.accent}
+                  stroke="rgba(0,0,0,0.25)"
+                  strokeWidth={1}
+                />
+              ))
+            ) : null}
             {coins > 0 ? (
               <G>
                 <Circle

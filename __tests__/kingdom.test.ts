@@ -4,6 +4,7 @@ import {
   getBuilding,
   type BuildingType,
 } from '../src/constants/buildings';
+import { translate } from '../src/constants/i18n';
 import { xpToReach } from '../src/constants/progression';
 import {
   GRID,
@@ -19,6 +20,7 @@ import {
   freeBuilders,
   settleJobs,
   startJob,
+  totalBuilders,
   upgradeSeconds,
   collectAll,
   emptyKingdom,
@@ -35,6 +37,7 @@ import {
   sellRefund,
   upgradeBuilding,
   upgradeCost,
+  upgradeCostAt,
   validAnchors,
 } from '../src/engine/kingdomEngine';
 import { mergeProgress } from '../src/services/progressMerge';
@@ -99,7 +102,8 @@ describe('kingdom engine', () => {
   });
 
   it('upgrades up to the max level with rising cost and gives points', () => {
-    let k = place();
+    // the Castle keeps the classic 3 levels
+    let k = place(emptyKingdom(), 'castle', 6, 6, 'a');
     const base = kingdomPoints(k);
     const c1 = upgradeCost(k.buildings[0])!;
     k = upgradeBuilding(k, 'a')!;
@@ -164,8 +168,8 @@ describe('kingdom persistence and merge', () => {
         gridVersion: 2,
         theme: 'lava',
         buildings: [
-          { uid: 'a', type: 'small_house', col: 7, row: 7, level: 9, flip: true },
-          { uid: 'b', type: 'small_house', col: 7, row: 7 },
+          { uid: 'a', type: 'garden', col: 7, row: 7, level: 9, flip: true },
+          { uid: 'b', type: 'garden', col: 7, row: 7 },
           { uid: 'c', type: 'dragon', col: 1, row: 1 },
           { uid: 'd', type: 'castle', col: 14, row: 14 },
           'junk',
@@ -234,7 +238,8 @@ describe('kingdom store actions', () => {
       ok: false,
       error: 'blocked',
     });
-    const hall = upgradeBuilding(place(emptyKingdom(), 'town_hall', 8, 8, 'th'), 'th')!;
+    let hall = place(emptyKingdom(), 'town_hall', 8, 8, 'th');
+    for (let i = 0; i < 3; i++) hall = upgradeBuilding(hall, 'th')!; // Town Hall level 4 opens tier 2
     useProgressStore.setState({ xp: xpToReach(9), gems: 5, kingdom: hall });
     expect(useProgressStore.getState().buildBuilding('crystal_tower', 6, 6)).toEqual({
       ok: false,
@@ -330,10 +335,15 @@ describe('town hall limits and land expansion', () => {
     expect(buildLimit(k, 'small_house')).toBe(3);
     k = place(k, 'town_hall', 6, 6, 'th');
     expect(townHallLevel(k)).toBe(1);
-    k = upgradeBuilding(k, 'th')!;
-    k = upgradeBuilding(k, 'th')!;
+    for (let i = 0; i < 2; i++) k = upgradeBuilding(k, 'th')!;
     expect(townHallLevel(k)).toBe(3);
-    expect(buildLimit(k, 'castle')).toBe(1);
+    expect(buildLimit(k, 'castle')).toBe(0); // levels 1-3 are tier 1
+    k = upgradeBuilding(k, 'th')!;
+    expect(townHallLevel(k)).toBe(4);
+    expect(buildLimit(k, 'modern_house')).toBe(2); // tier 2
+    for (let i = 0; i < 3; i++) k = upgradeBuilding(k, 'th')!;
+    expect(townHallLevel(k)).toBe(7);
+    expect(buildLimit(k, 'castle')).toBe(1); // tier 3
     // a Town Hall still under construction does not count
     const building = startJob(place(emptyKingdom(), 'town_hall', 6, 6, 'th'), 'th', 'build', T0);
     expect(
@@ -410,5 +420,223 @@ describe('walls, gates and guard towers', () => {
     expect(s().kingdom.buildings[0].job).toBeUndefined();
     // the guard tower needs Town Hall level 2
     expect(s().buildBuilding('guard_tower', 7, 7)).toEqual({ ok: false, error: 'limit' });
+  });
+});
+
+describe('ten-level buildings and builder huts', () => {
+  const T0 = 1_700_000_000_000;
+
+  it('Town Hall and Builder Hut have 10 levels, the rest keep 3', () => {
+    expect(getBuilding('town_hall').maxLevel).toBe(10);
+    expect(getBuilding('builders_hut').maxLevel).toBe(10);
+    expect(getBuilding('castle').maxLevel).toBe(3);
+    let k = place(emptyKingdom(), 'town_hall', 6, 6, 'th');
+    let guard = 0;
+    while (upgradeBuilding(k, 'th') && guard++ < 20) k = upgradeBuilding(k, 'th')!;
+    expect(k.buildings[0].level).toBe(10);
+    expect(upgradeCost(k.buildings[0])).toBeNull();
+  });
+
+  it('upgrade cost rises smoothly across the ten levels', () => {
+    const costs = Array.from({ length: 9 }, (_, i) => upgradeCostAt('town_hall', i + 1));
+    for (let i = 1; i < costs.length; i++) expect(costs[i]).toBeGreaterThan(costs[i - 1]);
+    expect(costs[8] / costs[0]).toBeGreaterThan(6);
+    expect(costs[8] / costs[0]).toBeLessThan(15);
+  });
+
+  it('each finished Builder Hut adds a builder', () => {
+    let k = emptyKingdom();
+    expect(totalBuilders(k, T0)).toBe(2);
+    k = place(k, 'builders_hut', 6, 6, 'h1');
+    expect(totalBuilders(k, T0)).toBe(3);
+    // a hut still under construction does not count yet
+    const building = startJob(place(emptyKingdom(), 'builders_hut', 6, 6, 'h1'), 'h1', 'build', T0);
+    expect(totalBuilders(building, T0)).toBe(2);
+    expect(totalBuilders(building, T0 + 61_000)).toBe(3);
+  });
+
+  it('saved levels above 3 survive only for ten-level buildings', () => {
+    const p = sanitizeProgress({
+      kingdom: {
+        gridVersion: 2,
+        buildings: [
+          { uid: 'a', type: 'town_hall', col: 6, row: 6, level: 9 },
+          { uid: 'b', type: 'castle', col: 9, row: 9, level: 9 },
+        ],
+      },
+    });
+    expect(p.kingdom.buildings.find((b) => b.uid === 'a')!.level).toBe(9);
+    expect(p.kingdom.buildings.find((b) => b.uid === 'b')!.level).toBe(3);
+  });
+});
+
+describe('residential buildings keep old saves working', () => {
+  it('a Small House or Modern House saved at level 3 stays level 3 and can go on to 10', () => {
+    const p = sanitizeProgress({
+      kingdom: {
+        gridVersion: 2,
+        buildings: [
+          { uid: 'a', type: 'small_house', col: 7, row: 7, level: 3 },
+          { uid: 'b', type: 'modern_house', col: 8, row: 7, level: 2 },
+          { uid: 'c', type: 'small_house', col: 9, row: 7, level: 99 },
+        ],
+      },
+    });
+    expect(p.kingdom.buildings.map((b) => b.level)).toEqual([3, 2, 10]);
+    // the old 1x1 Modern House footprint is unchanged, so no neighbour is ever dropped
+    expect(getBuilding('modern_house').w).toBe(1);
+    expect(getBuilding('small_house').maxLevel).toBe(10);
+    expect(getBuilding('modern_house').maxLevel).toBe(10);
+    expect(getBuilding('royal_mansion').maxLevel).toBe(10);
+  });
+
+  it('all three live in the Residential shop category and cost rises with each level', () => {
+    for (const id of ['small_house', 'modern_house', 'royal_mansion'] as const) {
+      expect(getBuilding(id).category).toBe('residential');
+      const costs = Array.from({ length: 9 }, (_, i) => upgradeCostAt(id, i + 1));
+      for (let i = 1; i < costs.length; i++) expect(costs[i]).toBeGreaterThan(costs[i - 1]);
+    }
+  });
+});
+
+describe('batch 3: royal garden, fountain and windmill keep saved villages intact', () => {
+  it('existing fountains and gardens keep their footprint, type and level', () => {
+    expect(getBuilding('fountain').w).toBe(1);
+    expect(getBuilding('fountain').h).toBe(1);
+    expect(getBuilding('garden').w).toBe(1);
+    expect(getBuilding('garden').maxLevel).toBe(3);
+    const p = sanitizeProgress({
+      kingdom: {
+        gridVersion: 2,
+        buildings: [
+          { uid: 'f', type: 'fountain', col: 7, row: 7, level: 3 },
+          { uid: 'g', type: 'garden', col: 8, row: 7, level: 2 },
+          { uid: 'x', type: 'fountain', col: 6, row: 7, level: 99 },
+        ],
+      },
+    });
+    // nothing was dropped or moved; only the impossible level is clamped to the new ten-level cap
+    expect(p.kingdom.buildings.map((b) => [b.uid, b.col, b.row, b.level])).toEqual([
+      ['f', 7, 7, 3],
+      ['g', 8, 7, 2],
+      ['x', 6, 7, 10],
+    ]);
+  });
+
+  it('new buildings are 2x2 and cannot overlap an old layout', () => {
+    expect(getBuilding('royal_garden').w).toBe(2);
+    expect(getBuilding('windmill').w).toBe(2);
+    let k = place(emptyKingdom(), 'fountain', 6, 6, 'f');
+    expect(placementError(k, 'royal_garden', 5, 5)).toBe('occupied');
+    expect(placementError(k, 'windmill', 7, 7)).toBeNull();
+    k = place(k, 'windmill', 7, 6, 'w');
+    expect(k.buildings).toHaveLength(2);
+  });
+
+  it('categories, ten levels and rising costs', () => {
+    expect(getBuilding('royal_garden').category).toBe('decoration');
+    expect(getBuilding('fountain').category).toBe('decoration');
+    expect(getBuilding('windmill').category).toBe('economy');
+    for (const id of ['royal_garden', 'fountain', 'windmill'] as const) {
+      expect(getBuilding(id).maxLevel).toBe(10);
+      const costs = Array.from({ length: 9 }, (_, i) => upgradeCostAt(id, i + 1));
+      for (let i = 1; i < costs.length; i++) expect(costs[i]).toBeGreaterThan(costs[i - 1]);
+    }
+  });
+
+  it('the Windmill pays coins with the existing production system, slower than the Coin Mine', () => {
+    const w = getBuilding('windmill').production!;
+    const m = getBuilding('coin_mine').production!;
+    expect(w).toHaveLength(10);
+    for (let i = 1; i < w.length; i++) expect(w[i]).toBeGreaterThan(w[i - 1]);
+    w.forEach((rate, i) => expect(rate).toBeLessThan(m[i]));
+    const k = place(emptyKingdom(), 'windmill', 6, 6, 'w');
+    expect(pendingCoins(k.buildings[0], NOW + 3600 * 1000)).toBe(w[0]);
+  });
+
+  it('translations exist in every supported language', () => {
+    for (const lang of ['en', 'es', 'fr', 'de'] as const) {
+      for (const id of ['royal_garden', 'windmill', 'fountain'] as const) {
+        const key = `bld_${id}` as Parameters<typeof translate>[1];
+        expect(translate(lang, key).length).toBeGreaterThan(2);
+      }
+    }
+    expect(translate('de', 'bld_windmill')).toBe('Windmühle');
+    expect(translate('es', 'bld_royal_garden')).toBe('Jardín real');
+  });
+});
+
+describe('final batch: market, library, puzzle tower and royal castle', () => {
+  it('existing Puzzle Tower and Castle keep their footprints and saved levels', () => {
+    expect(getBuilding('puzzle_tower').w).toBe(1);
+    expect(getBuilding('puzzle_tower').h).toBe(1);
+    expect(getBuilding('castle').w).toBe(2);
+    expect(getBuilding('castle').maxLevel).toBe(3);
+    const p = sanitizeProgress({
+      kingdom: {
+        gridVersion: 2,
+        buildings: [
+          { uid: 'p', type: 'puzzle_tower', col: 7, row: 7, level: 3 },
+          { uid: 'c', type: 'castle', col: 8, row: 7, level: 3 },
+          { uid: 'q', type: 'puzzle_tower', col: 6, row: 7, level: 99 },
+        ],
+      },
+    });
+    expect(p.kingdom.buildings.map((b) => [b.uid, b.col, b.row, b.level])).toEqual([
+      ['p', 7, 7, 3],
+      ['c', 8, 7, 3],
+      ['q', 6, 7, 10],
+    ]);
+  });
+
+  it('every new building has 10 levels, a sensible footprint and rising costs', () => {
+    const expected = { market: 2, library: 2, royal_castle: 3, puzzle_tower: 1 } as const;
+    for (const [id, size] of Object.entries(expected)) {
+      const def = getBuilding(id as keyof typeof expected);
+      expect(def.maxLevel).toBe(10);
+      expect(def.w).toBe(size);
+      expect(def.h).toBe(size);
+      const costs = Array.from({ length: 9 }, (_, i) => upgradeCostAt(def.id, i + 1));
+      for (let i = 1; i < costs.length; i++) expect(costs[i]).toBeGreaterThan(costs[i - 1]);
+    }
+  });
+
+  it('reuses existing shop categories (no new category was needed)', () => {
+    expect(getBuilding('market').category).toBe('economy');
+    expect(getBuilding('library').category).toBe('special');
+    expect(getBuilding('puzzle_tower').category).toBe('special');
+    expect(getBuilding('royal_castle').category).toBe('kingdom');
+  });
+
+  it('the Royal Castle is a 3x3 landmark worth a lot of kingdom points and fits the start land', () => {
+    expect(getBuilding('royal_castle').points).toBeGreaterThanOrEqual(40);
+    expect(validAnchors(emptyKingdom(), 'royal_castle').size).toBeGreaterThan(0);
+    let k = place(emptyKingdom(), 'royal_castle', 4, 4, 'rc');
+    for (let i = 0; i < 9; i++) k = upgradeBuilding(k, 'rc')!;
+    expect(k.buildings[0].level).toBe(10);
+    expect(kingdomPoints(k)).toBe(getBuilding('royal_castle').points * 10);
+    // a 3x3 footprint blocks neighbours but never moves them
+    expect(placementError(k, 'small_house', 6, 6)).toBe('occupied');
+    expect(placementError(k, 'small_house', 7, 7)).toBeNull();
+  });
+
+  it('the Market pays coins with the existing production system', () => {
+    const rates = getBuilding('market').production!;
+    expect(rates).toHaveLength(10);
+    for (let i = 1; i < rates.length; i++) expect(rates[i]).toBeGreaterThan(rates[i - 1]);
+    const k = place(emptyKingdom(), 'market', 6, 6, 'm');
+    expect(pendingCoins(k.buildings[0], NOW + 3600 * 1000)).toBe(rates[0]);
+  });
+
+  it('names are translated in English, Spanish, French and German', () => {
+    for (const lang of ['en', 'es', 'fr', 'de'] as const) {
+      for (const id of ['market', 'library', 'royal_castle'] as const) {
+        expect(
+          translate(lang, `bld_${id}` as Parameters<typeof translate>[1]).length,
+        ).toBeGreaterThan(2);
+      }
+    }
+    expect(translate('fr', 'bld_royal_castle')).toBe('Château royal');
+    expect(translate('de', 'bld_library')).toBe('Bibliothek');
   });
 });
