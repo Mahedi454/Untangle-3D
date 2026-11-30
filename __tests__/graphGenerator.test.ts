@@ -59,15 +59,19 @@ describe('generatePuzzle', () => {
 describe('difficulty progression', () => {
   it('maps level ranges to the specified difficulties', () => {
     expect(getDifficultyForLevel(1)).toBe('beginner');
-    expect(getDifficultyForLevel(100)).toBe('beginner');
-    expect(getDifficultyForLevel(101)).toBe('easy');
-    expect(getDifficultyForLevel(300)).toBe('easy');
-    expect(getDifficultyForLevel(301)).toBe('medium');
-    expect(getDifficultyForLevel(600)).toBe('medium');
-    expect(getDifficultyForLevel(601)).toBe('hard');
-    expect(getDifficultyForLevel(800)).toBe('hard');
-    expect(getDifficultyForLevel(801)).toBe('expert');
-    expect(getDifficultyForLevel(1000)).toBe('expert');
+    expect(getDifficultyForLevel(50)).toBe('beginner');
+    expect(getDifficultyForLevel(51)).toBe('easy');
+    expect(getDifficultyForLevel(125)).toBe('easy');
+    expect(getDifficultyForLevel(126)).toBe('medium');
+    expect(getDifficultyForLevel(225)).toBe('medium');
+    expect(getDifficultyForLevel(226)).toBe('hard');
+    expect(getDifficultyForLevel(375)).toBe('hard');
+    expect(getDifficultyForLevel(376)).toBe('expert');
+    expect(getDifficultyForLevel(550)).toBe('expert');
+    expect(getDifficultyForLevel(551)).toBe('master');
+    expect(getDifficultyForLevel(750)).toBe('master');
+    expect(getDifficultyForLevel(751)).toBe('legend');
+    expect(getDifficultyForLevel(1000)).toBe('legend');
   });
 
   it('node count never decreases across levels', () => {

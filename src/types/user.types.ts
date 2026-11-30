@@ -40,6 +40,23 @@ export interface PlacedBuilding {
   flip: boolean;
   /** Coin Factory: when it last paid out (ms since epoch). */
   collectedAt: number;
+  /** A construction or upgrade in progress; a builder is busy until endsAt (ms since epoch). */
+  job?: { kind: 'build' | 'upgrade'; endsAt: number };
+}
+
+/** One finished puzzle battle (the 20 most recent are kept). */
+export interface BattleRecord {
+  id: string;
+  at: number;
+  level: number;
+  rival: string;
+  /** Seconds the rival needed. */
+  rivalTime: number;
+  /** Your solve time, or null if time ran out. */
+  yourTime: number | null;
+  won: boolean;
+  /** Trophies gained or lost. */
+  delta: number;
 }
 
 export interface KingdomState {
@@ -47,6 +64,8 @@ export interface KingdomState {
   buildings: PlacedBuilding[];
   /** Map layout version (2 = 15x15). Older saves are migrated when loaded. */
   gridVersion?: number;
+  /** Land level bought so far (1 = starting clearing). Older saves derive it from points. */
+  land?: number;
 }
 
 export interface MissionEntry {
@@ -80,6 +99,9 @@ export interface ProgressData {
   noHintSolves: number;
   missions: MissionState;
   kingdom: KingdomState;
+  /** Arena trophies (never below 0). */
+  trophies: number;
+  battles: BattleRecord[];
   totalPlaytime: number;
   totalMoves: number;
   totalPuzzlesSolved: number;

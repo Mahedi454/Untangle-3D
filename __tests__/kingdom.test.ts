@@ -7,6 +7,19 @@ import {
 import { xpToReach } from '../src/constants/progression';
 import {
   GRID,
+  wallLinks,
+  buildLimit,
+  expandBlock,
+  expandCost,
+  expandLand,
+  landLevel,
+  townHallLevel,
+  builderCount,
+  finishGemCost,
+  freeBuilders,
+  settleJobs,
+  startJob,
+  upgradeSeconds,
   collectAll,
   emptyKingdom,
   flipBuilding,
@@ -140,7 +153,7 @@ describe('kingdom engine', () => {
       expect(b.w).toBeGreaterThan(0);
       expect(b.points).toBeGreaterThan(0);
     }
-    expect(new Set(BUILDINGS.map((b) => b.id)).size).toBe(10);
+    expect(new Set(BUILDINGS.map((b) => b.id)).size).toBe(BUILDINGS.length);
   });
 });
 
@@ -221,7 +234,8 @@ describe('kingdom store actions', () => {
       ok: false,
       error: 'blocked',
     });
-    useProgressStore.setState({ xp: xpToReach(9), gems: 5 });
+    const hall = upgradeBuilding(place(emptyKingdom(), 'town_hall', 8, 8, 'th'), 'th')!;
+    useProgressStore.setState({ xp: xpToReach(9), gems: 5, kingdom: hall });
     expect(useProgressStore.getState().buildBuilding('crystal_tower', 6, 6)).toEqual({
       ok: false,
       error: 'gems',
@@ -233,7 +247,13 @@ describe('kingdom store actions', () => {
       uid: string;
     };
     const coins = useProgressStore.getState().coins;
-    expect(useProgressStore.getState().upgradeBuilding(uid).ok).toBe(true);
+    // still under construction: the builder is busy
+    expect(useProgressStore.getState().upgradeBuilding(uid)).toEqual({
+      ok: false,
+      error: 'builders',
+    });
+    const later = Date.now() + 3600 * 1000;
+    expect(useProgressStore.getState().upgradeBuilding(uid, later).ok).toBe(true);
     expect(useProgressStore.getState().coins).toBeLessThan(coins);
     expect(useProgressStore.getState().moveBuilding(uid, 6, 6).ok).toBe(true);
     const before = useProgressStore.getState().coins;
@@ -245,5 +265,150 @@ describe('kingdom store actions', () => {
   it('first building unlocks the Kingdom Founder achievement', () => {
     useProgressStore.getState().buildBuilding('garden', C, C);
     expect(useProgressStore.getState().achievements.kingdom_founder?.unlockedAt).not.toBeNull();
+  });
+});
+
+describe('builders and construction jobs', () => {
+  const T0 = 1_700_000_000_000;
+
+  it('a new building is under construction until its time is up', () => {
+    useProgressStore.setState({ kingdom: emptyKingdom(), coins: 1000, gems: 5, xp: 0 });
+    const r = useProgressStore.getState().buildBuilding('small_house', C, C, T0);
+    expect(r.ok).toBe(true);
+    const k = useProgressStore.getState().kingdom;
+    expect(k.buildings[0].job?.kind).toBe('build');
+    expect(kingdomPoints(k)).toBe(0);
+    expect(pendingCoins({ ...k.buildings[0] }, T0)).toBe(0);
+    const done = settleJobs(k, T0 + getBuilding('small_house').buildSeconds * 1000);
+    expect(done.buildings[0].job).toBeUndefined();
+    expect(kingdomPoints(done)).toBe(getBuilding('small_house').points);
+  });
+
+  it('limits parallel work to the number of builders', () => {
+    useProgressStore.setState({ kingdom: emptyKingdom(), coins: 5000, gems: 0, xp: 0 });
+    const s = () => useProgressStore.getState();
+    expect(builderCount(1)).toBe(2);
+    expect(s().buildBuilding('garden', 5, 5, T0).ok).toBe(true);
+    expect(s().buildBuilding('garden', 6, 5, T0).ok).toBe(true);
+    expect(s().buildBuilding('garden', 7, 5, T0)).toEqual({ ok: false, error: 'builders' });
+    expect(freeBuilders(s().kingdom, T0)).toBe(0);
+    // after the work is done a builder is free again
+    expect(s().buildBuilding('garden', 7, 5, T0 + 20_000).ok).toBe(true);
+  });
+
+  it('upgrades take time, add a level when finished and can be rushed with gems', () => {
+    let k = place(emptyKingdom(), 'small_house', C, C, 'a');
+    k = startJob(k, 'a', 'upgrade', T0);
+    expect(k.buildings[0].level).toBe(1);
+    expect(upgradeSeconds(k.buildings[0])).toBe(45);
+    expect(settleJobs(k, T0 + 44_000).buildings[0].level).toBe(1);
+    expect(settleJobs(k, T0 + 45_000).buildings[0].level).toBe(2);
+    expect(finishGemCost(1000)).toBe(1);
+    expect(finishGemCost(25 * 60 * 1000)).toBe(3);
+
+    useProgressStore.setState({ kingdom: k, gems: 2 });
+    expect(useProgressStore.getState().finishNow('a', T0 + 1000).ok).toBe(true);
+    expect(useProgressStore.getState().gems).toBe(1);
+    expect(useProgressStore.getState().kingdom.buildings[0].level).toBe(2);
+    expect(useProgressStore.getState().finishNow('a', T0 + 1000).ok).toBe(false);
+  });
+
+  it('keeps construction jobs through save and load', () => {
+    const k = startJob(place(emptyKingdom(), 'castle', 6, 6, 'c'), 'c', 'build', T0);
+    const p = sanitizeProgress(JSON.parse(JSON.stringify({ kingdom: k })));
+    expect(p.kingdom.buildings[0].job).toEqual({ kind: 'build', endsAt: T0 + 1_800_000 });
+  });
+});
+
+describe('town hall limits and land expansion', () => {
+  const T0 = 1_700_000_000_000;
+
+  it('limits how many of a building you can own by Town Hall level', () => {
+    let k = emptyKingdom();
+    expect(townHallLevel(k)).toBe(1);
+    expect(buildLimit(k, 'castle')).toBe(0);
+    expect(buildLimit(k, 'small_house')).toBe(3);
+    k = place(k, 'town_hall', 6, 6, 'th');
+    expect(townHallLevel(k)).toBe(1);
+    k = upgradeBuilding(k, 'th')!;
+    k = upgradeBuilding(k, 'th')!;
+    expect(townHallLevel(k)).toBe(3);
+    expect(buildLimit(k, 'castle')).toBe(1);
+    // a Town Hall still under construction does not count
+    const building = startJob(place(emptyKingdom(), 'town_hall', 6, 6, 'th'), 'th', 'build', T0);
+    expect(
+      townHallLevel({ ...building, buildings: [{ ...building.buildings[0], level: 3 }] }),
+    ).toBe(1);
+  });
+
+  it('refuses a building over the limit', () => {
+    useProgressStore.setState({
+      kingdom: emptyKingdom(),
+      coins: 99999,
+      gems: 0,
+      xp: xpToReach(12),
+    });
+    const s = () => useProgressStore.getState();
+    expect(s().buildBuilding('castle', 6, 6, T0)).toEqual({ ok: false, error: 'limit' });
+    expect(s().buildBuilding('fountain', 5, 5, T0).ok).toBe(true);
+    expect(s().buildBuilding('fountain', 8, 5, T0 + 1e6)).toEqual({ ok: false, error: 'limit' });
+  });
+
+  it('expands the land for coins when the kingdom level allows it', () => {
+    let k = emptyKingdom();
+    expect(landLevel(k)).toBe(1);
+    expect(expandBlock(k)).toBe('kingdom_level');
+    for (let i = 0; i < 6; i++)
+      k = place(k, 'small_house', 5 + (i % 3), 5 + Math.floor(i / 3), 'h' + i);
+    expect(expandBlock(k)).toBeNull();
+    expect(expandCost(1)).toBe(150);
+    expect(expandCost(2)).toBeGreaterThan(expandCost(1));
+    expect(landLevel(expandLand(k))).toBe(2);
+
+    useProgressStore.setState({ kingdom: k, coins: 100 });
+    expect(useProgressStore.getState().expandLand()).toEqual({ ok: false, error: 'coins' });
+    useProgressStore.setState({ coins: 1000 });
+    expect(useProgressStore.getState().expandLand().ok).toBe(true);
+    expect(useProgressStore.getState().coins).toBe(850);
+    expect(landLevel(useProgressStore.getState().kingdom)).toBe(2);
+  });
+
+  it('old saves without a land value follow their kingdom level', () => {
+    const houses = Array.from({ length: 6 }, (_, i) => ({
+      uid: 'h' + i,
+      type: 'small_house',
+      col: 5 + (i % 3),
+      row: 5 + Math.floor(i / 3),
+      level: 1,
+    }));
+    const p = sanitizeProgress({ kingdom: { gridVersion: 2, theme: 'meadow', buildings: houses } });
+    expect(p.kingdom.land).toBe(2);
+  });
+});
+
+describe('walls, gates and guard towers', () => {
+  it('walls are built instantly without using a builder and link to neighbours', () => {
+    useProgressStore.setState({ kingdom: emptyKingdom(), coins: 1000, gems: 0, xp: 0 });
+    const s = () => useProgressStore.getState();
+    const now = 1_700_000_000_000;
+    for (let i = 0; i < 4; i++) expect(s().buildBuilding('wall', 5 + i, 5, now).ok).toBe(true);
+    expect(s().kingdom.buildings.every((b) => b.job === undefined)).toBe(true);
+    expect(freeBuilders(s().kingdom, now)).toBe(2);
+    expect(kingdomPoints(s().kingdom)).toBe(4);
+    const [first, second, , last] = s().kingdom.buildings;
+    expect(wallLinks(s().kingdom, first)).toBe(2); // east only
+    expect(wallLinks(s().kingdom, second)).toBe(2 | 8); // east and west
+    expect(wallLinks(s().kingdom, last)).toBe(8); // west only
+  });
+
+  it('upgrading a wall is instant and a guard tower is a normal timed build', () => {
+    useProgressStore.setState({ kingdom: emptyKingdom(), coins: 1000, gems: 0, xp: xpToReach(5) });
+    const s = () => useProgressStore.getState();
+    const { uid } = s().buildBuilding('wall', 6, 6) as { uid: string };
+    expect(s().upgradeBuilding(uid).ok).toBe(true);
+    expect(s().kingdom.buildings[0].level).toBe(2);
+    expect(s().kingdom.buildings[0].job).toBeUndefined();
+    // the guard tower needs Town Hall level 2
+    expect(s().buildBuilding('guard_tower', 7, 7)).toEqual({ ok: false, error: 'limit' });
   });
 });

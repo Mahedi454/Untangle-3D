@@ -7,6 +7,7 @@ import { CustomButton } from '../components/common/CustomButton';
 import { IconButton } from '../components/common/IconButton';
 import { Modal } from '../components/common/Modal';
 import { Screen } from '../components/layout/Screen';
+import { BattleBanner } from '../components/game/BattleBanner';
 import { GameBoard } from '../components/game/GameBoard';
 import { GameTimer } from '../components/game/GameTimer';
 import { HintButton } from '../components/game/HintButton';
@@ -37,8 +38,9 @@ export default function GameScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const params = useLocalSearchParams<{ mode?: string; level?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; level?: string; battle?: string }>();
   const mode = parseMode(params.mode);
+  const isBattle = params.battle === '1';
   const requestedLevel = Math.max(1, parseInt(String(params.level ?? '1'), 10) || 1);
 
   const { click } = useSound();
@@ -63,11 +65,12 @@ export default function GameScreen() {
     const store = useGameStore.getState();
     if (mode === 'endless') store.startEndless();
     else if (mode === 'daily') store.startDaily();
+    else if (isBattle) store.startBattle(requestedLevel);
     else store.startLevel(requestedLevel);
     return () => {
       useGameStore.getState().quit();
     };
-  }, [mode, requestedLevel]);
+  }, [mode, requestedLevel, isBattle]);
 
   // Android hardware back: pause instead of leaving mid-game.
   useEffect(() => {
@@ -97,7 +100,10 @@ export default function GameScreen() {
     else router.replace('/home');
   };
 
-  const boardSize = Math.floor(Math.min(width - 32, (height - insets.top - insets.bottom) * 0.56));
+  const landscape = width > height;
+  const boardSize = landscape
+    ? Math.floor(Math.min(height - insets.top - insets.bottom - 24, width * 0.52))
+    : Math.floor(Math.min(width - 32, (height - insets.top - insets.bottom) * 0.56));
   const band = config ? getBand(config.difficulty) : null;
   const title =
     mode === 'endless'
@@ -109,111 +115,8 @@ export default function GameScreen() {
   const score = mode === 'endless' ? endless.score : best;
   const scoreLabel = mode === 'endless' ? t('score') : t('best');
 
-  return (
-    <Screen>
-      <View style={styles.header}>
-        <View style={styles.headerSide}>
-          <IconButton
-            size={46}
-            label={t('pause')}
-            icon={(c) => <Pause size={22} color={c} />}
-            onPress={pause}
-          />
-          <IconButton
-            size={46}
-            label={t('goHome')}
-            icon={(c) => <Home size={22} color={c} />}
-            onPress={goHome}
-          />
-        </View>
-        <View style={styles.titleWrap}>
-          <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">
-            {title}
-          </Text>
-          {band ? (
-            <View style={[styles.chip, { backgroundColor: band.color }]}>
-              <Text style={styles.chipText}>{t(band.id)}</Text>
-            </View>
-          ) : null}
-        </View>
-        <View style={[styles.headerSide, styles.headerRight]}>
-          <IconButton
-            size={46}
-            label={sound ? 'Sound on' : 'Sound off'}
-            active={!sound}
-            icon={(c) =>
-              sound ? <Volume2 size={22} color={c} /> : <VolumeX size={22} color={c} />
-            }
-            onPress={() => updateSettings({ sound: !sound })}
-            silent
-          />
-        </View>
-      </View>
-
-      <View
-        style={[styles.hud, { backgroundColor: theme.surfaceStrong, borderColor: theme.border }]}
-      >
-        <GameTimer />
-        <ScoreDisplay label={scoreLabel} value={score} />
-        <MoveCounter />
-        <ScoreDisplay
-          label={t('crossings')}
-          value={intersections}
-          color={intersections === 0 ? Brand.success : Brand.danger}
-        />
-      </View>
-
-      {mode === 'endless' ? (
-        <View style={styles.endlessRow}>
-          <View style={styles.hearts} accessibilityLabel={`${t('lives')} ${endless.lives}`}>
-            {Array.from({ length: 3 }, (_, i) => (
-              <Heart
-                key={i}
-                size={20}
-                color={Brand.danger}
-                fill={i < endless.lives ? Brand.danger : 'transparent'}
-                opacity={i < endless.lives ? 1 : 0.35}
-              />
-            ))}
-          </View>
-          <Text style={[styles.streak, { color: theme.textMuted }]}>
-            {t('streak')}: {endless.streak}
-          </Text>
-        </View>
-      ) : null}
-
-      <View style={styles.boardWrap}>
-        {status === 'paused' ? (
-          <View
-            style={[
-              styles.hidden,
-              {
-                width: boardSize,
-                height: boardSize,
-                borderColor: theme.border,
-                backgroundColor: theme.surfaceStrong,
-              },
-            ]}
-          >
-            <Pause size={54} color={theme.textMuted} />
-          </View>
-        ) : (
-          <GameBoard size={boardSize} />
-        )}
-      </View>
-
-      <View style={styles.actions}>
-        <UndoButton />
-        <HintButton />
-        <IconButton
-          label={t('restart')}
-          caption={t('restart')}
-          silent={false}
-          icon={(c) => <RotateCcw size={24} color={c} />}
-          onPress={restart}
-        />
-      </View>
-
+  const modals = (
+    <>
       <Modal visible={status === 'paused'} onRequestClose={resume}>
         <Text style={[styles.pauseTitle, { color: theme.text }]}>{t('paused')}</Text>
         <View style={styles.pauseBody}>
@@ -274,11 +177,175 @@ export default function GameScreen() {
         onExit={exit}
       />
       <DefeatModal onExit={exit} />
+    </>
+  );
+
+  const pauseHomeButtons = (
+    <>
+      <IconButton
+        size={46}
+        label={t('pause')}
+        icon={(c) => <Pause size={22} color={c} />}
+        onPress={pause}
+      />
+      <IconButton
+        size={46}
+        label={t('goHome')}
+        icon={(c) => <Home size={22} color={c} />}
+        onPress={goHome}
+      />
+    </>
+  );
+  const titleEl = (
+    <View style={styles.titleWrap}>
+      <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">
+        {title}
+      </Text>
+      {band ? (
+        <View style={[styles.chip, { backgroundColor: band.color }]}>
+          <Text style={styles.chipText}>{t(band.id)}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+  const soundButton = (
+    <>
+      <IconButton
+        size={46}
+        label={sound ? 'Sound on' : 'Sound off'}
+        active={!sound}
+        icon={(c) => (sound ? <Volume2 size={22} color={c} /> : <VolumeX size={22} color={c} />)}
+        onPress={() => updateSettings({ sound: !sound })}
+        silent
+      />
+    </>
+  );
+  const hudEl = (
+    <View style={[styles.hud, { backgroundColor: theme.surfaceStrong, borderColor: theme.border }]}>
+      <GameTimer />
+      <ScoreDisplay label={scoreLabel} value={score} />
+      <MoveCounter />
+      <ScoreDisplay
+        label={t('crossings')}
+        value={intersections}
+        color={intersections === 0 ? Brand.success : Brand.danger}
+      />
+    </View>
+  );
+  const extrasEl = (
+    <>
+      <BattleBanner />
+
+      {mode === 'endless' ? (
+        <View style={styles.endlessRow}>
+          <View style={styles.hearts} accessibilityLabel={`${t('lives')} ${endless.lives}`}>
+            {Array.from({ length: 3 }, (_, i) => (
+              <Heart
+                key={i}
+                size={20}
+                color={Brand.danger}
+                fill={i < endless.lives ? Brand.danger : 'transparent'}
+                opacity={i < endless.lives ? 1 : 0.35}
+              />
+            ))}
+          </View>
+          <Text style={[styles.streak, { color: theme.textMuted }]}>
+            {t('streak')}: {endless.streak}
+          </Text>
+        </View>
+      ) : null}
+    </>
+  );
+  const boardEl = (
+    <View style={styles.boardWrap}>
+      {status === 'paused' ? (
+        <View
+          style={[
+            styles.hidden,
+            {
+              width: boardSize,
+              height: boardSize,
+              borderColor: theme.border,
+              backgroundColor: theme.surfaceStrong,
+            },
+          ]}
+        >
+          <Pause size={54} color={theme.textMuted} />
+        </View>
+      ) : (
+        <GameBoard size={boardSize} />
+      )}
+    </View>
+  );
+  const actionsEl = (
+    <View style={styles.actions}>
+      <UndoButton />
+      <HintButton />
+      <IconButton
+        label={t('restart')}
+        caption={t('restart')}
+        silent={false}
+        icon={(c) => <RotateCcw size={24} color={c} />}
+        onPress={restart}
+      />
+    </View>
+  );
+
+  if (landscape) {
+    return (
+      <Screen fullWidth bottomInset={false}>
+        <View style={styles.landRow}>
+          <View style={styles.landBoard}>{boardEl}</View>
+          <View style={styles.landSide}>
+            <View style={styles.landHeader}>
+              <View style={styles.landButtons}>
+                {pauseHomeButtons}
+                {soundButton}
+              </View>
+              {titleEl}
+            </View>
+            {hudEl}
+            {extrasEl}
+            {actionsEl}
+          </View>
+        </View>
+        {modals}
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <View style={styles.header}>
+        <View style={styles.headerSide}>{pauseHomeButtons}</View>
+        {titleEl}
+        <View style={[styles.headerSide, styles.headerRight]}>{soundButton}</View>
+      </View>
+
+      {hudEl}
+
+      {extrasEl}
+
+      {boardEl}
+
+      {actionsEl}
+
+      {modals}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  landRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16 },
+  landBoard: { alignItems: 'center', justifyContent: 'center' },
+  landSide: { flex: 1, justifyContent: 'center', gap: 6 },
+  landHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  landButtons: { flexDirection: 'row', gap: 6 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -28,7 +28,7 @@ justified: they would replace the whole stack for a 2.5D isometric scene that Sk
 1. **Phase 1 – immersive UI and camera** (done): landscape Kingdom, new HUD, momentum panning, zoom
    limits, centre-on-building, contextual building actions, info panel, notifications, menu back to
    the main game.
-2. **Phase 1b – Skia renderer**: port `BuildingArt`/terrain to Skia, viewport culling, bigger map.
+2. **Phase 1b – Skia terrain** (done): ground, forest and fence draw as one GPU picture; buildings still SVG.
 3. **Phase 2 – construction**: catalogue categories, durations, builders and job queue, footprints
    preview and confirm/cancel, walls that connect.
 4. **Phase 3 – progression**: Town Hall gating, land expansion with costs, decorations.

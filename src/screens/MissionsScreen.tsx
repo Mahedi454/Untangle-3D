@@ -1,9 +1,10 @@
-import { Check, Gem, Zap } from 'lucide-react-native';
+import { CalendarDays, Check, Gem, ListChecks, Sun, Zap } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CoinBadge, CoinIcon, GemBadge } from '../components/common/CoinBadge';
 import { CustomButton } from '../components/common/CustomButton';
 import { GlassCard } from '../components/common/GlassCard';
+import { PageBanner } from '../components/common/PageBanner';
 import { ProgressBar } from '../components/common/ProgressBar';
 import { AppHeader } from '../components/layout/AppHeader';
 import { Screen } from '../components/layout/Screen';
@@ -25,66 +26,90 @@ function formatCountdown(ms: number): string {
   return `${h}h ${m}m`;
 }
 
-function MissionRow({ view, onClaim }: { view: MissionView; onClaim: (id: string) => void }) {
+function RewardPill({ icon, value }: { icon: React.ReactNode; value: number }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.pill, { backgroundColor: theme.surface }]}>
+      {icon}
+      <Text style={[styles.pillText, { color: theme.text }]}>{value}</Text>
+    </View>
+  );
+}
+
+function MissionRow({
+  view,
+  period,
+  onClaim,
+}: {
+  view: MissionView;
+  period: MissionPeriod;
+  onClaim: (id: string) => void;
+}) {
   const t = useT();
   const theme = useTheme();
   const { def, progress, complete, claimed } = view;
+  const ready = complete && !claimed;
+  const tint = period === 'daily' ? Brand.cyan : Brand.secondary;
   return (
-    <GlassCard style={styles.row} padding={14}>
+    <GlassCard
+      style={[
+        styles.row,
+        ready && { borderColor: Brand.accent, borderWidth: 2 },
+        claimed && { opacity: 0.72 },
+      ]}
+      padding={14}
+    >
       <View style={styles.rowTop}>
-        <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
-          {t(`mission_${def.id}` as TranslationKey)}
-        </Text>
-        {claimed ? (
-          <View style={styles.doneTag}>
-            <Check size={14} color={Brand.success} />
-            <Text style={[styles.doneText, { color: Brand.success }]}>{t('claimed')}</Text>
+        <View style={[styles.badge, { backgroundColor: `${tint}2A` }]}>
+          {claimed ? (
+            <Check size={24} color={Brand.success} strokeWidth={3} />
+          ) : period === 'daily' ? (
+            <Sun size={24} color={tint} />
+          ) : (
+            <CalendarDays size={24} color={tint} />
+          )}
+        </View>
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
+            {t(`mission_${def.id}` as TranslationKey)}
+          </Text>
+          <View style={styles.barRow}>
+            <ProgressBar
+              progress={progress / def.target}
+              height={10}
+              colors={complete ? Gradients.success : Gradients.progress}
+              style={styles.bar}
+            />
+            <Text style={[styles.count, { color: theme.textMuted }]}>
+              {Math.min(progress, def.target)}/{def.target}
+            </Text>
           </View>
-        ) : null}
-      </View>
-
-      <View style={styles.barRow}>
-        <ProgressBar
-          progress={progress / def.target}
-          height={10}
-          colors={complete ? Gradients.success : Gradients.progress}
-          style={styles.bar}
-        />
-        <Text style={[styles.count, { color: theme.textMuted }]}>
-          {progress}/{def.target}
-        </Text>
+        </View>
       </View>
 
       <View style={styles.rewardRow}>
         <View style={styles.rewards}>
           {def.reward.coins > 0 ? (
-            <View style={styles.reward}>
-              <CoinIcon size={16} />
-              <Text style={[styles.rewardText, { color: theme.text }]}>{def.reward.coins}</Text>
-            </View>
+            <RewardPill icon={<CoinIcon size={16} />} value={def.reward.coins} />
           ) : null}
           {def.reward.xp > 0 ? (
-            <View style={styles.reward}>
-              <Zap size={16} color={Brand.blue} />
-              <Text style={[styles.rewardText, { color: theme.text }]}>{def.reward.xp}</Text>
-            </View>
+            <RewardPill icon={<Zap size={16} color={Brand.blue} />} value={def.reward.xp} />
           ) : null}
           {def.reward.gems > 0 ? (
-            <View style={styles.reward}>
-              <Gem size={16} color={Brand.cyan} />
-              <Text style={[styles.rewardText, { color: theme.text }]}>{def.reward.gems}</Text>
-            </View>
+            <RewardPill icon={<Gem size={16} color={Brand.cyan} />} value={def.reward.gems} />
           ) : null}
         </View>
-        {!claimed ? (
+        {claimed ? (
+          <Text style={[styles.doneText, { color: Brand.success }]}>{t('claimed')}</Text>
+        ) : (
           <CustomButton
             label={t('claim')}
             size="sm"
-            variant="success"
+            variant={ready ? 'accent' : 'success'}
             disabled={!complete}
             onPress={() => onClaim(def.id)}
           />
-        ) : null}
+        )}
       </View>
     </GlassCard>
   );
@@ -112,12 +137,14 @@ function Section({
         <Text style={[styles.sectionTitle, { color: theme.text }]}>
           {t(period === 'daily' ? 'dailyMissions' : 'weeklyMissions')}
         </Text>
-        <Text style={[styles.reset, { color: theme.textMuted }]}>
-          {t('resetsIn')} {formatCountdown(ms)}
-        </Text>
+        <View style={[styles.resetPill, { backgroundColor: theme.surface }]}>
+          <Text style={[styles.reset, { color: theme.textMuted }]}>
+            {t('resetsIn')} {formatCountdown(ms)}
+          </Text>
+        </View>
       </View>
       {views.map((v) => (
-        <MissionRow key={v.def.id} view={v} onClaim={onClaim} />
+        <MissionRow key={v.def.id} view={v} period={period} onClaim={onClaim} />
       ))}
     </View>
   );
@@ -140,42 +167,67 @@ export default function MissionsScreen() {
     if (claimReward(id)) play('victory');
   };
 
+  const daily = listMissions(missions, 'daily');
+  const weekly = listMissions(missions, 'weekly');
+  const all = [...daily, ...weekly];
+  const doneCount = all.filter((v) => v.claimed).length;
+  const readyCount = all.filter((v) => v.complete && !v.claimed).length;
+
   return (
     <Screen>
-      <AppHeader
-        title={t('missions')}
-        right={
-          <View style={styles.badges}>
-            <CoinBadge amount={coins} compact />
-            <GemBadge amount={gems} compact />
-          </View>
-        }
-      />
+      <AppHeader title={t('missions')} />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Section period="daily" views={listMissions(missions, 'daily')} onClaim={onClaim} />
-        <Section period="weekly" views={listMissions(missions, 'weekly')} onClaim={onClaim} />
+        <PageBanner
+          colors={['#12B5A6', '#3E7BFA']}
+          icon={<ListChecks size={28} color="#fff" />}
+          headline={`${doneCount}/${all.length}`}
+          sub={readyCount > 0 ? `${readyCount} ${t('claim')}` : t('claimed')}
+          progress={all.length ? doneCount / all.length : 0}
+          right={
+            <View style={styles.badges}>
+              <CoinBadge amount={coins} compact />
+              <GemBadge amount={gems} compact />
+            </View>
+          }
+        />
+        <Section period="daily" views={daily} onClaim={onClaim} />
+        <Section period="weekly" views={weekly} onClaim={onClaim} />
       </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { gap: 20, paddingBottom: 20, paddingTop: 4 },
+  scroll: { gap: 16, paddingBottom: 20, paddingTop: 4 },
   badges: { gap: 4, alignItems: 'flex-end' },
   section: { gap: 10 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionTitle: { ...Typography.heading },
+  resetPill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999 },
   reset: { ...Typography.caption },
-  row: { gap: 10 },
-  rowTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { ...Typography.subheading, flex: 1 },
-  doneTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  doneText: { ...Typography.caption },
+  row: { gap: 12 },
+  rowTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  badge: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { ...Typography.subheading },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   bar: { flex: 1 },
-  count: { ...Typography.caption, minWidth: 44, textAlign: 'right' },
+  count: { ...Typography.caption, minWidth: 40, textAlign: 'right' },
   rewardRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rewards: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  reward: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  rewardText: { ...Typography.subheading },
+  rewards: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  pillText: { ...Typography.subheading, fontSize: 15 },
+  doneText: { ...Typography.subheading },
 });

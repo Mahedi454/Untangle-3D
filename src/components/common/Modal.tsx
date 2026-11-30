@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react';
-import { Modal as RNModal, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Modal as RNModal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn, ZoomOut } from 'react-native-reanimated';
 import { Radius } from '../../constants/spacing';
 import { useTheme } from '../../hooks/useGame';
@@ -14,6 +21,8 @@ interface Props {
   overlay?: ReactNode;
   /** Wider card (landscape screens, grids). */
   wide?: boolean;
+  /** Always use the dark panel (screens whose content is written in light colours). */
+  dark?: boolean;
 }
 
 /** Animated modal dialog with a dimmed backdrop. */
@@ -24,8 +33,10 @@ export function Modal({
   dismissable = true,
   overlay,
   wide,
+  dark,
 }: Props) {
   const theme = useTheme();
+  const { height } = useWindowDimensions();
   return (
     <RNModal
       visible={visible}
@@ -52,13 +63,19 @@ export function Modal({
             styles.card,
             wide && styles.wide,
             {
-              backgroundColor: theme.surfaceStrong,
-              borderColor: theme.border,
+              backgroundColor: dark ? '#1B2140' : theme.surfaceStrong,
+              borderColor: dark ? 'rgba(255,255,255,0.18)' : theme.border,
               shadowColor: theme.shadow,
             },
           ]}
         >
-          <View>{children}</View>
+          <ScrollView
+            style={{ maxHeight: height - 80 }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {children}
+          </ScrollView>
         </Animated.View>
         {overlay ? (
           <View style={StyleSheet.absoluteFill} pointerEvents="none">

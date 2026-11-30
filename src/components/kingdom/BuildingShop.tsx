@@ -4,15 +4,18 @@ import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-n
 import Svg from 'react-native-svg';
 import {
   BUILDINGS,
+  BUILDING_CATEGORIES,
   RARITY_COLORS,
+  type BuildingCategory,
   type BuildingDef,
   type BuildingType,
 } from '../../constants/buildings';
 import { Brand } from '../../constants/colors';
 import type { TranslationKey } from '../../constants/i18n';
 import { Fonts, Typography } from '../../constants/typography';
-import { hasSpaceFor, ownedCount } from '../../engine/kingdomEngine';
+import { buildLimit, hasSpaceFor, ownedCount, townHallNeeded } from '../../engine/kingdomEngine';
 import { useT } from '../../hooks/useGame';
+import { formatPlaytime } from '../../utils/formatting';
 import type { KingdomState } from '../../types/user.types';
 import { CoinIcon } from '../common/CoinBadge';
 import { CustomButton } from '../common/CustomButton';
@@ -56,17 +59,23 @@ export function BuildingShop({
 }: Props) {
   const t = useT();
   const [note, setNote] = useState<string | null>(null);
+  const [category, setCategory] = useState<BuildingCategory | 'all'>('all');
   const { width, height } = useWindowDimensions();
   const wide = width >= 700;
   const cols = wide ? 5 : 3;
-  const cardWidth = `${100 / cols - 1.6}%` as const;
+  const cardWidth = wide ? 128 : (`${100 / cols - 1.6}%` as const);
 
   useEffect(() => {
     if (!visible) setNote(null);
   }, [visible]);
 
+  const shown = BUILDINGS.filter((b) => category === 'all' || b.category === category);
+
   const reason = (def: BuildingDef): TranslationKey | null => {
     if (playerLevel < def.unlockLevel) return 'needPlayerLevel';
+    if (ownedCount(kingdom, def.id) >= buildLimit(kingdom, def.id)) {
+      return buildLimit(kingdom, def.id) === 0 ? 'needTownHall' : 'limitReached';
+    }
     if (coins < def.cost.coins) return 'notEnoughCoins';
     if (gems < def.cost.gems) return 'notEnoughGems';
     if (!hasSpaceFor(kingdom, def.id)) return 'noSpace';
@@ -79,20 +88,48 @@ export function BuildingShop({
       onPick(def.id);
     } else if (why === 'needPlayerLevel') {
       setNote(`${t(`bld_${def.id}` as TranslationKey)}: ${t(why)} ${def.unlockLevel}`);
+    } else if (why === 'needTownHall') {
+      setNote(`${t(`bld_${def.id}` as TranslationKey)}: ${t(why)} ${townHallNeeded(def.id)}`);
     } else {
       setNote(`${t(`bld_${def.id}` as TranslationKey)}: ${t(why)}`);
     }
   };
 
   return (
-    <Modal visible={visible} onRequestClose={onClose} wide={wide}>
-      <Text style={styles.title}>{t('shop')}</Text>
+    <Modal dark visible={visible} onRequestClose={onClose} wide={wide}>
+      {wide ? null : <Text style={styles.title}>{t('shop')}</Text>}
       <ScrollView
-        style={{ maxHeight: Math.max(150, height - (wide ? 170 : 300)) }}
-        contentContainerStyle={styles.grid}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.tabsScroll}
+        contentContainerStyle={styles.tabs}
+      >
+        {(['all', ...BUILDING_CATEGORIES] as const).map((c) => (
+          <PressableScale
+            key={c}
+            onPress={() => setCategory(c)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: category === c }}
+            style={[styles.tab, category === c && styles.tabActive]}
+          >
+            <Text style={[styles.tabText, category === c && styles.tabTextActive]}>
+              {t(
+                c === 'all'
+                  ? 'catAll'
+                  : (`cat${c[0].toUpperCase()}${c.slice(1)}` as TranslationKey),
+              )}
+            </Text>
+          </PressableScale>
+        ))}
+      </ScrollView>
+      <ScrollView
+        horizontal={wide}
+        style={wide ? undefined : { maxHeight: Math.max(120, height - 350) }}
+        contentContainerStyle={wide ? styles.row : styles.grid}
         showsVerticalScrollIndicator={false}
       >
-        {BUILDINGS.map((def) => {
+        {shown.length === 0 ? <Text style={styles.empty}>{t('nothingHere')}</Text> : null}
+        {shown.map((def) => {
           const why = reason(def);
           const locked = playerLevel < def.unlockLevel;
           const color = RARITY_COLORS[def.rarity];
@@ -146,7 +183,8 @@ export function BuildingShop({
                 ) : null}
               </View>
               <Text style={styles.owned}>
-                {t('owned')}: {ownedCount(kingdom, def.id)}
+                {formatPlaytime(def.buildSeconds)} · {ownedCount(kingdom, def.id)}/
+                {buildLimit(kingdom, def.id)}
               </Text>
             </PressableScale>
           );
@@ -159,7 +197,20 @@ export function BuildingShop({
 }
 
 const styles = StyleSheet.create({
-  title: { ...Typography.title, color: '#fff', textAlign: 'center', marginBottom: 10 },
+  tabsScroll: { flexGrow: 0, marginBottom: 8 },
+  tabs: { gap: 6, paddingHorizontal: 2 },
+  tab: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+  },
+  tabActive: { backgroundColor: Brand.primary },
+  tabText: { ...Typography.caption, color: '#B7C1DC' },
+  tabTextActive: { color: '#fff' },
+  empty: { ...Typography.caption, color: '#B7C1DC', padding: 16 },
+  title: { ...Typography.heading, color: '#fff', textAlign: 'center', marginBottom: 6 },
+  row: { flexDirection: 'row', gap: 8, paddingHorizontal: 2, paddingBottom: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   card: {
     minWidth: 96,
@@ -199,6 +250,6 @@ const styles = StyleSheet.create({
   priceText: { ...Typography.caption, color: '#fff' },
   short: { color: Brand.danger },
   owned: { ...Typography.caption, fontSize: 10, color: '#B7C1DC', marginTop: 2 },
-  noteSlot: { minHeight: 34, justifyContent: 'center', paddingVertical: 4 },
+  noteSlot: { minHeight: 24, justifyContent: 'center', paddingVertical: 4 },
   note: { ...Typography.caption, color: Brand.accent, textAlign: 'center' },
 });

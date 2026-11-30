@@ -49,7 +49,9 @@ export default function OnboardingScreen() {
   const t = useT();
   const theme = useTheme();
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const { width: winWidth, height } = useWindowDimensions();
+  const landscape = winWidth > height;
+  const width = Math.min(winWidth, 860);
   const setOnboardingDone = useProgressStore((s) => s.setOnboardingDone);
   const [index, setIndex] = useState(0);
   const list = useRef<FlatList>(null);
@@ -74,9 +76,11 @@ export default function OnboardingScreen() {
 
   return (
     <Screen>
-      <View style={styles.logo}>
-        <Logo compact />
-      </View>
+      {landscape ? null : (
+        <View style={styles.logo}>
+          <Logo compact />
+        </View>
+      )}
       <FlatList
         ref={list}
         data={SLIDES}
@@ -89,16 +93,21 @@ export default function OnboardingScreen() {
         getItemLayout={(_, i) => ({ length: width - 32, offset: (width - 32) * i, index: i })}
         renderItem={({ item }) => {
           return (
-            <View style={[styles.slide, { width: width - 32 }]}>
-              <Animated.View entering={FadeInDown.duration(500)} style={styles.hero}>
+            <View style={[styles.slide, landscape && styles.slideLand, { width: width - 32 }]}>
+              <Animated.View
+                entering={FadeInDown.duration(500)}
+                style={[styles.hero, landscape && styles.heroLand]}
+              >
                 <LinearGradient
                   colors={[item.colors[0], item.colors[1]]}
                   style={StyleSheet.absoluteFill}
                 />
                 {item.art()}
               </Animated.View>
-              <Text style={[styles.title, { color: theme.text }]}>{t(item.title)}</Text>
-              <Text style={[styles.body, { color: theme.textMuted }]}>{t(item.body)}</Text>
+              <View style={landscape ? styles.textLand : styles.textCol}>
+                <Text style={[styles.title, { color: theme.text }]}>{t(item.title)}</Text>
+                <Text style={[styles.body, { color: theme.textMuted }]}>{t(item.body)}</Text>
+              </View>
             </View>
           );
         }}
@@ -117,13 +126,14 @@ export default function OnboardingScreen() {
           />
         ))}
       </View>
-      <View style={styles.buttons}>
+      <View style={[styles.buttons, landscape && styles.buttonsLand]}>
         {last ? (
           <CustomButton
             label={t('getStarted')}
             variant="success"
             size="lg"
             fullWidth
+            style={landscape ? styles.btnLand : undefined}
             onPress={finish}
           />
         ) : (
@@ -133,6 +143,7 @@ export default function OnboardingScreen() {
               variant="primary"
               size="lg"
               fullWidth
+              style={landscape ? styles.btnLand : undefined}
               onPress={() => list.current?.scrollToIndex({ index: index + 1, animated: true })}
             />
             <CustomButton
@@ -164,9 +175,15 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     elevation: 10,
   },
+  slideLand: { flexDirection: 'row', gap: 28 },
+  heroLand: { transform: [{ scale: 0.8 }], margin: -25 },
+  textCol: { gap: 18, alignItems: 'center' },
+  textLand: { flex: 1, gap: 10 },
   title: { ...Typography.title, textAlign: 'center' },
   body: { ...Typography.subheading, textAlign: 'center', lineHeight: 24 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginVertical: 12 },
   dot: { height: 10, borderRadius: 5 },
   buttons: { gap: 6, paddingBottom: 8 },
+  btnLand: { flex: 1, maxWidth: 320 },
+  buttonsLand: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12 },
 });

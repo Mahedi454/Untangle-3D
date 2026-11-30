@@ -27,6 +27,8 @@ import { analyticsService } from '../services/analyticsService';
 import { audioService, type HapticKind, type SoundName } from '../services/audioService';
 import type { GameMode, Hint, Point, PuzzleConfig } from '../types/game.types';
 import { dateKey } from '../utils/formatting';
+import { submitBattle } from '../services/arenaService';
+import { didWin, rivalFor } from '../engine/battleEngine';
 import { hashString, newSeed } from '../utils/random';
 import { useProgressStore } from './progressStore';
 import { useSettingsStore } from './settingsStore';
@@ -48,6 +50,13 @@ export interface RoundSummary {
   gems: number;
   /** New player level if this solve levelled the player up, otherwise null. */
   newPlayerLevel: number | null;
+}
+
+export interface BattleState {
+  rivalName: string;
+  /** Seconds to beat. */
+  rivalTime: number;
+  result: { won: boolean; delta: number; trophies: number } | null;
 }
 
 export interface EndlessRunState {
@@ -76,12 +85,15 @@ interface GameState {
   activeHint: Hint | null;
   summary: RoundSummary | null;
   endless: EndlessRunState;
+  /** A puzzle battle against a simulated rival, or null. */
+  battle: BattleState | null;
   /** Increments for each new puzzle so UI can reset animations. */
   puzzleId: number;
 
   startLevel: (level: number) => void;
   startEndless: () => void;
   startDaily: () => void;
+  startBattle: (level: number) => void;
   nextEndlessRound: () => void;
   retryEndlessRound: () => void;
   restart: () => void;
@@ -152,6 +164,7 @@ export const useGameStore = create<GameState>((set, get) => {
       timeLimit: 0,
       activeHint: null,
       summary: null,
+      battle: null,
       puzzleId: get().puzzleId + 1,
       ...extra,
     });
@@ -167,6 +180,32 @@ export const useGameStore = create<GameState>((set, get) => {
       { timeLimit: getEndlessTimeLimit(config), level: round },
       GameConfig.hintsPerEndlessRound,
     );
+  };
+
+  /** Records a battle result once and returns the battle with its outcome. */
+  const finishBattle = (
+    battle: BattleState | null,
+    level: number,
+    yourTime: number | null,
+  ): BattleState | null => {
+    if (!battle || battle.result) return battle;
+    const won = didWin(yourTime, battle.rivalTime);
+    const { delta, trophies } = useProgressStore.getState().recordBattle({
+      at: Date.now(),
+      level,
+      rival: battle.rivalName,
+      rivalTime: battle.rivalTime,
+      yourTime,
+      won,
+    });
+    // The server re-decides the result and owns the trophies; it overwrites the local count.
+    void submitBattle({
+      level,
+      rival: battle.rivalName,
+      rivalTime: battle.rivalTime,
+      yourTime,
+    });
+    return { ...battle, result: { won, delta, trophies } };
   };
 
   /** Handles the moment the puzzle becomes solved. */
@@ -267,7 +306,7 @@ export const useGameStore = create<GameState>((set, get) => {
       newPlayerLevel: reward.levelAfter > reward.levelBefore ? reward.levelAfter : null,
     };
     clearHint();
-    set({ status: 'won', summary });
+    set({ status: 'won', summary, battle: finishBattle(s.battle, s.level, s.elapsed) });
     fx('victory', 'success');
   };
 
@@ -275,7 +314,11 @@ export const useGameStore = create<GameState>((set, get) => {
   const onRunOutOfTime = () => {
     flushPlaytime();
     clearHint();
-    set({ status: 'lost', elapsed: get().timeLimit });
+    set({
+      status: 'lost',
+      elapsed: get().timeLimit,
+      battle: finishBattle(get().battle, get().level, null),
+    });
     fx('fail', 'warning');
   };
 
@@ -316,6 +359,7 @@ export const useGameStore = create<GameState>((set, get) => {
     activeHint: null,
     summary: null,
     endless: freshEndless(),
+    battle: null,
     puzzleId: 0,
 
     startLevel: (levelNumber) => {
@@ -339,6 +383,19 @@ export const useGameStore = create<GameState>((set, get) => {
       analyticsService.track('endless_start');
       set({ endless: freshEndless() });
       loadEndlessRound();
+    },
+
+    startBattle: (levelNumber) => {
+      get().startLevel(levelNumber);
+      const s = get();
+      if (!s.config) return;
+      const rival = rivalFor(
+        useProgressStore.getState().trophies,
+        s.parTime,
+        s.timeLimit,
+        `battle-${s.level}-${Date.now()}`,
+      );
+      set({ battle: { rivalName: rival.name, rivalTime: rival.time, result: null } });
     },
 
     startDaily: () => {
@@ -377,6 +434,7 @@ export const useGameStore = create<GameState>((set, get) => {
         status: 'playing',
         elapsed: 0,
         summary: null,
+        battle: null,
         puzzleId: s.puzzleId + 1,
       });
     },
@@ -401,7 +459,7 @@ export const useGameStore = create<GameState>((set, get) => {
           .finishEndlessRun(s.endless.score, s.endless.round, s.endless.bestStreak);
       }
       clearHint();
-      set({ status: 'idle', session: null, summary: null });
+      set({ status: 'idle', session: null, summary: null, battle: null });
     },
 
     tick: (dt) => {

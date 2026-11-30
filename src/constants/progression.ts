@@ -34,6 +34,8 @@ const XP_DIFFICULTY: Record<Difficulty, number> = {
   medium: 1.7,
   hard: 2.2,
   expert: 3,
+  master: 3.8,
+  legend: 4.8,
 };
 
 /** XP for solving a puzzle: harder puzzles, more stars and no-hint solves give more. */

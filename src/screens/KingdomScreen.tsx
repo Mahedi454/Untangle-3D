@@ -1,10 +1,9 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import * as ScreenOrientation from 'expo-screen-orientation';
+import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
   ArrowUpCircle,
   Bell,
-  CircleHelp,
+  Check,
   Crosshair,
   FlipHorizontal2,
   Gem,
@@ -24,7 +23,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -56,8 +55,16 @@ import type { TranslationKey } from '../constants/i18n';
 import { levelFromXp } from '../constants/progression';
 import { Fonts, Typography } from '../constants/typography';
 import {
+  builderCount,
+  busyBuilders,
+  finishGemCost,
+  isUnderJob,
   kingdomLevel,
+  expandBlock,
+  expandCost,
+  landLevel,
   landSize,
+  townHallLevel,
   pendingCoins,
   sellRefund,
   totalPending,
@@ -68,7 +75,7 @@ import { useT } from '../hooks/useGame';
 import { useGameProgress } from '../hooks/useGameProgress';
 import { useSound } from '../hooks/useSound';
 import { useProgressStore, type BuildResult } from '../store/progressStore';
-import { formatCompact, formatNumber } from '../utils/formatting';
+import { formatCompact, formatNumber, formatPlaytime } from '../utils/formatting';
 
 type Mode =
   { kind: 'idle' } | { kind: 'place'; type: BuildingType } | { kind: 'move'; uid: string };
@@ -84,6 +91,8 @@ const ERROR_KEYS: Record<string, TranslationKey> = {
   gems: 'notEnoughGems',
   blocked: 'noSpace',
   max_level: 'maxLevel',
+  builders: 'allBuildersBusy',
+  limit: 'limitReached',
 };
 
 function clampPan(v: number, worldPx: number, viewPx: number): number {
@@ -100,16 +109,22 @@ function ResourceBar({
   icon,
   label,
   onPlus,
+  grow,
 }: {
   value: number;
   icon: ReactNode;
   label: string;
   onPlus?: () => void;
+  /** Share the row evenly (portrait). */
+  grow?: number;
 }) {
   return (
-    <View style={styles.resBar} accessibilityLabel={`${label} ${value}`}>
+    <View
+      style={[styles.resBar, grow ? { flex: grow, minWidth: 0 } : null]}
+      accessibilityLabel={`${label} ${value}`}
+    >
       <View style={styles.resIcon}>{icon}</View>
-      <Text style={styles.resValue} numberOfLines={1}>
+      <Text style={styles.resValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {formatNumber(value)}
       </Text>
       {onPlus ? (
@@ -208,20 +223,6 @@ export default function KingdomScreen() {
   const achievements = useProgressStore((s) => s.achievements);
   const store = useProgressStore.getState;
 
-  // Landscape while this screen is open, portrait again when leaving.
-  useFocusEffect(
-    useCallback(() => {
-      void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(
-        () => undefined,
-      );
-      return () => {
-        void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(
-          () => undefined,
-        );
-      };
-    }, []),
-  );
-
   const [mode, setMode] = useState<Mode>({ kind: 'idle' });
   const [selected, setSelected] = useState<string | null>(null);
   const [shopOpen, setShopOpen] = useState(false);
@@ -232,11 +233,16 @@ export default function KingdomScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [preview, setPreview] = useState<{ col: number; row: number } | null>(null);
+  const [buildersOpen, setBuildersOpen] = useState(false);
   const [view, setView] = useState({ w: 0, h: 0 });
+  const { width: winW, height: winH } = useWindowDimensions();
+  const portrait = winH > winW;
 
   const levelInfo = levelFromXp(xp);
   const info = kingdomLevel(kingdom);
-  const land = landSize(info.level);
+  const landLvl = landLevel(kingdom);
+  const land = landSize(landLvl);
   const theme = getTheme(kingdom.theme);
   const { W, H } = worldSize();
   const unlockedAchievements = ACHIEVEMENTS.filter(
@@ -261,7 +267,7 @@ export default function KingdomScreen() {
       const diamondH = (land * TILE_W) / 2 + TILE_W * 2.2;
       return Math.min(
         1.5,
-        Math.max(MIN_ZOOM, Math.min((w * 0.7) / diamondW, (h * 0.72) / diamondH)),
+        Math.max(MIN_ZOOM, Math.min((w * (w < h ? 0.96 : 0.7)) / diamondW, (h * 0.72) / diamondH)),
       );
     },
     [land],
@@ -342,10 +348,17 @@ export default function KingdomScreen() {
     centreOn(W / 2, H / 2, Math.max(minZoom.value, fitScale(vw.value, vh.value)));
   }, [W, H, centreOn, fitScale, minZoom, play, vw, vh]);
 
+  const hasJobs = kingdom.buildings.some((b) => b.job);
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 15000);
+    const tick = () => {
+      const n = Date.now();
+      useProgressStore.getState().settleKingdom(n);
+      setNow(n);
+    };
+    tick();
+    const id = setInterval(tick, hasJobs ? 1000 : 15000);
     return () => clearInterval(id);
-  }, []);
+  }, [hasJobs]);
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(null), 2200);
@@ -361,6 +374,18 @@ export default function KingdomScreen() {
     return out;
   }, [kingdom.buildings, now]);
   const pendingTotal = totalPending(kingdom, now);
+  const jobs = useMemo(() => {
+    const out: Record<string, { kind: 'build' | 'upgrade'; label: string }> = {};
+    for (const b of kingdom.buildings) {
+      if (b.job && isUnderJob(b, now)) {
+        out[b.uid] = { kind: b.job.kind, label: formatPlaytime((b.job.endsAt - now) / 1000) };
+      }
+    }
+    return out;
+  }, [kingdom.buildings, now]);
+  const expandBlocked = expandBlock(kingdom);
+  const totalBuilders = builderCount(info.level);
+  const freeCount = totalBuilders - busyBuilders(kingdom, now);
   const selectedBuilding = kingdom.buildings.find((b) => b.uid === selected) ?? null;
   const selectedDef = selectedBuilding ? getBuilding(selectedBuilding.type) : null;
 
@@ -394,22 +419,17 @@ export default function KingdomScreen() {
   };
 
   const onTilePress = (col: number, row: number) => {
-    if (mode.kind === 'place') {
+    if (mode.kind === 'place' || mode.kind === 'move') {
       if (!highlight?.has(`${col},${row}`)) return;
-      const r = store().buildBuilding(mode.type, col, row);
-      if (r.ok) {
-        play('victory');
-        setMode({ kind: 'idle' });
-        select(r.uid ?? null);
-        setToast(t('built'));
-      } else fail(r);
-    } else if (mode.kind === 'move') {
-      if (!highlight?.has(`${col},${row}`)) return;
-      const r = store().moveBuilding(mode.uid, col, row);
-      if (r.ok) {
-        play('move');
-        setMode({ kind: 'idle' });
-      } else fail(r);
+      if (mode.kind === 'place' && (mode.type === 'wall' || mode.type === 'gate')) {
+        // fences go down with a single tap
+        const r = store().buildBuilding(mode.type, col, row);
+        if (r.ok) play('move');
+        else fail(r);
+        return;
+      }
+      play('click');
+      setPreview({ col, row });
     } else {
       setSelected(null);
     }
@@ -419,6 +439,50 @@ export default function KingdomScreen() {
     if (mode.kind !== 'idle') return;
     play('click');
     select(selected === uid ? null : uid);
+  };
+
+  const cancelMode = () => {
+    setMode({ kind: 'idle' });
+    setPreview(null);
+  };
+
+  const confirmPlacement = () => {
+    if (!preview) return;
+    if (mode.kind === 'place') {
+      const r = store().buildBuilding(mode.type, preview.col, preview.row);
+      if (r.ok && (mode.type === 'wall' || mode.type === 'gate')) {
+        // fences are laid one tile after another
+        play('move');
+        setPreview(null);
+      } else if (r.ok) {
+        play('victory');
+        cancelMode();
+        select(r.uid ?? null);
+        setToast(t('built'));
+      } else fail(r);
+    } else if (mode.kind === 'move') {
+      const r = store().moveBuilding(mode.uid, preview.col, preview.row);
+      if (r.ok) {
+        play('move');
+        cancelMode();
+      } else fail(r);
+    }
+  };
+
+  const finishJobNow = (uid: string) => {
+    const r = store().finishNow(uid);
+    if (r.ok) {
+      play('victory');
+      setToast(t('built'));
+    } else fail(r);
+  };
+
+  const expand = () => {
+    const r = store().expandLand();
+    if (r.ok) {
+      play('victory');
+      setToast(t('landExpanded'));
+    } else if (r.error === 'coins') setToast(t('notEnoughCoins'));
   };
 
   const collect = () => {
@@ -489,11 +553,13 @@ export default function KingdomScreen() {
             >
               <KingdomWorld
                 kingdom={kingdom}
-                kingdomLevel={info.level}
+                kingdomLevel={landLvl}
                 selectedUid={selected}
                 highlight={highlight}
                 ghostType={ghostType}
                 pending={pending}
+                jobs={jobs}
+                preview={ghostType && preview ? { type: ghostType, ...preview } : null}
                 onTilePress={onTilePress}
                 onBuildingPress={onBuildingPress}
               />
@@ -503,12 +569,15 @@ export default function KingdomScreen() {
       </View>
 
       {/* TOP LEFT: player, levels, xp, achievements */}
-      <View style={[styles.topLeft, { top: T, left: L }]} pointerEvents="box-none">
+      <View
+        style={[styles.topLeft, portrait ? { top: T, left: L, right: R } : { top: T, left: L }]}
+        pointerEvents="box-none"
+      >
         <PressableScale
           onPress={() => setDetailsOpen(true)}
           accessibilityRole="button"
           accessibilityLabel={`${t('kingdomOf')} ${name}`}
-          style={styles.profile}
+          style={[styles.profile, portrait && { maxWidth: undefined }]}
         >
           <View>
             <Avatar name={name} index={progress.avatar} size={44} />
@@ -533,23 +602,47 @@ export default function KingdomScreen() {
       </View>
 
       {/* TOP RIGHT: resources */}
-      <View style={[styles.topRight, { top: T, right: R }]} pointerEvents="box-none">
+      <View
+        style={[
+          styles.topRight,
+          portrait ? { top: T + 70, left: L, right: R } : { top: T, right: R },
+        ]}
+        pointerEvents="box-none"
+      >
         <ResourceBar
           value={coins}
           label={t('coinsEarned')}
+          grow={portrait ? 1.5 : undefined}
           icon={<CoinIcon size={24} />}
           onPlus={() => router.replace('/modes')}
         />
         <ResourceBar
           value={gems}
           label={t('gems')}
+          grow={portrait ? 1 : undefined}
           icon={<Gem size={22} color={Brand.cyan} fill="rgba(69,230,210,0.3)" />}
         />
+        <PressableScale
+          onPress={() => setBuildersOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('builders')} ${freeCount}/${totalBuilders}`}
+          style={[styles.resBar, portrait && { flex: 1, minWidth: 0 }]}
+        >
+          <View style={styles.resIcon}>
+            <Hammer size={20} color={Brand.accent} />
+          </View>
+          <Text style={styles.resValue}>
+            {freeCount}/{totalBuilders}
+          </Text>
+        </PressableScale>
       </View>
 
       {/* LEFT: missions, achievements, leaderboard, notifications */}
       {!busy ? (
-        <View style={[styles.leftCol, { left: L, top: T + 62 }]} pointerEvents="box-none">
+        <View
+          style={[styles.leftCol, { left: L, top: portrait ? T + 118 : T + 68 }]}
+          pointerEvents="box-none"
+        >
           <SquareButton
             label={t('missions')}
             badge={progress.claimableMissions}
@@ -577,16 +670,14 @@ export default function KingdomScreen() {
 
       {/* RIGHT: settings, info, centre, menu */}
       {!busy ? (
-        <View style={[styles.rightCol, { right: R, top: T + 84 }]} pointerEvents="box-none">
+        <View
+          style={[styles.rightCol, { right: R, top: portrait ? T + 118 : T + 56 }]}
+          pointerEvents="box-none"
+        >
           <SquareButton
             label={t('settings')}
             icon={<Settings size={22} color="#fff" />}
             onPress={() => router.replace('/settings')}
-          />
-          <SquareButton
-            label={t('info')}
-            icon={<CircleHelp size={22} color="#fff" />}
-            onPress={() => setDetailsOpen(true)}
           />
           <SquareButton
             label={t('islandTheme')}
@@ -623,11 +714,11 @@ export default function KingdomScreen() {
           <Play size={28} color="#fff" fill="#fff" />
           <View>
             <Text style={styles.challengeTitle}>{t('play')}</Text>
-            <Text style={styles.challengeSub}>
-              {t('level')} {levelNow}
-            </Text>
             <View style={styles.rewardRow}>
-              <CoinIcon size={13} />
+              <Text style={styles.challengeSub}>
+                {t('level')} {levelNow}
+              </Text>
+              <CoinIcon size={12} />
               <Text style={styles.rewardText}>
                 +{rewardMin}-{rewardMax}
               </Text>
@@ -644,8 +735,18 @@ export default function KingdomScreen() {
               ? `${t('placeHint')}: ${t(`bld_${mode.type}` as TranslationKey)}`
               : t('moveHint')}
           </Text>
+          {preview ? (
+            <PressableScale
+              onPress={confirmPlacement}
+              accessibilityRole="button"
+              accessibilityLabel={t('confirm')}
+              style={[styles.bannerClose, { backgroundColor: Brand.success }]}
+            >
+              <Check size={22} color="#fff" strokeWidth={3} />
+            </PressableScale>
+          ) : null}
           <PressableScale
-            onPress={() => setMode({ kind: 'idle' })}
+            onPress={cancelMode}
             accessibilityRole="button"
             accessibilityLabel={t('cancel')}
             style={styles.bannerClose}
@@ -663,7 +764,9 @@ export default function KingdomScreen() {
               {t(`bld_${selectedBuilding.type}` as TranslationKey)}
             </Text>
             <Text style={styles.contextLevel}>
-              {t('level')} {selectedBuilding.level}/3
+              {jobs[selectedBuilding.uid]
+                ? `${t(jobs[selectedBuilding.uid].kind === 'build' ? 'constructing' : 'upgrading')} · ${jobs[selectedBuilding.uid].label}`
+                : `${t('level')} ${selectedBuilding.level}/3`}
             </Text>
             <PressableScale
               onPress={() => setSelected(null)}
@@ -675,7 +778,14 @@ export default function KingdomScreen() {
             </PressableScale>
           </View>
           <View style={styles.actionRow}>
-            {upCost !== null ? (
+            {selectedBuilding.job && isUnderJob(selectedBuilding, now) ? (
+              <ActionButton
+                icon={<Gem size={22} color={Brand.cyan} />}
+                label={`${t('finishNow')} ${finishGemCost(selectedBuilding.job.endsAt - now)}`}
+                tone="primary"
+                onPress={() => finishJobNow(selectedBuilding.uid)}
+              />
+            ) : upCost !== null ? (
               <ActionButton
                 icon={<ArrowUpCircle size={22} color="#fff" />}
                 label={`${t('upgrade')} ${formatCompact(upCost)}`}
@@ -705,7 +815,10 @@ export default function KingdomScreen() {
             <ActionButton
               icon={<Move size={22} color="#fff" />}
               label={t('moveBuilding')}
-              onPress={() => setMode({ kind: 'move', uid: selectedBuilding.uid })}
+              onPress={() => {
+                setPreview(null);
+                setMode({ kind: 'move', uid: selectedBuilding.uid });
+              }}
             />
             <ActionButton
               icon={<FlipHorizontal2 size={22} color="#fff" />}
@@ -725,7 +838,7 @@ export default function KingdomScreen() {
           onPress={collect}
           accessibilityRole="button"
           accessibilityLabel={`${t('collect')} ${pendingTotal}`}
-          style={[styles.collect, { bottom: B }]}
+          style={[styles.collect, { bottom: portrait ? B + 76 : B }]}
         >
           <CoinIcon size={22} />
           <Text style={styles.collectText}>+{formatCompact(pendingTotal)}</Text>
@@ -755,12 +868,14 @@ export default function KingdomScreen() {
         onPick={(type) => {
           setShopOpen(false);
           setSelected(null);
+          setPreview(null);
           setMode({ kind: 'place', type });
         }}
       />
 
       {/* building info */}
       <Modal
+        dark
         visible={infoOpen && selectedBuilding !== null}
         onRequestClose={() => setInfoOpen(false)}
       >
@@ -798,7 +913,7 @@ export default function KingdomScreen() {
       </Modal>
 
       {/* notifications: real things waiting for the player */}
-      <Modal visible={notifOpen} onRequestClose={() => setNotifOpen(false)}>
+      <Modal dark visible={notifOpen} onRequestClose={() => setNotifOpen(false)}>
         <View style={styles.modalBody}>
           <Text style={styles.modalTitle}>{t('notifications')}</Text>
           {notifCount === 0 ? <Text style={styles.detailMuted}>{t('nothingNew')}</Text> : null}
@@ -834,7 +949,7 @@ export default function KingdomScreen() {
       </Modal>
 
       {/* back to the main game */}
-      <Modal visible={menuOpen} onRequestClose={() => setMenuOpen(false)}>
+      <Modal dark visible={menuOpen} onRequestClose={() => setMenuOpen(false)}>
         <View style={styles.modalBody}>
           <Text style={styles.modalTitle}>{t('backToGame')}</Text>
           <CustomButton
@@ -870,7 +985,46 @@ export default function KingdomScreen() {
         </View>
       </Modal>
 
-      <Modal visible={themeOpen} onRequestClose={() => setThemeOpen(false)}>
+      <Modal dark visible={buildersOpen} onRequestClose={() => setBuildersOpen(false)}>
+        <View style={styles.modalBody}>
+          <Text style={styles.modalTitle}>
+            {t('builders')} {freeCount}/{totalBuilders} {t('buildersFree')}
+          </Text>
+          {Object.keys(jobs).length === 0 ? (
+            <Text style={styles.detailMuted}>{t('noJobs')}</Text>
+          ) : (
+            kingdom.buildings
+              .filter((b) => jobs[b.uid])
+              .map((b) => (
+                <View key={b.uid} style={styles.jobRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.detailRow} numberOfLines={1}>
+                      {t(`bld_${b.type}` as TranslationKey)}
+                    </Text>
+                    <Text style={styles.detailMuted}>
+                      {t(b.job?.kind === 'build' ? 'constructing' : 'upgrading')} ·{' '}
+                      {jobs[b.uid].label} {t('timeLeft')}
+                    </Text>
+                  </View>
+                  <ActionButton
+                    icon={<Gem size={18} color={Brand.cyan} />}
+                    label={`${finishGemCost((b.job?.endsAt ?? now) - now)}`}
+                    tone="primary"
+                    onPress={() => finishJobNow(b.uid)}
+                  />
+                </View>
+              ))
+          )}
+          <CustomButton
+            label={t('done')}
+            variant="primary"
+            fullWidth
+            onPress={() => setBuildersOpen(false)}
+          />
+        </View>
+      </Modal>
+
+      <Modal dark visible={themeOpen} onRequestClose={() => setThemeOpen(false)}>
         <View style={styles.modalBody}>
           <Text style={styles.modalTitle}>{t('islandTheme')}</Text>
           {THEMES.map((th) => {
@@ -902,7 +1056,7 @@ export default function KingdomScreen() {
         </View>
       </Modal>
 
-      <Modal visible={detailsOpen} onRequestClose={() => setDetailsOpen(false)}>
+      <Modal dark visible={detailsOpen} onRequestClose={() => setDetailsOpen(false)}>
         <View style={styles.modalBody}>
           <Text style={styles.modalTitle}>
             {t('kingdomOf')} {name}
@@ -921,7 +1075,25 @@ export default function KingdomScreen() {
           <Text style={styles.detailRow}>
             {t('land')}: {land}x{land}
           </Text>
-          {land < 15 ? <Text style={styles.detailMuted}>{t('landHint')}</Text> : null}
+          <Text style={styles.detailRow}>
+            {t('townHallLevel')}: {townHallLevel(kingdom)}
+          </Text>
+          {expandBlocked === 'max' ? (
+            <Text style={styles.detailMuted}>{t('landMax')}</Text>
+          ) : expandBlocked === 'kingdom_level' ? (
+            <Text style={styles.detailMuted}>
+              {t('expandNeedsLevel')} {landLvl + 1}
+            </Text>
+          ) : null}
+          {expandBlocked !== 'max' ? (
+            <CustomButton
+              label={`${t('expandLand')} · ${formatCompact(expandCost(landLvl))}`}
+              variant="accent"
+              fullWidth
+              disabled={expandBlocked !== null}
+              onPress={expand}
+            />
+          ) : null}
           <CustomButton
             label={t('done')}
             variant="primary"
@@ -935,6 +1107,7 @@ export default function KingdomScreen() {
 }
 
 const styles = StyleSheet.create({
+  jobRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   root: { flex: 1, overflow: 'hidden' },
   world: { position: 'absolute' },
   topLeft: { position: 'absolute' },
@@ -974,7 +1147,7 @@ const styles = StyleSheet.create({
   resBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    minWidth: 118,
+    minWidth: 96,
     height: 36,
     backgroundColor: PANEL,
     borderRadius: 18,
@@ -993,11 +1166,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  leftCol: { position: 'absolute', gap: 8 },
-  rightCol: { position: 'absolute', gap: 8 },
+  leftCol: { position: 'absolute', gap: 6 },
+  rightCol: { position: 'absolute', gap: 6 },
   squareBtn: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: 14,
     backgroundColor: PANEL,
     borderWidth: 1,
@@ -1031,13 +1204,14 @@ const styles = StyleSheet.create({
   toastText: { ...Typography.subheading, color: '#fff' },
   challenge: {
     position: 'absolute',
+    height: 64,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     backgroundColor: '#FF9F1C',
     borderRadius: 20,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 0,
     borderWidth: 3,
     borderColor: '#fff',
     shadowColor: '#000',
@@ -1046,19 +1220,20 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 8,
   },
-  challengeTitle: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 18 },
+  challengeTitle: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 20, lineHeight: 24 },
   challengeSub: { color: 'rgba(255,255,255,0.9)', ...Typography.caption },
-  rewardRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
+  rewardRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   rewardText: { color: '#fff', ...Typography.caption },
   build: {
     position: 'absolute',
+    height: 64,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     backgroundColor: '#3E7BFA',
     borderRadius: 20,
     paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingVertical: 0,
     borderWidth: 3,
     borderColor: '#fff',
     shadowColor: '#000',

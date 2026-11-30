@@ -10,9 +10,24 @@ export type BuildingType =
   | 'garden'
   | 'fountain'
   | 'bridge'
-  | 'royal_palace';
+  | 'royal_palace'
+  | 'town_hall'
+  | 'lamp_post'
+  | 'statue'
+  | 'wall'
+  | 'gate'
+  | 'guard_tower';
 
 export const MAX_BUILDING_LEVEL = 3;
+
+export type BuildingCategory = 'economy' | 'kingdom' | 'defense' | 'special' | 'decoration';
+export const BUILDING_CATEGORIES: BuildingCategory[] = [
+  'economy',
+  'kingdom',
+  'defense',
+  'special',
+  'decoration',
+];
 
 export interface BuildingDef {
   id: BuildingType;
@@ -20,6 +35,9 @@ export interface BuildingDef {
   /** Short English description shown in the Info panel. */
   description: string;
   rarity: Rarity;
+  category: BuildingCategory;
+  /** Seconds a builder needs to construct it (upgrades take longer, see upgradeSeconds). */
+  buildSeconds: number;
   /** Footprint in tiles. */
   w: number;
   h: number;
@@ -34,7 +52,51 @@ export interface BuildingDef {
   production?: [number, number, number];
 }
 
-export const BUILDINGS: BuildingDef[] = [
+type RawBuilding = Omit<BuildingDef, 'category' | 'buildSeconds'>;
+
+const META: Record<BuildingType, { category: BuildingCategory; buildSeconds: number }> = {
+  garden: { category: 'decoration', buildSeconds: 15 },
+  small_house: { category: 'kingdom', buildSeconds: 30 },
+  bridge: { category: 'decoration', buildSeconds: 45 },
+  fountain: { category: 'decoration', buildSeconds: 90 },
+  modern_house: { category: 'kingdom', buildSeconds: 180 },
+  coin_factory: { category: 'economy', buildSeconds: 300 },
+  puzzle_tower: { category: 'special', buildSeconds: 600 },
+  castle: { category: 'kingdom', buildSeconds: 1800 },
+  crystal_tower: { category: 'special', buildSeconds: 1200 },
+  royal_palace: { category: 'kingdom', buildSeconds: 3600 },
+  town_hall: { category: 'kingdom', buildSeconds: 120 },
+  lamp_post: { category: 'decoration', buildSeconds: 10 },
+  statue: { category: 'decoration', buildSeconds: 120 },
+  wall: { category: 'defense', buildSeconds: 0 },
+  gate: { category: 'defense', buildSeconds: 0 },
+  guard_tower: { category: 'defense', buildSeconds: 90 },
+};
+
+/**
+ * How many of each building you may own at Town Hall level 1, 2 and 3. A kingdom without a Town Hall
+ * counts as level 1, so older villages keep working.
+ */
+export const BUILD_LIMITS: Record<BuildingType, [number, number, number]> = {
+  garden: [4, 8, 12],
+  small_house: [3, 6, 10],
+  bridge: [2, 4, 6],
+  fountain: [1, 2, 3],
+  modern_house: [0, 2, 4],
+  coin_factory: [1, 2, 3],
+  puzzle_tower: [0, 1, 2],
+  castle: [0, 0, 1],
+  crystal_tower: [0, 1, 2],
+  royal_palace: [0, 0, 1],
+  town_hall: [1, 1, 1],
+  lamp_post: [4, 8, 12],
+  statue: [0, 2, 4],
+  wall: [20, 40, 60],
+  gate: [0, 2, 4],
+  guard_tower: [0, 2, 4],
+};
+
+const RAW_BUILDINGS: RawBuilding[] = [
   {
     id: 'garden',
     name: 'Garden',
@@ -159,7 +221,86 @@ export const BUILDINGS: BuildingDef[] = [
     points: 100,
     upgradeCoins: 2500,
   },
+  {
+    id: 'town_hall',
+    name: 'Town Hall',
+    description:
+      'The heart of your kingdom. Upgrading it lets you build more of everything and unlocks bigger buildings.',
+    rarity: 'epic',
+    w: 2,
+    h: 2,
+    cost: { coins: 150, gems: 0 },
+    unlockLevel: 1,
+    points: 12,
+    upgradeCoins: 400,
+  },
+  {
+    id: 'lamp_post',
+    name: 'Lamp Post',
+    description: 'A warm street lamp that makes the village glow.',
+    rarity: 'common',
+    w: 1,
+    h: 1,
+    cost: { coins: 20, gems: 0 },
+    unlockLevel: 1,
+    points: 2,
+    upgradeCoins: 25,
+  },
+  {
+    id: 'statue',
+    name: 'Hero Statue',
+    description: 'A statue honouring the greatest puzzle solver in the realm.',
+    rarity: 'rare',
+    w: 1,
+    h: 1,
+    cost: { coins: 150, gems: 0 },
+    unlockLevel: 3,
+    points: 8,
+    upgradeCoins: 120,
+  },
+  {
+    id: 'wall',
+    name: 'Wall',
+    description:
+      'Stone wall that connects to neighbouring walls and gates. Built instantly, ideal for fencing your kingdom.',
+    rarity: 'common',
+    w: 1,
+    h: 1,
+    cost: { coins: 10, gems: 0 },
+    unlockLevel: 1,
+    points: 1,
+    upgradeCoins: 20,
+  },
+  {
+    id: 'gate',
+    name: 'Gate',
+    description: 'A wooden gate that links wall sections and lets your citizens through.',
+    rarity: 'common',
+    w: 1,
+    h: 1,
+    cost: { coins: 60, gems: 0 },
+    unlockLevel: 3,
+    points: 3,
+    upgradeCoins: 50,
+  },
+  {
+    id: 'guard_tower',
+    name: 'Guard Tower',
+    description: 'A watchtower that keeps your kingdom safe and adds a lot of kingdom points.',
+    rarity: 'rare',
+    w: 1,
+    h: 1,
+    cost: { coins: 250, gems: 0 },
+    unlockLevel: 4,
+    points: 10,
+    upgradeCoins: 150,
+  },
 ];
+
+export const BUILDINGS: BuildingDef[] = RAW_BUILDINGS.map((b) => ({ ...b, ...META[b.id] }));
+
+/** Walls and gates join up with each other (and with guard towers). */
+export const CONNECTS_WALLS: BuildingType[] = ['wall', 'gate', 'guard_tower'];
 
 export function getBuilding(id: BuildingType): BuildingDef {
   return BUILDINGS.find((b) => b.id === id) ?? BUILDINGS[0];

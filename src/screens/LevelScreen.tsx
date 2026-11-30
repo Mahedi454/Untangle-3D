@@ -1,8 +1,9 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Fonts } from '../constants/typography';
-import { Lock } from 'lucide-react-native';
-import { memo, useCallback, useEffect, useMemo } from 'react';
-import { FlatList, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Check, Clock, Lock, Play } from 'lucide-react-native';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { FlatList, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -13,16 +14,16 @@ import Animated, {
 } from 'react-native-reanimated';
 import { CoinBadge } from '../components/common/CoinBadge';
 import { PressableScale } from '../components/common/PressableScale';
-import { ProgressBar } from '../components/common/ProgressBar';
 import { StarRating } from '../components/common/StarRating';
 import { AppHeader } from '../components/layout/AppHeader';
 import { Screen } from '../components/layout/Screen';
 import { Brand } from '../constants/colors';
-import { DIFFICULTY_BANDS, TOTAL_LEVELS, type DifficultyBand } from '../constants/levels';
+import { DIFFICULTY_BANDS, getBandForLevel, type DifficultyBand } from '../constants/levels';
 import { Typography } from '../constants/typography';
 import { useT, useTheme } from '../hooks/useGame';
 import { useGameProgress } from '../hooks/useGameProgress';
 import { useSound } from '../hooks/useSound';
+import { formatTime } from '../utils/formatting';
 
 interface TileProps {
   level: number;
@@ -99,63 +100,78 @@ const LevelTile = memo(function LevelTile({
   );
 });
 
-const COLUMNS = 4;
+const PORTRAIT_COLUMNS = 4;
+const LANDSCAPE_COLUMNS = 8;
 const GAP = 10;
-const HEADER_HEIGHT = 44;
 
-type Item =
-  | { type: 'header'; key: string; band: DifficultyBand; done: number; total: number }
-  | { type: 'row'; key: string; band: DifficultyBand; levels: number[] };
-
-/** Flattens the difficulty bands into virtualised list items (headers + rows of tiles). */
-function buildItems(completed: Record<string, { stars: number }>): Item[] {
-  const items: Item[] = [];
-  for (const band of DIFFICULTY_BANDS) {
-    let done = 0;
-    for (let l = band.firstLevel; l <= band.lastLevel; l++) if (completed[String(l)]) done++;
-    items.push({
-      type: 'header',
-      key: `h-${band.id}`,
-      band,
-      done,
-      total: band.lastLevel - band.firstLevel + 1,
-    });
-    for (let first = band.firstLevel; first <= band.lastLevel; first += COLUMNS) {
-      const levels: number[] = [];
-      for (let l = first; l < first + COLUMNS && l <= band.lastLevel; l++) levels.push(l);
-      items.push({ type: 'row', key: `r-${first}`, band, levels });
-    }
-  }
-  return items;
+interface TierStats {
+  band: DifficultyBand;
+  total: number;
+  done: number;
+  stars: number;
+  /** The player can play at least the first level of this tier. */
+  open: boolean;
+  status: TierStatus;
 }
+
+type TierStatus = 'locked' | 'ready' | 'active' | 'done';
 
 export default function LevelScreen() {
   const t = useT();
   const theme = useTheme();
   const router = useRouter();
+  const { click } = useSound();
   const progress = useGameProgress();
-  const { width } = useWindowDimensions();
-  const tile = Math.floor((width - 32 - GAP * (COLUMNS - 1)) / COLUMNS);
+  const { width, height } = useWindowDimensions();
+  const COLUMNS = width > height ? LANDSCAPE_COLUMNS : PORTRAIT_COLUMNS;
+  const tile = Math.floor((Math.min(width, 860) - 32 - GAP * (COLUMNS - 1)) / COLUMNS);
   const rowHeight = tile + GAP;
 
-  const items = useMemo(() => buildItems(progress.completed), [progress.completed]);
-  const layout = useMemo(() => {
-    let offset = 0;
-    return items.map((item) => {
-      const length = item.type === 'header' ? HEADER_HEIGHT : rowHeight;
-      const entry = { length, offset };
-      offset += length;
-      return entry;
-    });
-  }, [items, rowHeight]);
+  const [tierId, setTierId] = useState(() => getBandForLevel(progress.currentLevel).id);
 
-  // Start the list near the player's current level (levels go up to 1000).
+  const tiers = useMemo<TierStats[]>(
+    () =>
+      DIFFICULTY_BANDS.map((band) => {
+        let done = 0;
+        let stars = 0;
+        for (let l = band.firstLevel; l <= band.lastLevel; l++) {
+          const r = progress.completed[String(l)];
+          if (r) {
+            done++;
+            stars += r.stars;
+          }
+        }
+        const total = band.lastLevel - band.firstLevel + 1;
+        const open = band.firstLevel <= progress.unlockedLevel;
+        const status: TierStatus = !open
+          ? 'locked'
+          : done >= total
+            ? 'done'
+            : done > 0 || progress.currentLevel >= band.firstLevel
+              ? 'active'
+              : 'ready';
+        return { band, total, done, stars, open, status };
+      }),
+    [progress.completed, progress.unlockedLevel, progress.currentLevel],
+  );
+  const active = tiers.find((x) => x.band.id === tierId) ?? tiers[0];
+  const band = active.band;
+
+  const rows = useMemo(() => {
+    const out: number[][] = [];
+    for (let first = band.firstLevel; first <= band.lastLevel; first += COLUMNS) {
+      const levels: number[] = [];
+      for (let l = first; l < first + COLUMNS && l <= band.lastLevel; l++) levels.push(l);
+      out.push(levels);
+    }
+    return out;
+  }, [band, COLUMNS]);
+
+  // Open the list near the current level when it is in this tier.
   const initialIndex = useMemo(() => {
-    const idx = items.findIndex(
-      (i) => i.type === 'row' && i.levels.includes(progress.currentLevel),
-    );
-    return Math.max(0, idx - 2);
-  }, [items, progress.currentLevel]);
+    const idx = rows.findIndex((r) => r.includes(progress.currentLevel));
+    return idx < 0 ? 0 : Math.max(0, idx - 1);
+  }, [rows, progress.currentLevel]);
 
   const play = useCallback(
     (level: number) =>
@@ -163,39 +179,25 @@ export default function LevelScreen() {
     [router],
   );
 
-  const renderItem = useCallback(
-    ({ item }: { item: Item }) => {
-      if (item.type === 'header') {
-        return (
-          <View style={[styles.sectionHeader, { height: HEADER_HEIGHT }]}>
-            <View style={[styles.dot, { backgroundColor: item.band.color }]} />
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>{t(item.band.id)}</Text>
-            <Text style={[styles.sectionMeta, { color: theme.textMuted }]}>
-              {item.band.firstLevel}–{item.band.lastLevel} · {item.done}/{item.total}
-            </Text>
-          </View>
-        );
-      }
-      return (
-        <View style={[styles.row, { height: rowHeight }]}>
-          {item.levels.map((l) => (
-            <LevelTile
-              key={l}
-              level={l}
-              color={item.band.color}
-              locked={l > progress.unlockedLevel}
-              current={l === progress.currentLevel}
-              stars={progress.completed[String(l)]?.stars ?? 0}
-              size={tile}
-              onPress={play}
-            />
-          ))}
-        </View>
-      );
-    },
+  const renderRow = useCallback(
+    ({ item }: { item: number[] }) => (
+      <View style={[styles.row, { height: rowHeight }]}>
+        {item.map((l) => (
+          <LevelTile
+            key={l}
+            level={l}
+            color={band.color}
+            locked={l > progress.unlockedLevel}
+            current={l === progress.currentLevel}
+            stars={progress.completed[String(l)]?.stars ?? 0}
+            size={tile}
+            onPress={play}
+          />
+        ))}
+      </View>
+    ),
     [
-      theme,
-      t,
+      band.color,
       rowHeight,
       tile,
       progress.unlockedLevel,
@@ -207,28 +209,131 @@ export default function LevelScreen() {
 
   return (
     <Screen>
-      <AppHeader title={t('selectLevel')} right={<CoinBadge amount={progress.coins} />} />
-      <View
-        style={[
-          styles.overview,
-          { backgroundColor: theme.surfaceStrong, borderColor: theme.border },
-        ]}
+      <AppHeader title={t('selectLevel')} right={<CoinBadge amount={progress.coins} compact />} />
+
+      <View style={styles.tierWrap}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.tierRow}
+        >
+          {tiers.map((x) => {
+            const selected = x.band.id === tierId;
+            return (
+              <PressableScale
+                key={x.band.id}
+                onPress={() => {
+                  click();
+                  setTierId(x.band.id);
+                }}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                accessibilityLabel={`${t(x.band.id)} ${x.done}/${x.total}`}
+                pressedScale={0.96}
+                style={[
+                  styles.tier,
+                  { borderBottomColor: x.band.color, backgroundColor: theme.surfaceStrong },
+                  selected && { backgroundColor: x.band.color, borderColor: '#fff' },
+                  !x.open && !selected && styles.tierLocked,
+                ]}
+              >
+                <View style={styles.tierTop}>
+                  <Text
+                    style={[styles.tierName, { color: selected ? '#fff' : theme.text }]}
+                    numberOfLines={1}
+                  >
+                    {t(x.band.id)}
+                  </Text>
+                  {x.status === 'locked' ? (
+                    <Lock size={13} color={selected ? '#fff' : theme.textMuted} />
+                  ) : x.status === 'done' ? (
+                    <Check size={14} color={selected ? '#fff' : Brand.success} strokeWidth={3.5} />
+                  ) : x.status === 'active' ? (
+                    <Play
+                      size={11}
+                      color={selected ? '#fff' : x.band.color}
+                      fill={selected ? '#fff' : x.band.color}
+                    />
+                  ) : null}
+                </View>
+                <Text
+                  style={[
+                    styles.tierCount,
+                    { color: selected ? 'rgba(255,255,255,0.9)' : theme.textMuted },
+                  ]}
+                >
+                  {x.done}/{x.total}
+                </Text>
+              </PressableScale>
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      <LinearGradient
+        colors={[band.color, `${band.color}CC`]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.summary}
       >
-        <View style={styles.overviewRow}>
-          <Text style={[styles.overviewTitle, { color: theme.text }]}>{t('progress')}</Text>
-          <Text style={[styles.overviewValue, { color: theme.textMuted }]}>
-            {progress.completedLevels}/{TOTAL_LEVELS} · {progress.stars}/{progress.maxStars}★
+        <View style={styles.summaryTop}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.summaryTitle}>{t(band.id)}</Text>
+            <Text style={styles.summarySub}>
+              {t('level')} {band.firstLevel}–{band.lastLevel}
+            </Text>
+          </View>
+          <View style={styles.timePill}>
+            <Clock size={14} color="#fff" />
+            <Text style={styles.timeText}>{formatTime(band.timeLimit)}</Text>
+          </View>
+        </View>
+        <View style={styles.statusPill}>
+          {active.status === 'done' ? (
+            <Check size={15} color="#fff" strokeWidth={3.5} />
+          ) : active.status === 'locked' ? (
+            <Lock size={14} color="#fff" />
+          ) : (
+            <Play size={12} color="#fff" fill="#fff" />
+          )}
+          <Text style={styles.statusText}>
+            {t(
+              active.status === 'done'
+                ? 'tierDone'
+                : active.status === 'locked'
+                  ? 'tierLockedShort'
+                  : active.status === 'active'
+                    ? 'tierActive'
+                    : 'tierReady',
+            )}
           </Text>
         </View>
-        <ProgressBar progress={progress.completion} />
-      </View>
+        <View style={styles.track}>
+          <View
+            style={[styles.fill, { width: `${Math.round((active.done / active.total) * 100)}%` }]}
+          />
+        </View>
+        <View style={styles.summaryRow}>
+          <Text style={styles.summarySub}>
+            {active.done}/{active.total}
+          </Text>
+          <Text style={styles.summarySub}>
+            {active.stars}/{active.total * 3} ★
+          </Text>
+        </View>
+        {active.status === 'locked' ? (
+          <Text style={[styles.summarySub, styles.lockNote]}>{t('tierLocked')}</Text>
+        ) : null}
+      </LinearGradient>
+
       <FlatList
-        data={items}
-        keyExtractor={(i) => i.key}
-        renderItem={renderItem}
-        getItemLayout={(_, index) => ({ ...layout[index], index })}
+        key={`${band.id}-${COLUMNS}`}
+        data={rows}
+        keyExtractor={(r) => String(r[0])}
+        renderItem={renderRow}
+        getItemLayout={(_, index) => ({ length: rowHeight, offset: rowHeight * index, index })}
         initialScrollIndex={initialIndex}
-        initialNumToRender={14}
+        initialNumToRender={12}
         windowSize={9}
         maxToRenderPerBatch={10}
         showsVerticalScrollIndicator={false}
@@ -239,15 +344,57 @@ export default function LevelScreen() {
 }
 
 const styles = StyleSheet.create({
-  overview: { borderRadius: 20, borderWidth: 1, padding: 14, gap: 10, marginBottom: 8 },
-  overviewRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  overviewTitle: { ...Typography.subheading },
-  overviewValue: { ...Typography.body },
+  tierWrap: { marginHorizontal: -4, marginBottom: 8 },
+  tierRow: { gap: 8, paddingHorizontal: 4, paddingBottom: 4 },
+  tier: {
+    minWidth: 92,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: 'transparent',
+    borderBottomWidth: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 2,
+  },
+  tierLocked: { opacity: 0.6 },
+  tierTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tierName: { ...Typography.subheading, fontSize: 15 },
+  tierCount: { ...Typography.caption },
+  summary: { borderRadius: 22, padding: 14, gap: 10, marginBottom: 10 },
+  summaryTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  summaryTitle: { ...Typography.title, color: '#fff' },
+  summarySub: { ...Typography.caption, color: 'rgba(255,255,255,0.92)', fontSize: 13 },
+  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  lockNote: { flexShrink: 1, textAlign: 'left' },
+  statusPill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(255,255,255,0.24)',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  statusText: { ...Typography.subheading, color: '#fff', fontSize: 14 },
+  track: {
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: 'rgba(0,0,0,0.25)',
+    overflow: 'hidden',
+  },
+  fill: { height: '100%', borderRadius: 5, backgroundColor: '#fff' },
+  timePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(0,0,0,0.22)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  timeText: { ...Typography.subheading, color: '#fff', fontSize: 14 },
   scroll: { paddingBottom: 24 },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dot: { width: 12, height: 12, borderRadius: 6 },
-  sectionTitle: { ...Typography.heading },
-  sectionMeta: { ...Typography.caption, marginLeft: 'auto' },
   row: { flexDirection: 'row', gap: GAP },
   tile: {
     flex: 1,

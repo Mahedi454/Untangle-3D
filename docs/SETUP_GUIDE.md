@@ -104,3 +104,11 @@ Restart with `npx expo start -c` (the app reads `.env` only at startup).
 Server-validated rewards, global leaderboards, guilds and the Global Wonder Project need further
 migrations and server functions (`docs/ARCHITECTURE.md`, Phases 5-6). Cloud saves are written by the
 client and are a backup, not an anti-cheat source.
+
+## Arena backend (migration 0003)
+
+Run `supabase/migrations/0003_arena_authority.sql` in the Supabase SQL editor (after 0001 and 0002).
+It adds server-owned trophies (`player_stats`), the battle log, `record_battle` (the server decides
+who won and applies a rate limit), `get_arena_leaderboard` and a trigger that validates cloud saves
+and overwrites forged trophies. Until it is run, battles and trophies stay local and the global
+ranking shows "sign in and go online".

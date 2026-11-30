@@ -51,8 +51,9 @@ export function AchievementToast() {
 const styles = StyleSheet.create({
   toast: {
     position: 'absolute',
-    left: 16,
-    right: 16,
+    alignSelf: 'center',
+    width: '92%',
+    maxWidth: 460,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,

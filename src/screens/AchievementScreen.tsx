@@ -11,6 +11,7 @@ import {
 } from 'lucide-react-native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CoinIcon } from '../components/common/CoinBadge';
+import { PageBanner } from '../components/common/PageBanner';
 import { GlassCard } from '../components/common/GlassCard';
 import { ProgressBar } from '../components/common/ProgressBar';
 import { AppHeader } from '../components/layout/AppHeader';
@@ -44,7 +45,10 @@ function Row({
   const theme = useTheme();
   const Icon = ICONS[def.icon];
   return (
-    <GlassCard style={[styles.row, unlocked && { borderColor: Brand.accent }]} padding={14}>
+    <GlassCard
+      style={[styles.row, unlocked && { borderColor: Brand.accent, borderWidth: 2 }]}
+      padding={14}
+    >
       <View style={[styles.badge, { backgroundColor: unlocked ? Brand.accent : theme.boardGrid }]}>
         {unlocked ? <Icon size={26} color="#4A3600" /> : <Icon size={26} color={theme.textMuted} />}
       </View>
@@ -70,8 +74,8 @@ function Row({
           </Text>
         </View>
       </View>
-      <View style={styles.reward}>
-        <CoinIcon size={18} />
+      <View style={[styles.reward, { backgroundColor: theme.surface }]}>
+        <CoinIcon size={16} />
         <Text style={[styles.rewardText, { color: theme.text }]}>{def.reward}</Text>
       </View>
     </GlassCard>
@@ -80,17 +84,20 @@ function Row({
 
 export default function AchievementScreen() {
   const t = useT();
-  const theme = useTheme();
   const achievements = useProgressStore((s) => s.achievements);
   const unlockedCount = ACHIEVEMENTS.filter((a) => achievements[a.id]?.unlockedAt != null).length;
 
   return (
     <Screen>
       <AppHeader title={t('achievements')} />
-      <Text style={[styles.summary, { color: theme.textMuted }]}>
-        {t('unlocked')}: {unlockedCount}/{ACHIEVEMENTS.length}
-      </Text>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <PageBanner
+          colors={['#F59E0B', '#EF6C3A']}
+          icon={<Trophy size={28} color="#fff" fill="#FFF1C9" />}
+          headline={`${unlockedCount}/${ACHIEVEMENTS.length}`}
+          sub={t('unlocked')}
+          progress={unlockedCount / ACHIEVEMENTS.length}
+        />
         {ACHIEVEMENTS.map((def) => (
           <Row
             key={def.id}
@@ -105,7 +112,6 @@ export default function AchievementScreen() {
 }
 
 const styles = StyleSheet.create({
-  summary: { ...Typography.subheading, textAlign: 'center', marginBottom: 6 },
   scroll: { gap: 10, paddingBottom: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   badge: {
@@ -122,6 +128,13 @@ const styles = StyleSheet.create({
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
   bar: { flex: 1 },
   count: { ...Typography.caption, minWidth: 44, textAlign: 'right' },
-  reward: { alignItems: 'center', gap: 2 },
-  rewardText: { ...Typography.caption },
+  reward: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  rewardText: { ...Typography.subheading, fontSize: 14 },
 });

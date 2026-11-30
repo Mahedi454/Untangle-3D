@@ -12,14 +12,18 @@ describe('level countdown', () => {
     expect(getBand('medium').timeLimit).toBe(300);
     expect(getBand('hard').timeLimit).toBe(480);
     expect(getBand('expert').timeLimit).toBe(600);
+    expect(getBand('master').timeLimit).toBe(720);
+    expect(getBand('legend').timeLimit).toBe(900);
   });
 
   it.each([
     [1, 120],
-    [150, 180],
-    [400, 300],
-    [700, 480],
-    [900, 600],
+    [100, 180],
+    [200, 300],
+    [300, 480],
+    [500, 600],
+    [600, 720],
+    [900, 900],
   ])('level %i has a %i second limit and fails when it runs out', (level, limit) => {
     const s = useGameStore.getState();
     s.startLevel(level);

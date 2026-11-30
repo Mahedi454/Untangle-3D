@@ -6,12 +6,13 @@ import type { MissionReward } from '../constants/missions';
 import { applyMissionEvent, claimMission, refreshMissions } from '../engine/missionEngine';
 import type { Difficulty, GameMode } from '../types/game.types';
 import { getBuilding, type BuildingType, type KingdomTheme } from '../constants/buildings';
+import { trophyChange } from '../engine/battleEngine';
 import * as K from '../engine/kingdomEngine';
 import { analyticsService } from '../services/analyticsService';
 import { createDefaultProgress, storageService } from '../services/storageService';
 import { changeUsername, claimUsername, type ClaimResult } from '../services/usernameService';
 import type { LevelResult } from '../types/level.types';
-import type { ProgressData } from '../types/user.types';
+import type { BattleRecord, ProgressData } from '../types/user.types';
 import { dateKey } from '../utils/formatting';
 
 export interface SolveInput {
@@ -31,7 +32,11 @@ export interface SolveReward {
 
 export type BuildResult =
   | { ok: true; uid?: string }
-  | { ok: false; error: 'level' | 'coins' | 'gems' | 'blocked' | 'max_level' | 'missing' };
+  | {
+      ok: false;
+      error:
+        'level' | 'coins' | 'gems' | 'blocked' | 'max_level' | 'missing' | 'builders' | 'limit';
+    };
 
 let uidCounter = 0;
 const newUid = () => `b${Date.now().toString(36)}${(uidCounter++).toString(36)}`;
@@ -52,14 +57,24 @@ interface ProgressState extends ProgressData {
   /** Claims a finished mission. Returns the reward, or null if it can't be claimed. */
   claimMissionReward: (id: string) => (MissionReward & { levelUp: boolean }) | null;
   setAvatar: (index: number) => void;
-  buildBuilding: (type: BuildingType, col: number, row: number) => BuildResult;
-  upgradeBuilding: (uid: string) => BuildResult;
+  buildBuilding: (type: BuildingType, col: number, row: number, now?: number) => BuildResult;
+  upgradeBuilding: (uid: string, now?: number) => BuildResult;
+  /** Completes finished construction jobs. */
+  settleKingdom: (now?: number) => void;
+  /** Buys the next ring of land. */
+  expandLand: () => BuildResult;
+  /** Pays gems to finish a job now. */
+  finishNow: (uid: string, now?: number) => BuildResult;
   moveBuilding: (uid: string, col: number, row: number) => BuildResult;
   flipBuilding: (uid: string) => void;
   sellBuilding: (uid: string) => BuildResult;
   /** Collects all Coin Factory output. Returns the coins collected. */
   collectKingdomCoins: () => number;
   setKingdomTheme: (theme: KingdomTheme) => void;
+  /** Adopts the server's trophy count. */
+  setTrophies: (trophies: number) => void;
+  /** Records a finished puzzle battle and applies the trophy change. */
+  recordBattle: (b: Omit<BattleRecord, 'id' | 'delta'>) => { delta: number; trophies: number };
   /** Starts a new day/week of missions if needed. */
   syncMissions: () => void;
   spendCoins: (amount: number) => boolean;
@@ -93,6 +108,8 @@ const DATA_KEYS: (keyof ProgressData)[] = [
   'noHintSolves',
   'missions',
   'kingdom',
+  'trophies',
+  'battles',
   'totalPlaytime',
   'totalMoves',
   'totalPuzzlesSolved',
@@ -316,36 +333,70 @@ export const useProgressStore = create<ProgressState>((set, get) => {
       commit({ avatar: i }, true);
     },
 
-    buildBuilding: (type, col, row) => {
+    expandLand: () => {
       const s = get();
+      if (K.expandBlock(s.kingdom)) return { ok: false, error: 'level' };
+      const cost = K.expandCost(K.landLevel(s.kingdom));
+      if (s.coins < cost) return { ok: false, error: 'coins' };
+      commit({ coins: s.coins - cost, kingdom: K.expandLand(s.kingdom) }, true);
+      return { ok: true };
+    },
+
+    settleKingdom: (now = Date.now()) => {
+      const s = get();
+      const next = K.settleJobs(s.kingdom, now);
+      if (next !== s.kingdom) commit({ kingdom: next }, true);
+    },
+
+    finishNow: (uid, now = Date.now()) => {
+      const s = get();
+      const b = s.kingdom.buildings.find((x) => x.uid === uid);
+      if (!b || !b.job) return { ok: false, error: 'missing' };
+      const cost = K.finishGemCost(Math.max(0, b.job.endsAt - now));
+      if (s.gems < cost) return { ok: false, error: 'gems' };
+      commit({ gems: s.gems - cost, kingdom: K.finishJob(s.kingdom, uid, now) }, true);
+      return { ok: true, uid };
+    },
+
+    buildBuilding: (type, col, row, now = Date.now()) => {
+      const s = get();
+      const kingdom = K.settleJobs(s.kingdom, now);
       const def = getBuilding(type);
       if (levelFromXp(s.xp).level < def.unlockLevel) return { ok: false, error: 'level' };
+      if (K.ownedCount(kingdom, type) >= K.buildLimit(kingdom, type)) {
+        return { ok: false, error: 'limit' };
+      }
+      if (def.buildSeconds > 0 && K.freeBuilders(kingdom, now) <= 0) {
+        return { ok: false, error: 'builders' };
+      }
       if (s.coins < def.cost.coins) return { ok: false, error: 'coins' };
       if (s.gems < def.cost.gems) return { ok: false, error: 'gems' };
       const uid = newUid();
-      const placed = K.placeBuilding(s.kingdom, type, col, row, uid, Date.now());
+      const placed = K.placeBuilding(kingdom, type, col, row, uid, now);
       if ('error' in placed) return { ok: false, error: 'blocked' };
       commit(
         {
           coins: s.coins - def.cost.coins,
           gems: s.gems - def.cost.gems,
-          kingdom: placed.state,
+          kingdom: K.startJob(placed.state, uid, 'build', now),
         },
         true,
       );
       return { ok: true, uid };
     },
 
-    upgradeBuilding: (uid) => {
+    upgradeBuilding: (uid, now = Date.now()) => {
       const s = get();
-      const b = s.kingdom.buildings.find((x) => x.uid === uid);
+      const kingdom = K.settleJobs(s.kingdom, now);
+      const b = kingdom.buildings.find((x) => x.uid === uid);
       if (!b) return { ok: false, error: 'missing' };
+      const instant = K.upgradeSeconds(b) <= 0;
+      if (b.job) return { ok: false, error: 'builders' };
+      if (!instant && K.freeBuilders(kingdom, now) <= 0) return { ok: false, error: 'builders' };
       const cost = K.upgradeCost(b);
       if (cost === null) return { ok: false, error: 'max_level' };
       if (s.coins < cost) return { ok: false, error: 'coins' };
-      const next = K.upgradeBuilding(s.kingdom, uid);
-      if (!next) return { ok: false, error: 'max_level' };
-      commit({ coins: s.coins - cost, kingdom: next }, true);
+      commit({ coins: s.coins - cost, kingdom: K.startJob(kingdom, uid, 'upgrade', now) }, true);
       return { ok: true, uid };
     },
 
@@ -375,6 +426,20 @@ export const useProgressStore = create<ProgressState>((set, get) => {
       if (coins <= 0) return 0;
       commit({ coins: s.coins + coins, kingdom: state }, true);
       return coins;
+    },
+
+    recordBattle: (b) => {
+      const s = get();
+      const delta = trophyChange(s.trophies, b.won);
+      const trophies = Math.max(0, s.trophies + delta);
+      const record: BattleRecord = { ...b, id: newUid(), delta };
+      commit({ trophies, battles: [record, ...s.battles].slice(0, 20) }, true);
+      return { delta, trophies };
+    },
+
+    setTrophies: (trophies) => {
+      const value = Math.max(0, Math.floor(trophies));
+      if (value !== get().trophies) commit({ trophies: value }, true);
     },
 
     setKingdomTheme: (theme) => {

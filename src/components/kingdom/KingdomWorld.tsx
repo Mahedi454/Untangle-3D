@@ -10,7 +10,8 @@ import {
   type ThemeDef,
 } from '../../constants/buildings';
 import { Fonts } from '../../constants/typography';
-import { GRID, footprint, landSize } from '../../engine/kingdomEngine';
+import { CONNECTS_WALLS } from '../../constants/buildings';
+import { GRID, footprint, landSize, wallLinks } from '../../engine/kingdomEngine';
 import type { KingdomState } from '../../types/user.types';
 import { BuildingArt } from './BuildingArt';
 import { SkiaTerrain } from './SkiaTerrain';
@@ -418,6 +419,10 @@ interface Props {
   ghostType: BuildingType | null;
   /** Coins waiting per factory uid. */
   pending: Record<string, number>;
+  /** Buildings with a builder at work: kind and a ready-made time label. */
+  jobs?: Record<string, { kind: 'build' | 'upgrade'; label: string }>;
+  /** Where the building being placed would stand (waiting for Confirm). */
+  preview?: { type: BuildingType; col: number; row: number } | null;
   rotation?: Rot;
   /** Draw the ground with the GPU renderer (default). Tests and previews use the SVG version. */
   gpu?: boolean;
@@ -437,6 +442,8 @@ function KingdomWorldBase({
   highlight,
   ghostType,
   pending,
+  jobs,
+  preview,
   rotation = 0,
   gpu = true,
   onTilePress,
@@ -569,14 +576,41 @@ function KingdomWorldBase({
                 strokeWidth={3}
               />
             ) : null}
-            <BuildingArt
-              type={b.type}
-              level={b.level}
-              flip={b.flip}
-              cx={cx}
-              cy={cy}
-              tw={TILE_W * def.w}
-            />
+            <G opacity={jobs?.[b.uid]?.kind === 'build' ? 0.5 : 1}>
+              <BuildingArt
+                type={b.type}
+                level={b.level}
+                flip={b.flip}
+                cx={cx}
+                cy={cy}
+                tw={TILE_W * def.w}
+                links={CONNECTS_WALLS.includes(b.type) ? wallLinks(kingdom, b) : 0}
+              />
+            </G>
+            {jobs?.[b.uid] ? (
+              <G>
+                <Rect
+                  x={cx - TILE_W * 0.42}
+                  y={cy - TILE_W * 0.82}
+                  width={TILE_W * 0.84}
+                  height={TILE_W * 0.26}
+                  rx={TILE_W * 0.13}
+                  fill="#10152B"
+                  stroke={jobs[b.uid].kind === 'build' ? Brand.accent : Brand.cyan}
+                  strokeWidth={2}
+                />
+                <SvgText
+                  x={cx}
+                  y={cy - TILE_W * 0.82 + TILE_W * 0.18}
+                  fontSize={TILE_W * 0.15}
+                  fontFamily={Fonts.headingExtra}
+                  fill="#fff"
+                  textAnchor="middle"
+                >
+                  {jobs[b.uid].label}
+                </SvgText>
+              </G>
+            ) : null}
             {b.level > 1
               ? Array.from({ length: b.level - 1 }, (_, i) => (
                   <Circle
@@ -615,6 +649,41 @@ function KingdomWorldBase({
           </G>
         );
       })}
+
+      {preview
+        ? (() => {
+            const def = getBuilding(preview.type);
+            const [cx, cy] = tileCentre(
+              preview.col + (def.w - 1) / 2,
+              preview.row + (def.h - 1) / 2,
+            );
+            return (
+              <G pointerEvents="none">
+                <Polygon
+                  points={P([
+                    [cx, cy - (TILE_H * def.w) / 2],
+                    [cx + (TILE_W * def.w) / 2, cy],
+                    [cx, cy + (TILE_H * def.w) / 2],
+                    [cx - (TILE_W * def.w) / 2, cy],
+                  ])}
+                  fill="rgba(80,230,140,0.4)"
+                  stroke="#5BE08C"
+                  strokeWidth={3}
+                />
+                <G opacity={0.85}>
+                  <BuildingArt
+                    type={preview.type}
+                    level={1}
+                    flip={false}
+                    cx={cx}
+                    cy={cy}
+                    tw={TILE_W * def.w}
+                  />
+                </G>
+              </G>
+            );
+          })()
+        : null}
     </Svg>
   );
 

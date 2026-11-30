@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { ensureSession, isBackendConfigured, supabase } from '../api/supabase';
 import { pickProgress, useProgressStore } from '../store/progressStore';
+import { syncTrophies } from './arenaService';
 import { mergeProgress } from './progressMerge';
 import { sanitizeProgress } from './storageService';
 
@@ -71,6 +72,8 @@ async function syncIdentity(): Promise<{ uid: string | null; confirmed: boolean 
 /** Slow part: merge and upload the save. Runs in the background after the player is routed. */
 async function syncData(uid: string): Promise<void> {
   await pullAndMerge(uid);
+  // server trophies win over anything merged from a save
+  await syncTrophies();
   await pushSave();
 }
 

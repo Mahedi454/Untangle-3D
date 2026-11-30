@@ -8,8 +8,8 @@ import { LoadingDots } from './LoadingScreen';
 
 /** Animated splash: soft glows, tangled lines that untangle, wordmark and a loading indicator. */
 export function SplashView({ label = 'Loading…' }: { label?: string }) {
-  const { width } = useWindowDimensions();
-  const art = Math.min(width * 0.8, 340);
+  const { width, height } = useWindowDimensions();
+  const art = Math.min(width * 0.8, height * 0.5, 340);
   return (
     <LinearGradient colors={[...darkTheme.backgroundGradient]} style={styles.root}>
       <View style={[styles.glow, styles.glowA]} />

@@ -101,6 +101,49 @@ function FaceRect({
   return <Polygon points={P([pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1)])} fill={fill} />;
 }
 
+/** One wall section from the middle of the tile to the middle of its side. */
+function WallSegment({
+  cx,
+  y,
+  dx,
+  dy,
+  h,
+  tw,
+  stone,
+}: {
+  cx: number;
+  y: number;
+  dx: number;
+  dy: number;
+  h: number;
+  tw: number;
+  stone: Faces;
+}) {
+  const t = tw * 0.05;
+  return (
+    <G>
+      <Polygon
+        points={P([
+          [cx, y],
+          [cx + dx, y + dy],
+          [cx + dx, y + dy - h],
+          [cx, y - h],
+        ])}
+        fill={dx > 0 ? stone.right : stone.left}
+      />
+      <Polygon
+        points={P([
+          [cx, y - h],
+          [cx + dx, y + dy - h],
+          [cx + dx, y + dy - h - t],
+          [cx, y - h - t],
+        ])}
+        fill={stone.top}
+      />
+    </G>
+  );
+}
+
 function Flag({ x, y, size }: { x: number; y: number; size: number }) {
   return (
     <G>
@@ -126,9 +169,11 @@ interface Props {
   cy: number;
   /** Diamond width of the footprint (tile width x tiles). */
   tw: number;
+  /** Wall pieces: which sides touch another wall (1 N, 2 E, 4 S, 8 W). */
+  links?: number;
 }
 
-function BuildingArtBase({ type, level, flip, cx, cy, tw }: Props) {
+function BuildingArtBase({ type, level, flip, cx, cy, tw, links = 0 }: Props) {
   const y = cy;
   const up = level >= 2;
   const max = level >= 3;
@@ -526,6 +571,204 @@ function BuildingArtBase({ type, level, flip, cx, cy, tw }: Props) {
           {tower(0, -tw * 0.14, 2)}
           <Flag x={cx} y={y - tw * (up ? 0.76 : 0.66)} size={tw * 0.22} />
           {max ? <Circle cx={cx} cy={y - tw * 0.98} r={tw * 0.03} fill={Brand.accent} /> : null}
+        </G>
+      );
+      break;
+    }
+    case 'town_hall': {
+      const bh = tw * (up ? 0.3 : 0.24);
+      const th = tw * (up ? 0.52 : 0.44);
+      art = (
+        <G>
+          <Prism cx={cx} y={y + tw * 0.1} bw={tw * 0.7} bh={bh} c={faces('#E6D6B0')} />
+          <Pyramid
+            cx={cx}
+            y={y + tw * 0.1}
+            bw={tw * 0.74}
+            bh={bh}
+            rh={tw * 0.14}
+            c={faces('#B5523B')}
+          />
+          <FaceRect
+            cx={cx}
+            y={y + tw * 0.1}
+            bw={tw * 0.7}
+            bh={bh}
+            face="r"
+            u0={0.4}
+            u1={0.6}
+            v0={0.4}
+            v1={1}
+            fill="#6B4A22"
+          />
+          <Prism cx={cx} y={y - tw * 0.04} bw={tw * 0.26} bh={th} c={faces('#F1E6C6')} />
+          <FaceRect
+            cx={cx}
+            y={y - tw * 0.04}
+            bw={tw * 0.26}
+            bh={th}
+            face="l"
+            u0={0.25}
+            u1={0.75}
+            v0={0.15}
+            v1={0.45}
+            fill="#FFFFFF"
+          />
+          <Pyramid
+            cx={cx}
+            y={y - tw * 0.04}
+            bw={tw * 0.3}
+            bh={th}
+            rh={tw * 0.16}
+            c={faces('#B5523B')}
+          />
+          <Flag x={cx} y={y - tw * 0.04 - th - tw * 0.14} size={tw * 0.18} />
+          {max ? (
+            <Circle cx={cx} cy={y - tw * 0.04 - th - tw * 0.1} r={tw * 0.025} fill={Brand.accent} />
+          ) : null}
+        </G>
+      );
+      break;
+    }
+    case 'lamp_post': {
+      art = (
+        <G>
+          <Prism cx={cx} y={y} bw={tw * 0.3} bh={tw * 0.04} c={faces('#8E98B0')} />
+          <Rect
+            x={cx - tw * 0.02}
+            y={y - tw * (0.4 + level * 0.04)}
+            width={tw * 0.04}
+            height={tw * (0.38 + level * 0.04)}
+            fill="#4B5470"
+          />
+          <Circle
+            cx={cx}
+            cy={y - tw * (0.42 + level * 0.04)}
+            r={tw * 0.1}
+            fill="rgba(255,214,102,0.35)"
+          />
+          <Circle cx={cx} cy={y - tw * (0.42 + level * 0.04)} r={tw * 0.055} fill="#FFD666" />
+        </G>
+      );
+      break;
+    }
+    case 'statue': {
+      const metal = max ? '#F2C14E' : up ? '#C9D2E6' : '#A5B0C8';
+      art = (
+        <G>
+          <Prism cx={cx} y={y} bw={tw * 0.5} bh={tw * 0.12} c={faces('#9AA5BD')} />
+          <Prism cx={cx} y={y - tw * 0.12} bw={tw * 0.3} bh={tw * 0.1} c={faces('#B7C1DC')} />
+          <Rect
+            x={cx - tw * 0.06}
+            y={y - tw * 0.42}
+            width={tw * 0.12}
+            height={tw * 0.2}
+            rx={tw * 0.04}
+            fill={metal}
+          />
+          <Circle cx={cx} cy={y - tw * 0.47} r={tw * 0.06} fill={metal} />
+          <Rect
+            x={cx + tw * 0.06}
+            y={y - tw * 0.62}
+            width={tw * 0.025}
+            height={tw * 0.4}
+            fill={metal}
+          />
+          <Polygon
+            points={P([
+              [cx + tw * 0.085, y - tw * 0.62],
+              [cx + tw * 0.2, y - tw * 0.57],
+              [cx + tw * 0.085, y - tw * 0.52],
+            ])}
+            fill={Brand.accent}
+          />
+        </G>
+      );
+      break;
+    }
+    case 'wall':
+    case 'gate': {
+      const h = tw * (0.2 + level * 0.04);
+      const stone = faces(level >= 3 ? '#D9DEEA' : level === 2 ? '#C3CAD9' : '#AEB6C8');
+      // directions towards the middle of each side of the tile (screen offsets)
+      const dirs: [number, number, number][] = [
+        [1, tw / 4, -tw / 8], // north (row - 1)
+        [2, tw / 4, tw / 8], // east (col + 1)
+        [4, -tw / 4, tw / 8], // south (row + 1)
+        [8, -tw / 4, -tw / 8], // west (col - 1)
+      ];
+      art = (
+        <G>
+          {dirs
+            .filter(([bit, , dy]) => links & bit && dy < 0)
+            .map(([bit, dx, dy]) => (
+              <WallSegment key={bit} cx={cx} y={y} dx={dx} dy={dy} h={h} tw={tw} stone={stone} />
+            ))}
+          {type === 'gate' ? (
+            <G>
+              <Prism cx={cx - tw * 0.14} y={y + tw * 0.04} bw={tw * 0.2} bh={h * 1.5} c={stone} />
+              <Prism cx={cx + tw * 0.14} y={y + tw * 0.04} bw={tw * 0.2} bh={h * 1.5} c={stone} />
+              <Polygon
+                points={P([
+                  [cx - tw * 0.1, y - h * 0.1],
+                  [cx + tw * 0.1, y - h * 0.1],
+                  [cx + tw * 0.1, y - h * 1.1],
+                  [cx - tw * 0.1, y - h * 1.1],
+                ])}
+                fill="#8A5F2E"
+              />
+              <Line
+                x1={cx}
+                y1={y - h * 0.1}
+                x2={cx}
+                y2={y - h * 1.1}
+                stroke="#5B3F1C"
+                strokeWidth={2}
+              />
+              {max ? <Circle cx={cx} cy={y - h * 1.7} r={tw * 0.04} fill={Brand.accent} /> : null}
+            </G>
+          ) : (
+            <Prism cx={cx} y={y} bw={tw * 0.22} bh={h * 1.2} c={stone} />
+          )}
+          {dirs
+            .filter(([bit, , dy]) => links & bit && dy > 0)
+            .map(([bit, dx, dy]) => (
+              <WallSegment key={bit} cx={cx} y={y} dx={dx} dy={dy} h={h} tw={tw} stone={stone} />
+            ))}
+        </G>
+      );
+      break;
+    }
+    case 'guard_tower': {
+      const bh = tw * (0.5 + level * 0.1);
+      art = (
+        <G>
+          <Prism cx={cx} y={y + tw * 0.05} bw={tw * 0.4} bh={bh} c={faces('#C7CEDF')} />
+          <FaceRect
+            cx={cx}
+            y={y + tw * 0.05}
+            bw={tw * 0.4}
+            bh={bh}
+            face="l"
+            u0={0.3}
+            u1={0.7}
+            v0={0.2}
+            v1={0.35}
+            fill="#2B3350"
+          />
+          <Prism cx={cx} y={y + tw * 0.05 - bh} bw={tw * 0.5} bh={tw * 0.08} c={faces('#9AA5BD')} />
+          <Pyramid
+            cx={cx}
+            y={y + tw * 0.05 - bh - tw * 0.08}
+            bw={tw * 0.42}
+            bh={0}
+            rh={tw * 0.2}
+            c={faces('#B5523B')}
+          />
+          <Flag x={cx} y={y + tw * 0.05 - bh - tw * 0.28} size={tw * 0.2} />
+          {max ? (
+            <Circle cx={cx} cy={y + tw * 0.05 - bh - tw * 0.52} r={tw * 0.03} fill={Brand.accent} />
+          ) : null}
         </G>
       );
       break;

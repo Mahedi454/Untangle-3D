@@ -1,4 +1,6 @@
 import {
+  BUILD_LIMITS,
+  CONNECTS_WALLS,
   MAX_BUILDING_LEVEL,
   getBuilding,
   type BuildingType,
@@ -21,11 +23,15 @@ export const FACTORY_CAP_HOURS = 4;
 const HOUR_MS = 3600 * 1000;
 
 export function emptyKingdom(): KingdomState {
-  return { theme: 'meadow', buildings: [], gridVersion: GRID_VERSION };
+  return { theme: 'meadow', buildings: [], gridVersion: GRID_VERSION, land: 1 };
 }
 
 export function kingdomPoints(k: KingdomState): number {
-  return k.buildings.reduce((sum, b) => sum + getBuilding(b.type).points * b.level, 0);
+  // a building that is still being constructed does not count yet
+  return k.buildings.reduce(
+    (sum, b) => sum + (b.job?.kind === 'build' ? 0 : getBuilding(b.type).points * b.level),
+    0,
+  );
 }
 
 export interface KingdomLevelInfo {
@@ -52,6 +58,50 @@ export function kingdomLevel(k: KingdomState): KingdomLevelInfo {
     nextAt: next,
     progress: next === null ? 1 : (points - base) / (next - base),
   };
+}
+
+/** Land level the player has bought; older saves without one follow the kingdom level. */
+export function landLevel(k: KingdomState): number {
+  return Math.min(LAND_SIZE.length, Math.max(1, k.land ?? kingdomLevel(k).level));
+}
+
+/** Coins to enlarge the land from level `land` to the next one. */
+export function expandCost(land: number): number {
+  return 75 * land * (land + 1);
+}
+
+export type ExpandBlock = 'max' | 'kingdom_level' | null;
+
+/** Why the land can not grow now (max size, or kingdom level too low), or null if it can. */
+export function expandBlock(k: KingdomState): ExpandBlock {
+  const land = landLevel(k);
+  if (land >= LAND_SIZE.length) return 'max';
+  if (kingdomLevel(k).level < land + 1) return 'kingdom_level';
+  return null;
+}
+
+export function expandLand(k: KingdomState): KingdomState {
+  return { ...k, land: Math.min(LAND_SIZE.length, landLevel(k) + 1) };
+}
+
+/** Town Hall level (1..3): that of a finished Town Hall, or 1 if there is none yet. */
+export function townHallLevel(k: KingdomState): number {
+  let level = 1;
+  for (const b of k.buildings) {
+    if (b.type === 'town_hall' && b.job?.kind !== 'build') level = Math.max(level, b.level);
+  }
+  return level;
+}
+
+/** How many of this building the Town Hall allows. */
+export function buildLimit(k: KingdomState, type: BuildingType): number {
+  return BUILD_LIMITS[type][townHallLevel(k) - 1];
+}
+
+/** Lowest Town Hall level that allows at least one (0 if none does). */
+export function townHallNeeded(type: BuildingType): number {
+  const i = BUILD_LIMITS[type].findIndex((n) => n > 0);
+  return i < 0 ? 0 : i + 1;
 }
 
 export function landSize(level: number): number {
@@ -88,7 +138,7 @@ export function placementError(
   row: number,
   ignoreUid?: string,
 ): PlaceError | null {
-  const level = kingdomLevel(k).level;
+  const level = landLevel(k);
   const occupied = new Set<string>();
   for (const b of k.buildings) {
     if (b.uid === ignoreUid) continue;
@@ -191,7 +241,7 @@ export function setTheme(k: KingdomState, theme: KingdomTheme): KingdomState {
 /** Coins waiting in a Coin Factory (capped at FACTORY_CAP_HOURS of production). */
 export function pendingCoins(b: PlacedBuilding, now: number): number {
   const rates = getBuilding(b.type).production;
-  if (!rates) return 0;
+  if (!rates || b.job?.kind === 'build') return 0;
   const hours = Math.min(FACTORY_CAP_HOURS, Math.max(0, (now - b.collectedAt) / HOUR_MS));
   return Math.floor(hours * rates[b.level - 1]);
 }
@@ -212,6 +262,99 @@ export function collectAll(k: KingdomState, now: number): { state: KingdomState;
   return { state: { ...k, buildings }, coins };
 }
 
+/** Which sides of a wall piece touch another wall piece: bit 1 = north, 2 = east, 4 = south, 8 = west. */
+export function wallLinks(k: KingdomState, b: PlacedBuilding): number {
+  const wallAt = new Set(
+    k.buildings.filter((x) => CONNECTS_WALLS.includes(x.type)).map((x) => `${x.col},${x.row}`),
+  );
+  let mask = 0;
+  if (wallAt.has(`${b.col},${b.row - 1}`)) mask |= 1;
+  if (wallAt.has(`${b.col + 1},${b.row}`)) mask |= 2;
+  if (wallAt.has(`${b.col},${b.row + 1}`)) mask |= 4;
+  if (wallAt.has(`${b.col - 1},${b.row}`)) mask |= 8;
+  return mask;
+}
+
 export function ownedCount(k: KingdomState, type: BuildingType): number {
   return k.buildings.filter((b) => b.type === type).length;
+}
+
+// ---- builders and construction jobs
+
+/** Number of builders for a kingdom level. */
+export function builderCount(level: number): number {
+  return level >= 10 ? 5 : level >= 7 ? 4 : level >= 4 ? 3 : 2;
+}
+
+/** Seconds an upgrade takes: grows with the level being left behind. */
+export function upgradeSeconds(b: PlacedBuilding): number {
+  return Math.round(getBuilding(b.type).buildSeconds * 1.5 * b.level);
+}
+
+/** Gems needed to finish a job right now (1 per started 10 minutes). */
+export function finishGemCost(remainingMs: number): number {
+  return Math.max(1, Math.ceil(remainingMs / (10 * 60 * 1000)));
+}
+
+/** True while a builder is still working on the building. */
+export function isUnderJob(b: PlacedBuilding, now: number): boolean {
+  return !!b.job && b.job.endsAt > now;
+}
+
+export function busyBuilders(k: KingdomState, now: number): number {
+  return k.buildings.filter((b) => isUnderJob(b, now)).length;
+}
+
+/** Completes every job whose time is up (upgrades add a level). Returns the same object if nothing changed. */
+export function settleJobs(k: KingdomState, now: number): KingdomState {
+  if (!k.buildings.some((b) => b.job && b.job.endsAt <= now)) return k;
+  return {
+    ...k,
+    buildings: k.buildings.map((b) => {
+      if (!b.job || b.job.endsAt > now) return b;
+      const { job, ...rest } = b;
+      return job.kind === 'upgrade'
+        ? { ...rest, level: Math.min(MAX_BUILDING_LEVEL, b.level + 1) }
+        : rest;
+    }),
+  };
+}
+
+export function freeBuilders(k: KingdomState, now: number): number {
+  const settled = settleJobs(k, now);
+  return builderCount(kingdomLevel(settled).level) - busyBuilders(settled, now);
+}
+
+/** Puts a builder on a building. */
+export function startJob(
+  k: KingdomState,
+  uid: string,
+  kind: 'build' | 'upgrade',
+  now: number,
+): KingdomState {
+  return {
+    ...k,
+    buildings: k.buildings.map((b) => {
+      if (b.uid !== uid) return b;
+      const seconds = kind === 'build' ? getBuilding(b.type).buildSeconds : upgradeSeconds(b);
+      // instant work (walls): no builder is needed
+      if (seconds <= 0) {
+        return kind === 'upgrade' ? { ...b, level: Math.min(MAX_BUILDING_LEVEL, b.level + 1) } : b;
+      }
+      return { ...b, job: { kind, endsAt: now + seconds * 1000 } };
+    }),
+  };
+}
+
+/** Finishes a job immediately (used when paying gems). */
+export function finishJob(k: KingdomState, uid: string, now: number): KingdomState {
+  return settleJobs(
+    {
+      ...k,
+      buildings: k.buildings.map((b) =>
+        b.uid === uid && b.job ? { ...b, job: { ...b.job, endsAt: now } } : b,
+      ),
+    },
+    now,
+  );
 }

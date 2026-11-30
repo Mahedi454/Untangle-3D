@@ -1,4 +1,4 @@
-import { kingdomPoints } from '../engine/kingdomEngine';
+import { kingdomPoints, landLevel } from '../engine/kingdomEngine';
 import type { LevelResult } from '../types/level.types';
 import type { ProgressData } from '../types/user.types';
 
@@ -100,8 +100,17 @@ export function mergeProgress(local: ProgressData, remote: ProgressData): Progre
     noHintSolves: Math.max(local.noHintSolves, remote.noHintSolves),
     missions: mergeMissions(local.missions, remote.missions),
     // The kingdom is a spatial layout, so take the more advanced one instead of mixing two.
-    kingdom:
-      kingdomPoints(remote.kingdom) > kingdomPoints(local.kingdom) ? remote.kingdom : local.kingdom,
+    kingdom: {
+      ...(kingdomPoints(remote.kingdom) > kingdomPoints(local.kingdom)
+        ? remote.kingdom
+        : local.kingdom),
+      land: Math.max(landLevel(local.kingdom), landLevel(remote.kingdom)),
+    },
+    trophies: Math.max(local.trophies, remote.trophies),
+    battles: [...local.battles, ...remote.battles]
+      .filter((b, i, all) => all.findIndex((x) => x.id === b.id) === i)
+      .sort((a, b) => b.at - a.at)
+      .slice(0, 20),
     totalPlaytime: Math.max(local.totalPlaytime, remote.totalPlaytime),
     totalMoves: Math.max(local.totalMoves, remote.totalMoves),
     totalPuzzlesSolved: Math.max(local.totalPuzzlesSolved, remote.totalPuzzlesSolved),

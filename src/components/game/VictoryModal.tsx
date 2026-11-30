@@ -3,11 +3,13 @@ import {
   Footprints,
   Gem,
   Heart,
+  Home,
   RotateCcw,
-  Sparkles,
   Timer,
+  Trophy,
   Zap,
 } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
@@ -18,18 +20,19 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { Brand } from '../../constants/colors';
+import { Brand, Gradients } from '../../constants/colors';
 import { NODE_COLORS } from '../../constants/gameConfig';
 import { TOTAL_LEVELS } from '../../constants/levels';
 import { Typography } from '../../constants/typography';
 import { useCountUp } from '../../hooks/useCountUp';
-import { useT, useTheme } from '../../hooks/useGame';
+import { useT } from '../../hooks/useGame';
 import { useGameStore } from '../../store/gameStore';
 import { formatNumber, formatTime } from '../../utils/formatting';
 import { CoinIcon } from '../common/CoinBadge';
 import { CustomButton } from '../common/CustomButton';
 import { Modal } from '../common/Modal';
 import { StarRating } from '../common/StarRating';
+import { BattleResultLine } from './BattleBanner';
 
 interface Props {
   onNextLevel: () => void;
@@ -100,15 +103,44 @@ export function Confetti({ count = 36 }: { count?: number }) {
   );
 }
 
+const INK = '#FFFFFF';
+const MUTED = '#B7C1DC';
+
 function StatRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  const theme = useTheme();
   return (
     <View style={styles.statRow}>
       <View style={styles.statLeft}>
         {icon}
-        <Text style={[styles.statLabel, { color: theme.textMuted }]}>{label}</Text>
+        <Text style={[styles.statLabel, { color: MUTED }]}>{label}</Text>
       </View>
-      <Text style={[styles.statValue, { color: theme.text }]}>{value}</Text>
+      <Text style={[styles.statValue, { color: INK }]}>{value}</Text>
+    </View>
+  );
+}
+
+/** A small rounded tile: icon, big value, caption. */
+function StatTile({
+  icon,
+  label,
+  value,
+  tint,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  tint: string;
+}) {
+  return (
+    <View style={[styles.tile, { backgroundColor: `${tint}22`, borderColor: `${tint}55` }]}>
+      <View style={styles.tileIcon}>{icon}</View>
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.tileValue, { color: INK }]} numberOfLines={1}>
+          {value}
+        </Text>
+        <Text style={[styles.tileLabel, { color: MUTED }]} numberOfLines={1}>
+          {label}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -116,7 +148,6 @@ function StatRow({ icon, label, value }: { icon: React.ReactNode; label: string;
 /** Shown when a round is solved. */
 export function VictoryModal({ onNextLevel, onExit }: Props) {
   const t = useT();
-  const theme = useTheme();
   const status = useGameStore((s) => s.status);
   const summary = useGameStore((s) => s.summary);
   const mode = useGameStore((s) => s.mode);
@@ -131,22 +162,24 @@ export function VictoryModal({ onNextLevel, onExit }: Props) {
 
   const hasNext = mode === 'level' && level < TOTAL_LEVELS;
   return (
-    <Modal visible dismissable={false} overlay={<Confetti />}>
+    <Modal visible dark dismissable={false} overlay={<Confetti />}>
       <View style={styles.center}>
-        <Sparkles color={Brand.accentDark} size={30} />
-        <Text style={[styles.title, { color: theme.text }]}>{t('victory')}</Text>
-        <Text style={[styles.sub, { color: theme.textMuted }]}>
+        <LinearGradient colors={[...Gradients.coin]} style={styles.crown}>
+          <Trophy size={34} color="#4A3600" fill="#FFF1C9" />
+        </LinearGradient>
+        <Text style={[styles.title, { color: INK }]}>{t('victory')}</Text>
+        <Text style={[styles.sub, { color: MUTED }]}>
           {mode === 'endless'
             ? `${t('round')} ${endless.round}`
             : mode === 'daily'
               ? t('dailyChallenge')
               : `${t('level')} ${level}`}
         </Text>
-        <View style={{ marginVertical: 14 }}>
-          <StarRating stars={summary.stars} size={46} animate />
+        <View style={{ marginVertical: 10 }}>
+          <StarRating stars={summary.stars} size={50} animate />
         </View>
-        <Text style={[styles.score, { color: Brand.primary }]}>{formatNumber(score)}</Text>
-        <Text style={[styles.sub, { color: theme.textMuted }]}>
+        <Text style={[styles.score, { color: Brand.accent }]}>{formatNumber(score)}</Text>
+        <Text style={[styles.sub, { color: MUTED }]}>
           {t('score')}
           {summary.streakBonus > 0
             ? `  (+${formatNumber(summary.streakBonus)} ${t('streak')})`
@@ -157,41 +190,52 @@ export function VictoryModal({ onNextLevel, onExit }: Props) {
             <Text style={styles.newBestText}>{t('newBest')}</Text>
           </View>
         ) : null}
-        <View style={[styles.stats, { borderColor: theme.border }]}>
-          <StatRow
-            icon={<Clock size={18} color={theme.textMuted} />}
+        <BattleResultLine />
+        <View style={styles.tiles}>
+          <StatTile
+            tint={Brand.cyan}
+            icon={<Clock size={20} color={Brand.cyan} />}
             label={t('time')}
             value={formatTime(summary.timeSeconds)}
           />
-          <StatRow
-            icon={<Footprints size={18} color={theme.textMuted} />}
+          <StatTile
+            tint={Brand.blue}
+            icon={<Footprints size={20} color={Brand.blue} />}
             label={t('moves')}
             value={String(summary.moves)}
           />
-          <StatRow
-            icon={<CoinIcon size={18} />}
+          <StatTile
+            tint={Brand.accent}
+            icon={<CoinIcon size={20} />}
             label={t('coinsEarned')}
             value={`+${summary.coins}`}
           />
-          <StatRow
-            icon={<Zap size={18} color={Brand.blue} />}
+          <StatTile
+            tint={Brand.primary}
+            icon={<Zap size={20} color="#9C86FF" />}
             label="XP"
             value={`+${summary.xp}`}
           />
           {summary.gems > 0 ? (
-            <StatRow
-              icon={<Gem size={18} color={Brand.cyan} />}
+            <StatTile
+              tint={Brand.cyan}
+              icon={<Gem size={20} color={Brand.cyan} />}
               label={t('gems')}
               value={`+${summary.gems}`}
             />
           ) : null}
         </View>
         {summary.newPlayerLevel ? (
-          <View style={styles.levelUp}>
+          <LinearGradient
+            colors={[...Gradients.premium]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.levelUp}
+          >
             <Text style={styles.levelUpText}>
               {t('levelUp')} · {t('playerLevel')} {summary.newPlayerLevel}
             </Text>
-          </View>
+          </LinearGradient>
         ) : null}
         <View style={styles.buttons}>
           {mode === 'endless' ? (
@@ -223,9 +267,9 @@ export function VictoryModal({ onNextLevel, onExit }: Props) {
             ) : null}
             <CustomButton
               label={t('menu')}
-              variant="ghost"
-              ghostColor={theme.textMuted}
+              variant="secondary"
               style={styles.flex}
+              icon={<Home size={18} color="#fff" />}
               onPress={onExit}
             />
           </View>
@@ -238,7 +282,6 @@ export function VictoryModal({ onNextLevel, onExit }: Props) {
 /** Endless mode: time ran out (lose a life) or game over. */
 export function DefeatModal({ onExit }: { onExit: () => void }) {
   const t = useT();
-  const theme = useTheme();
   const status = useGameStore((s) => s.status);
   const mode = useGameStore((s) => s.mode);
   const endless = useGameStore((s) => s.endless);
@@ -251,11 +294,12 @@ export function DefeatModal({ onExit }: { onExit: () => void }) {
 
   if (mode !== 'endless') {
     return (
-      <Modal visible dismissable={false}>
+      <Modal visible dark dismissable={false}>
         <View style={styles.center}>
           <Timer size={34} color={Brand.danger} />
           <Text style={[styles.title, { color: Brand.danger }]}>{t('timeUp')}</Text>
-          <Text style={[styles.sub, { color: theme.textMuted }]}>
+          <BattleResultLine />
+          <Text style={[styles.sub, { color: MUTED }]}>
             {mode === 'daily' ? t('dailyChallenge') : `${t('level')} ${level}`}
           </Text>
           <View style={styles.buttons}>
@@ -269,8 +313,9 @@ export function DefeatModal({ onExit }: { onExit: () => void }) {
             />
             <CustomButton
               label={t('menu')}
-              variant="ghost"
-              ghostColor={theme.textMuted}
+              variant="secondary"
+              fullWidth
+              icon={<Home size={18} color="#fff" />}
               onPress={onExit}
             />
           </View>
@@ -280,9 +325,9 @@ export function DefeatModal({ onExit }: { onExit: () => void }) {
   }
 
   return (
-    <Modal visible dismissable={false}>
+    <Modal visible dark dismissable={false}>
       <View style={styles.center}>
-        <Text style={[styles.title, { color: endless.over ? Brand.danger : theme.text }]}>
+        <Text style={[styles.title, { color: endless.over ? Brand.danger : INK }]}>
           {endless.over ? t('gameOver') : t('timeUp')}
         </Text>
         {!endless.over ? (
@@ -301,13 +346,13 @@ export function DefeatModal({ onExit }: { onExit: () => void }) {
         <Text style={[styles.score, { color: Brand.primary, marginTop: 10 }]}>
           {formatNumber(score)}
         </Text>
-        <Text style={[styles.sub, { color: theme.textMuted }]}>{t('score')}</Text>
+        <Text style={[styles.sub, { color: MUTED }]}>{t('score')}</Text>
         {endless.over && endless.isNewHighScore ? (
           <View style={styles.newBest}>
             <Text style={styles.newBestText}>{t('newBest')}</Text>
           </View>
         ) : null}
-        <View style={[styles.stats, { borderColor: theme.border }]}>
+        <View style={[styles.stats, { borderColor: 'rgba(255,255,255,0.18)' }]}>
           <StatRow icon={null} label={t('round')} value={String(endless.round)} />
           <StatRow icon={null} label={t('longestStreak')} value={String(endless.bestStreak)} />
         </View>
@@ -322,8 +367,9 @@ export function DefeatModal({ onExit }: { onExit: () => void }) {
           />
           <CustomButton
             label={t('menu')}
-            variant="ghost"
-            ghostColor={theme.textMuted}
+            variant="secondary"
+            fullWidth
+            icon={<Home size={18} color="#fff" />}
             onPress={onExit}
           />
         </View>
@@ -340,7 +386,6 @@ const styles = StyleSheet.create({
   levelUp: {
     marginTop: 12,
     alignSelf: 'center',
-    backgroundColor: Brand.primary,
     paddingHorizontal: 16,
     paddingVertical: 6,
     borderRadius: 999,
@@ -355,6 +400,42 @@ const styles = StyleSheet.create({
   },
   newBestText: { ...Typography.caption, color: '#4A3600', fontSize: 13 },
   stats: { alignSelf: 'stretch', marginTop: 16, borderTopWidth: 1, paddingTop: 12, gap: 10 },
+  crown: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.85)',
+    shadowColor: '#FFC857',
+    shadowOpacity: 0.6,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 10,
+  },
+  tiles: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 14,
+  },
+  tile: {
+    width: '48.5%',
+    flexGrow: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  tileIcon: { width: 24, alignItems: 'center' },
+  tileValue: { ...Typography.heading },
+  tileLabel: { ...Typography.caption },
   statRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   statLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   statLabel: { ...Typography.body },

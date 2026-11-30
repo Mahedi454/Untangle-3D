@@ -26,7 +26,7 @@ export type EdgeDef = readonly [number, number];
 
 export type GameMode = 'level' | 'endless' | 'daily';
 
-export type Difficulty = 'beginner' | 'easy' | 'medium' | 'hard' | 'expert';
+export type Difficulty = 'beginner' | 'easy' | 'medium' | 'hard' | 'expert' | 'master' | 'legend';
 
 /** A generated puzzle. `solution` is a known crossing-free layout of the same graph. */
 export interface Puzzle {

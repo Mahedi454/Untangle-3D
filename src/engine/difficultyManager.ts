@@ -58,7 +58,19 @@ export function getEndlessConfig(round: number): PuzzleConfig {
   const edgeFactor = Math.min(2.3, 1.2 + (r - 1) * 0.03);
   const minCrossings = Math.min(45, 1 + Math.floor((r - 1) * 1.3));
   const difficulty: Difficulty =
-    r <= 5 ? 'beginner' : r <= 12 ? 'easy' : r <= 24 ? 'medium' : r <= 36 ? 'hard' : 'expert';
+    r <= 5
+      ? 'beginner'
+      : r <= 12
+        ? 'easy'
+        : r <= 24
+          ? 'medium'
+          : r <= 36
+            ? 'hard'
+            : r <= 48
+              ? 'expert'
+              : r <= 60
+                ? 'master'
+                : 'legend';
   return {
     nodeCount,
     edgeFactor,

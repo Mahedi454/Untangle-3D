@@ -10,7 +10,15 @@ import {
 } from '../constants/buildings';
 import { MISSIONS } from '../constants/missions';
 import { AVATAR_COLORS } from '../constants/progression';
-import { GRID, GRID_VERSION, LEGACY_GRID, emptyKingdom, footprint } from '../engine/kingdomEngine';
+import {
+  GRID,
+  GRID_VERSION,
+  LAND_SIZE,
+  LEGACY_GRID,
+  emptyKingdom,
+  footprint,
+  kingdomLevel,
+} from '../engine/kingdomEngine';
 import { emptyMissions, refreshMissions } from '../engine/missionEngine';
 import { validateUsername } from './usernameService';
 import type { LevelResult } from '../types/level.types';
@@ -43,6 +51,8 @@ export function createDefaultProgress(): ProgressData {
     noHintSolves: 0,
     missions: emptyMissions(),
     kingdom: emptyKingdom(),
+    trophies: 0,
+    battles: [],
     totalPlaytime: 0,
     totalMoves: 0,
     totalPuzzlesSolved: 0,
@@ -144,10 +154,38 @@ export function sanitizeKingdom(raw: unknown): ProgressData['kingdom'] {
         level: int(item.level, 1, 1, MAX_BUILDING_LEVEL),
         flip: item.flip === true,
         collectedAt: num(item.collectedAt, Date.now(), 0),
+        ...(isObject(item.job) && (item.job.kind === 'build' || item.job.kind === 'upgrade')
+          ? { job: { kind: item.job.kind, endsAt: num(item.job.endsAt, 0, 0) } }
+          : {}),
       });
     }
   }
-  return { theme, buildings, gridVersion: GRID_VERSION };
+  const derived = kingdomLevel({ theme, buildings }).level;
+  return {
+    theme,
+    buildings,
+    gridVersion: GRID_VERSION,
+    land: int(raw.land, derived, 1, LAND_SIZE.length),
+  };
+}
+
+export function sanitizeBattles(raw: unknown): ProgressData['battles'] {
+  if (!Array.isArray(raw)) return [];
+  const out: ProgressData['battles'] = [];
+  for (const item of raw.slice(0, 20)) {
+    if (!isObject(item) || typeof item.id !== 'string') continue;
+    out.push({
+      id: item.id.slice(0, 40),
+      at: num(item.at, 0, 0),
+      level: int(item.level, 1, 1),
+      rival: typeof item.rival === 'string' ? item.rival.slice(0, 24) : '?',
+      rivalTime: num(item.rivalTime, 0, 0),
+      yourTime: item.yourTime === null ? null : num(item.yourTime, 0, 0),
+      won: item.won === true,
+      delta: int(item.delta, 0, -1000, 1000),
+    });
+  }
+  return out;
 }
 
 export function sanitizeMissions(raw: unknown): ProgressData['missions'] {
@@ -210,6 +248,8 @@ export function sanitizeProgress(raw: unknown): ProgressData {
     noHintSolves: int(raw.noHintSolves, 0),
     missions: sanitizeMissions(raw.missions),
     kingdom: sanitizeKingdom(raw.kingdom),
+    trophies: int(raw.trophies, 0),
+    battles: sanitizeBattles(raw.battles),
     totalPlaytime: num(raw.totalPlaytime, 0),
     totalMoves: int(raw.totalMoves, 0),
     totalPuzzlesSolved: int(raw.totalPuzzlesSolved, 0),

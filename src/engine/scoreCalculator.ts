@@ -7,6 +7,8 @@ export const DIFFICULTY_MULTIPLIER: Record<Difficulty, number> = {
   medium: 1.5,
   hard: 1.8,
   expert: 2.2,
+  master: 2.7,
+  legend: 3.3,
 };
 
 const HINT_PENALTY = 0.1;

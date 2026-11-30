@@ -1,8 +1,9 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, type Href } from 'expo-router';
 import { Castle, Gamepad2, Home, Swords, User } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Brand } from '../../constants/colors';
+import { Brand, Gradients } from '../../constants/colors';
 import type { TranslationKey } from '../../constants/i18n';
 import { Typography } from '../../constants/typography';
 import { useT, useTheme } from '../../hooks/useGame';
@@ -19,12 +20,21 @@ const TABS: { id: NavTab; label: TranslationKey; icon: typeof Home; href: Href }
   { id: 'profile', label: 'profile', icon: User, href: '/profile' },
 ];
 
+/**
+ * Bottom tab bar: a flat, full-width bar fixed to the bottom edge. The active tab gets a soft pill
+ * behind its icon plus a coloured icon and label; everything else is muted.
+ */
 export function BottomNavigation({ active }: { active: NavTab }) {
   const theme = useTheme();
   const t = useT();
   const router = useRouter();
   const { click } = useSound();
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const landscape = width > height;
+  // Screen adds side padding and bottom inset; cancel them so the bar spans edge to edge.
+  const side = Math.max(16, insets.left);
+  const sideRight = Math.max(16, insets.right);
   return (
     <View
       style={[
@@ -33,35 +43,58 @@ export function BottomNavigation({ active }: { active: NavTab }) {
           backgroundColor: theme.surfaceStrong,
           borderColor: theme.border,
           shadowColor: theme.shadow,
-          marginBottom: Math.max(insets.bottom, 8),
+          marginLeft: -side,
+          marginRight: -sideRight,
+          marginBottom: -(insets.bottom + 8),
+          paddingBottom: insets.bottom + 10,
+          paddingLeft: Math.max(insets.left, 8),
+          paddingRight: Math.max(insets.right, 8),
         },
+        landscape && styles.barLand,
       ]}
     >
       {TABS.map((tab) => {
         const selected = tab.id === active;
         const Icon = tab.icon;
+        const color = selected ? Brand.primary : theme.textMuted;
         return (
           <PressableScale
             key={tab.id}
-            style={styles.tab}
+            style={[styles.tab, landscape && styles.tabLand]}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             accessibilityLabel={t(tab.label)}
+            pressedScale={0.94}
             onPress={() => {
               if (selected) return;
               click();
               router.replace(tab.href);
             }}
           >
-            <View style={[styles.iconWrap, selected && { backgroundColor: Brand.primary }]}>
-              <Icon
-                size={22}
-                color={selected ? '#fff' : theme.textMuted}
-                strokeWidth={selected ? 2.6 : 2}
-              />
-            </View>
+            {selected ? (
+              <View style={[styles.key, styles.keyActive]}>
+                <LinearGradient
+                  colors={[...Gradients.primary]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={StyleSheet.absoluteFill}
+                />
+                <View style={styles.sheen} pointerEvents="none" />
+                <Icon size={23} color="#fff" strokeWidth={2.5} />
+              </View>
+            ) : (
+              <View
+                style={[
+                  styles.key,
+                  { backgroundColor: theme.surface, borderBottomColor: theme.border },
+                ]}
+              >
+                <View style={styles.sheenSoft} pointerEvents="none" />
+                <Icon size={22} color={theme.textMuted} strokeWidth={2} />
+              </View>
+            )}
             <Text
-              style={[styles.label, { color: selected ? Brand.primary : theme.textMuted }]}
+              style={[styles.label, selected && styles.labelActive, { color }]}
               numberOfLines={1}
             >
               {t(tab.label)}
@@ -76,24 +109,53 @@ export function BottomNavigation({ active }: { active: NavTab }) {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    borderRadius: 26,
-    borderWidth: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    marginHorizontal: 12,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 2,
+    paddingTop: 8,
     marginTop: 10,
-    shadowOpacity: 0.18,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 8,
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -4 },
+    elevation: 12,
   },
-  tab: { flex: 1, alignItems: 'center', gap: 2 },
-  iconWrap: {
-    width: 44,
-    height: 32,
-    borderRadius: 16,
+  barLand: { paddingTop: 4, borderTopLeftRadius: 18, borderTopRightRadius: 18 },
+  tab: { flex: 1, alignItems: 'center', gap: 3 },
+  tabLand: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  key: {
+    width: 58,
+    height: 42,
+    borderRadius: 15,
+    borderBottomWidth: 4,
+    borderBottomColor: 'rgba(0,0,0,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  keyActive: {
+    borderBottomColor: Brand.primaryDark,
+    shadowColor: Brand.primary,
+    shadowOpacity: 0.55,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+  sheen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '48%',
+    backgroundColor: 'rgba(255,255,255,0.28)',
+  },
+  sheenSoft: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '45%',
+    backgroundColor: 'rgba(255,255,255,0.35)',
   },
   label: { ...Typography.caption, fontSize: 11 },
+  labelActive: { fontFamily: Typography.subheading.fontFamily },
 });
