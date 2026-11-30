@@ -6,6 +6,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/poppins';
 import { Stack } from 'expo-router';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
@@ -51,6 +52,13 @@ export default function RootLayout() {
   }, [ready]);
 
   useBackgroundMusic();
+
+  // The app is portrait; only the Kingdom screen switches to landscape while it is open.
+  useEffect(() => {
+    void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(
+      () => undefined,
+    );
+  }, []);
 
   if (!ready) return null;
 

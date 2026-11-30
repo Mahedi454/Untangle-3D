@@ -4,7 +4,7 @@
     "slug": "untangle-3d",
     "scheme": "untangle3d",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {

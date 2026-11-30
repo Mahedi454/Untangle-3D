@@ -1,17 +1,24 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import { StatusBar } from 'expo-status-bar';
 import {
   ArrowUpCircle,
+  Bell,
+  CircleHelp,
+  Crosshair,
   FlipHorizontal2,
   Gem,
   Hammer,
+  Home,
+  Info,
   ListChecks,
   Lock,
+  Medal,
   Move,
   Palette,
   Play,
-  RotateCcw,
-  RotateCw,
+  Plus,
+  Settings,
   Trash2,
   Trophy,
   X,
@@ -22,7 +29,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withSequence,
+  withDecay,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,9 +40,10 @@ import { Modal } from '../components/common/Modal';
 import { PressableScale } from '../components/common/PressableScale';
 import { ProgressBar } from '../components/common/ProgressBar';
 import { BuildingShop } from '../components/kingdom/BuildingShop';
-import { KingdomWorld, TILE_W, worldSize } from '../components/kingdom/KingdomWorld';
-import { BottomNavigation } from '../components/layout/BottomNavigation';
+import { KingdomWorld, TILE_W, worldPoint, worldSize } from '../components/kingdom/KingdomWorld';
+import { ACHIEVEMENTS } from '../constants/achievements';
 import {
+  RARITY_COLORS,
   THEMES,
   getBuilding,
   getTheme,
@@ -43,6 +51,7 @@ import {
   type KingdomTheme,
 } from '../constants/buildings';
 import { Brand, Gradients } from '../constants/colors';
+import { GameConfig } from '../constants/gameConfig';
 import type { TranslationKey } from '../constants/i18n';
 import { levelFromXp } from '../constants/progression';
 import { Fonts, Typography } from '../constants/typography';
@@ -66,6 +75,8 @@ type Mode =
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 2.2;
+/** Smallest zoom that still lets the (very tall) map cover the screen. */
+const coverZoom = (vw: number, vh: number, W: number, H: number) => Math.max(vw / W, vh / H);
 
 const ERROR_KEYS: Record<string, TranslationKey> = {
   level: 'needPlayerLevel',
@@ -81,14 +92,36 @@ function clampPan(v: number, worldPx: number, viewPx: number): number {
   return Math.min(lim, Math.max(-lim, v));
 }
 
-/** A resource bar in the top-right corner (value on the left, icon on the right). */
-function ResourceBar({ value, icon, label }: { value: number; icon: ReactNode; label: string }) {
+const PANEL = 'rgba(16,21,43,0.8)';
+const EDGE = 'rgba(255,255,255,0.18)';
+
+function ResourceBar({
+  value,
+  icon,
+  label,
+  onPlus,
+}: {
+  value: number;
+  icon: ReactNode;
+  label: string;
+  onPlus?: () => void;
+}) {
   return (
     <View style={styles.resBar} accessibilityLabel={`${label} ${value}`}>
+      <View style={styles.resIcon}>{icon}</View>
       <Text style={styles.resValue} numberOfLines={1}>
         {formatNumber(value)}
       </Text>
-      <View style={styles.resIcon}>{icon}</View>
+      {onPlus ? (
+        <PressableScale
+          onPress={onPlus}
+          accessibilityRole="button"
+          accessibilityLabel={`${label} +`}
+          style={styles.plus}
+        >
+          <Plus size={16} color="#fff" strokeWidth={3} />
+        </PressableScale>
+      ) : null}
     </View>
   );
 }
@@ -121,9 +154,44 @@ function SquareButton({
   );
 }
 
+function ActionButton({
+  icon,
+  label,
+  onPress,
+  tone = 'plain',
+  disabled,
+}: {
+  icon: ReactNode;
+  label: string;
+  onPress: () => void;
+  tone?: 'plain' | 'primary' | 'danger';
+  disabled?: boolean;
+}) {
+  return (
+    <PressableScale
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[
+        styles.action,
+        tone === 'primary' && { backgroundColor: Brand.primary },
+        tone === 'danger' && { backgroundColor: 'rgba(255,100,124,0.25)' },
+        disabled && { opacity: 0.45 },
+      ]}
+    >
+      {icon}
+      <Text style={styles.actionLabel} numberOfLines={1}>
+        {label}
+      </Text>
+    </PressableScale>
+  );
+}
+
 /**
- * Kingdom tab: a full-screen village in the style of a base-builder. Drag to look around, pinch to
- * zoom, tap a building to manage it, and use Build to place new ones.
+ * Kingdom: an immersive, landscape village. Drag (with momentum) to look around, pinch to zoom,
+ * tap a building to manage it, Build to place new ones. The tab bar is hidden here; the menu button
+ * returns to the main game.
  */
 export default function KingdomScreen() {
   const t = useT();
@@ -137,52 +205,85 @@ export default function KingdomScreen() {
   const gems = useProgressStore((s) => s.gems);
   const xp = useProgressStore((s) => s.xp);
   const name = useProgressStore((s) => s.playerName);
+  const achievements = useProgressStore((s) => s.achievements);
   const store = useProgressStore.getState;
+
+  // Landscape while this screen is open, portrait again when leaving.
+  useFocusEffect(
+    useCallback(() => {
+      void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(
+        () => undefined,
+      );
+      return () => {
+        void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(
+          () => undefined,
+        );
+      };
+    }, []),
+  );
 
   const [mode, setMode] = useState<Mode>({ kind: 'idle' });
   const [selected, setSelected] = useState<string | null>(null);
   const [shopOpen, setShopOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [rotation, setRotation] = useState<0 | 1 | 2 | 3>(0);
   const [view, setView] = useState({ w: 0, h: 0 });
 
-  const playerLevel = levelFromXp(xp).level;
+  const levelInfo = levelFromXp(xp);
   const info = kingdomLevel(kingdom);
   const land = landSize(info.level);
   const theme = getTheme(kingdom.theme);
   const { W, H } = worldSize();
+  const unlockedAchievements = ACHIEVEMENTS.filter(
+    (a) => achievements[a.id]?.unlockedAt != null,
+  ).length;
 
-  // ---- camera: pan + pinch zoom + turntable rotation
+  // ---- camera: pan with momentum, pinch zoom, animated re-centring
   const panX = useSharedValue(0);
   const panY = useSharedValue(0);
   const scale = useSharedValue(1);
   const startX = useSharedValue(0);
   const startY = useSharedValue(0);
   const startScale = useSharedValue(1);
+  const minZoom = useSharedValue(MIN_ZOOM);
   const vw = useSharedValue(1);
   const vh = useSharedValue(1);
-  const squeeze = useSharedValue(1);
-  const framed = useRef(false);
+  const framed = useRef('');
 
-  // Frame the unlocked land once the screen size is known.
+  const fitScale = useCallback(
+    (w: number, h: number) => {
+      const diamondW = land * TILE_W;
+      const diamondH = (land * TILE_W) / 2 + TILE_W * 2.2;
+      return Math.min(
+        1.5,
+        Math.max(MIN_ZOOM, Math.min((w * 0.7) / diamondW, (h * 0.72) / diamondH)),
+      );
+    },
+    [land],
+  );
+
+  // Frame the cleared land whenever the screen size changes (e.g. portrait -> landscape).
   useEffect(() => {
-    if (view.w === 0 || framed.current) return;
-    framed.current = true;
+    if (view.w === 0) return;
+    const key = `${view.w}x${view.h}`;
+    if (framed.current === key) return;
+    framed.current = key;
     vw.value = view.w;
     vh.value = view.h;
-    scale.value = Math.min(1.4, Math.max(MIN_ZOOM, (view.w * 0.98) / (land * TILE_W)));
-  }, [view, land, vw, vh, scale]);
+    const cover = Math.max(MIN_ZOOM, coverZoom(view.w, view.h, W, H));
+    minZoom.value = cover;
+    scale.value = Math.max(cover, fitScale(view.w, view.h));
+    panX.value = 0;
+    panY.value = 0;
+  }, [view, W, H, vw, vh, minZoom, scale, panX, panY, fitScale]);
 
   const worldStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: panX.value },
-      { translateY: panY.value },
-      { scale: scale.value },
-      { scaleX: squeeze.value },
-    ],
+    transform: [{ translateX: panX.value }, { translateY: panY.value }, { scale: scale.value }],
   }));
 
   const gestures = useMemo(() => {
@@ -195,37 +296,51 @@ export default function KingdomScreen() {
       .onUpdate((e) => {
         panX.value = clampPan(startX.value + e.translationX, W * scale.value, vw.value);
         panY.value = clampPan(startY.value + e.translationY, H * scale.value, vh.value);
+      })
+      .onEnd((e) => {
+        const limX = Math.max(0, (W * scale.value - vw.value) / 2);
+        const limY = Math.max(0, (H * scale.value - vh.value) / 2);
+        panX.value = withDecay({
+          velocity: e.velocityX,
+          clamp: [-limX, limX],
+          deceleration: 0.994,
+        });
+        panY.value = withDecay({
+          velocity: e.velocityY,
+          clamp: [-limY, limY],
+          deceleration: 0.994,
+        });
       });
     const pinch = Gesture.Pinch()
       .onBegin(() => {
         startScale.value = scale.value;
       })
       .onUpdate((e) => {
-        const s = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, startScale.value * e.scale));
+        const s = Math.min(MAX_ZOOM, Math.max(minZoom.value, startScale.value * e.scale));
         scale.value = s;
         panX.value = clampPan(panX.value, W * s, vw.value);
         panY.value = clampPan(panY.value, H * s, vh.value);
       });
     return Gesture.Simultaneous(pan, pinch);
-  }, [W, H, panX, panY, scale, startX, startY, startScale, vw, vh]);
+  }, [W, H, panX, panY, scale, startX, startY, startScale, vw, vh, minZoom]);
 
-  const turning = useRef(false);
-  const rotate = useCallback(
-    (dir: 1 | -1) => {
-      if (turning.current) return;
-      turning.current = true;
-      play('move');
-      squeeze.value = withSequence(
-        withTiming(0.04, { duration: 150 }),
-        withTiming(1, { duration: 220 }),
-      );
-      setTimeout(() => setRotation((r) => ((r + (dir === 1 ? 1 : 3)) % 4) as 0 | 1 | 2 | 3), 150);
-      setTimeout(() => {
-        turning.current = false;
-      }, 380);
+  /** Smoothly brings a world point to the middle of the screen. */
+  const centreOn = useCallback(
+    (wx: number, wy: number, zoom?: number) => {
+      const s = zoom ?? scale.value;
+      const tx = clampPan(-(wx - W / 2) * s, W * s, vw.value);
+      const ty = clampPan(-(wy - H / 2) * s, H * s, vh.value);
+      if (zoom !== undefined) scale.value = withTiming(s, { duration: 350 });
+      panX.value = withTiming(tx, { duration: 350 });
+      panY.value = withTiming(ty, { duration: 350 });
     },
-    [play, squeeze],
+    [W, H, panX, panY, scale, vw, vh],
   );
+
+  const recentre = useCallback(() => {
+    play('click');
+    centreOn(W / 2, H / 2, Math.max(minZoom.value, fitScale(vw.value, vh.value)));
+  }, [W, H, centreOn, fitScale, minZoom, play, vw, vh]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 15000);
@@ -247,6 +362,7 @@ export default function KingdomScreen() {
   }, [kingdom.buildings, now]);
   const pendingTotal = totalPending(kingdom, now);
   const selectedBuilding = kingdom.buildings.find((b) => b.uid === selected) ?? null;
+  const selectedDef = selectedBuilding ? getBuilding(selectedBuilding.type) : null;
 
   const highlight = useMemo(() => {
     if (mode.kind === 'place') return validAnchors(kingdom, mode.type);
@@ -267,6 +383,16 @@ export default function KingdomScreen() {
     if (!r.ok) setToast(t(ERROR_KEYS[r.error] ?? 'noSpace'));
   };
 
+  const select = (uid: string | null) => {
+    setSelected(uid);
+    if (!uid) return;
+    const b = store().kingdom.buildings.find((x) => x.uid === uid);
+    if (!b) return;
+    const def = getBuilding(b.type);
+    const [wx, wy] = worldPoint(b.col + (def.w - 1) / 2, b.row + (def.h - 1) / 2);
+    centreOn(wx, wy);
+  };
+
   const onTilePress = (col: number, row: number) => {
     if (mode.kind === 'place') {
       if (!highlight?.has(`${col},${row}`)) return;
@@ -274,7 +400,7 @@ export default function KingdomScreen() {
       if (r.ok) {
         play('victory');
         setMode({ kind: 'idle' });
-        setSelected(r.uid ?? null);
+        select(r.uid ?? null);
         setToast(t('built'));
       } else fail(r);
     } else if (mode.kind === 'move') {
@@ -292,7 +418,7 @@ export default function KingdomScreen() {
   const onBuildingPress = (uid: string) => {
     if (mode.kind !== 'idle') return;
     play('click');
-    setSelected((cur) => (cur === uid ? null : uid));
+    select(selected === uid ? null : uid);
   };
 
   const collect = () => {
@@ -320,13 +446,27 @@ export default function KingdomScreen() {
     }
   };
 
-  const bottomOffset = insets.bottom + 96;
+  const goTo = (href: '/home' | '/modes' | '/compete' | '/profile' | '/settings') => {
+    setMenuOpen(false);
+    router.replace(href);
+  };
+
+  const L = Math.max(insets.left, 12);
+  const R = Math.max(insets.right, 12);
+  const T = Math.max(insets.top, 8);
+  const B = Math.max(insets.bottom, 8);
+  const busy = mode.kind !== 'idle' || selectedBuilding !== null;
   const unlockedThemes = THEMES.filter((th) => th.unlockLevel <= info.level);
   const upCost = selectedBuilding ? upgradeCost(selectedBuilding) : null;
+  const notifCount = progress.claimableMissions + (pendingTotal > 0 ? 1 : 0);
+
+  const levelNow = progress.currentLevel;
+  const rewardMin = GameConfig.baseCoinsPerLevel + GameConfig.coinsPerStar;
+  const rewardMax = GameConfig.baseCoinsPerLevel + GameConfig.coinsPerStar * 3;
 
   return (
     <View style={[styles.root, { backgroundColor: theme.ground }]}>
-      <StatusBar style="light" />
+      <StatusBar hidden />
 
       {/* the map */}
       <View
@@ -354,7 +494,6 @@ export default function KingdomScreen() {
                 highlight={highlight}
                 ghostType={ghostType}
                 pending={pending}
-                rotation={rotation}
                 onTilePress={onTilePress}
                 onBuildingPress={onBuildingPress}
               />
@@ -363,84 +502,144 @@ export default function KingdomScreen() {
         ) : null}
       </View>
 
-      {/* top-left: profile */}
-      <PressableScale
-        onPress={() => setDetailsOpen(true)}
-        accessibilityRole="button"
-        accessibilityLabel={t('kingdomOf') + ' ' + name}
-        style={[styles.profile, { top: insets.top + 8 }]}
-      >
-        <View>
-          <Avatar name={name} index={progress.avatar} size={52} />
-          <View style={styles.levelBadge}>
-            <Text style={styles.levelBadgeText}>{playerLevel}</Text>
+      {/* TOP LEFT: player, levels, xp, achievements */}
+      <View style={[styles.topLeft, { top: T, left: L }]} pointerEvents="box-none">
+        <PressableScale
+          onPress={() => setDetailsOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('kingdomOf')} ${name}`}
+          style={styles.profile}
+        >
+          <View>
+            <Avatar name={name} index={progress.avatar} size={44} />
+            <View style={styles.levelBadge}>
+              <Text style={styles.levelBadgeText}>{levelInfo.level}</Text>
+            </View>
           </View>
-        </View>
-        <View style={styles.profileText}>
-          <Text style={styles.profileName} numberOfLines={1}>
-            {name}
-          </Text>
-          <Text style={styles.profileSub}>
-            {t('kingdomLevel')} {info.level}
-          </Text>
-          <ProgressBar progress={info.progress} height={6} colors={Gradients.progress} />
-        </View>
-      </PressableScale>
+          <View style={styles.profileText}>
+            <Text style={styles.profileName} numberOfLines={1}>
+              {name}
+            </Text>
+            <Text style={styles.profileSub} numberOfLines={1}>
+              {t('playerLevel')} {levelInfo.level} · {t('kingdomLevel')} {info.level}
+            </Text>
+            <ProgressBar progress={levelInfo.progress} height={6} colors={Gradients.progress} />
+          </View>
+          <View style={styles.trophy}>
+            <Medal size={16} color={Brand.accent} />
+            <Text style={styles.trophyText}>{unlockedAchievements}</Text>
+          </View>
+        </PressableScale>
+      </View>
 
-      {/* top-right: resources */}
-      <View style={[styles.resources, { top: insets.top + 8 }]}>
-        <ResourceBar value={coins} label={t('coinsEarned')} icon={<CoinIcon size={26} />} />
+      {/* TOP RIGHT: resources */}
+      <View style={[styles.topRight, { top: T, right: R }]} pointerEvents="box-none">
+        <ResourceBar
+          value={coins}
+          label={t('coinsEarned')}
+          icon={<CoinIcon size={24} />}
+          onPlus={() => router.replace('/modes')}
+        />
         <ResourceBar
           value={gems}
           label={t('gems')}
-          icon={<Gem size={24} color={Brand.cyan} fill="rgba(69,230,210,0.3)" />}
+          icon={<Gem size={22} color={Brand.cyan} fill="rgba(69,230,210,0.3)" />}
         />
       </View>
 
-      {/* left column */}
-      <View style={[styles.leftCol, { top: insets.top + 96 }]}>
-        <SquareButton
-          label={t('missions')}
-          badge={progress.claimableMissions}
-          icon={<ListChecks size={26} color="#fff" />}
-          onPress={() => router.push('/missions')}
-        />
-        <SquareButton
-          label={t('achievements')}
-          icon={<Trophy size={26} color={Brand.accent} />}
-          onPress={() => router.push('/achievements')}
-        />
-        <SquareButton
-          label={t('islandTheme')}
-          icon={<Palette size={26} color="#fff" />}
-          onPress={() => setThemeOpen(true)}
-        />
-      </View>
+      {/* LEFT: missions, achievements, leaderboard, notifications */}
+      {!busy ? (
+        <View style={[styles.leftCol, { left: L, top: T + 62 }]} pointerEvents="box-none">
+          <SquareButton
+            label={t('missions')}
+            badge={progress.claimableMissions}
+            icon={<ListChecks size={22} color="#fff" />}
+            onPress={() => router.replace('/missions')}
+          />
+          <SquareButton
+            label={t('achievements')}
+            icon={<Trophy size={22} color={Brand.accent} />}
+            onPress={() => router.replace('/achievements')}
+          />
+          <SquareButton
+            label={t('leaderboard')}
+            icon={<Medal size={22} color={Brand.cyan} />}
+            onPress={() => router.replace('/leaderboard')}
+          />
+          <SquareButton
+            label={t('notifications')}
+            badge={notifCount}
+            icon={<Bell size={22} color="#fff" />}
+            onPress={() => setNotifOpen(true)}
+          />
+        </View>
+      ) : null}
 
-      {/* right column: rotate */}
-      <View style={[styles.rightCol, { top: insets.top + 110 }]}>
-        <SquareButton
-          label={t('rotateLeft')}
-          icon={<RotateCcw size={24} color="#fff" />}
-          onPress={() => rotate(-1)}
-        />
-        <SquareButton
-          label={t('rotateRight')}
-          icon={<RotateCw size={24} color="#fff" />}
-          onPress={() => rotate(1)}
-        />
-      </View>
+      {/* RIGHT: settings, info, centre, menu */}
+      {!busy ? (
+        <View style={[styles.rightCol, { right: R, top: T + 84 }]} pointerEvents="box-none">
+          <SquareButton
+            label={t('settings')}
+            icon={<Settings size={22} color="#fff" />}
+            onPress={() => router.replace('/settings')}
+          />
+          <SquareButton
+            label={t('info')}
+            icon={<CircleHelp size={22} color="#fff" />}
+            onPress={() => setDetailsOpen(true)}
+          />
+          <SquareButton
+            label={t('islandTheme')}
+            icon={<Palette size={22} color="#fff" />}
+            onPress={() => setThemeOpen(true)}
+          />
+          <SquareButton
+            label={t('recenter')}
+            icon={<Crosshair size={22} color="#fff" />}
+            onPress={recentre}
+          />
+          <SquareButton
+            label={t('backToGame')}
+            icon={<Home size={22} color="#fff" />}
+            onPress={() => setMenuOpen(true)}
+          />
+        </View>
+      ) : null}
 
       {toast ? (
-        <View style={[styles.toast, { top: insets.top + 100 }]} pointerEvents="none">
+        <View style={[styles.toast, { top: T + 10 }]} pointerEvents="none">
           <Text style={styles.toastText}>{toast}</Text>
         </View>
       ) : null}
 
-      {/* context bar: placing / moving banner or the selected building */}
+      {/* BOTTOM LEFT: puzzle challenge with reward preview */}
+      {!busy ? (
+        <PressableScale
+          onPress={() => router.replace('/modes')}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('challenge')}, ${t('rewardPreview')} +${rewardMin}-${rewardMax}`}
+          style={[styles.challenge, { left: L, bottom: B }]}
+        >
+          <Play size={28} color="#fff" fill="#fff" />
+          <View>
+            <Text style={styles.challengeTitle}>{t('play')}</Text>
+            <Text style={styles.challengeSub}>
+              {t('level')} {levelNow}
+            </Text>
+            <View style={styles.rewardRow}>
+              <CoinIcon size={13} />
+              <Text style={styles.rewardText}>
+                +{rewardMin}-{rewardMax}
+              </Text>
+            </View>
+          </View>
+        </PressableScale>
+      ) : null}
+
+      {/* BOTTOM CENTRE: collect, or the placing banner, or the selected building's actions */}
       {mode.kind !== 'idle' ? (
-        <View style={[styles.context, { bottom: bottomOffset + 96 }]}>
-          <Text style={styles.bannerText}>
+        <View style={[styles.banner, { bottom: B }]}>
+          <Text style={styles.bannerText} numberOfLines={2}>
             {mode.kind === 'place'
               ? `${t('placeHint')}: ${t(`bld_${mode.type}` as TranslationKey)}`
               : t('moveHint')}
@@ -454,117 +653,102 @@ export default function KingdomScreen() {
             <X size={20} color="#fff" />
           </PressableScale>
         </View>
-      ) : selectedBuilding ? (
-        <View style={[styles.context, styles.contextColumn, { bottom: bottomOffset + 96 }]}>
-          <View style={styles.contextTop}>
-            <Text style={styles.contextTitle}>
+      ) : selectedBuilding && selectedDef ? (
+        <View style={[styles.contextBar, { bottom: B }]}>
+          <View style={styles.contextHead}>
+            <View
+              style={[styles.rarityDot, { backgroundColor: RARITY_COLORS[selectedDef.rarity] }]}
+            />
+            <Text style={styles.contextTitle} numberOfLines={1}>
               {t(`bld_${selectedBuilding.type}` as TranslationKey)}
             </Text>
             <Text style={styles.contextLevel}>
               {t('level')} {selectedBuilding.level}/3
             </Text>
+            <PressableScale
+              onPress={() => setSelected(null)}
+              accessibilityRole="button"
+              accessibilityLabel={t('cancel')}
+              style={styles.closeBtn}
+            >
+              <X size={18} color="#fff" />
+            </PressableScale>
           </View>
-          {getBuilding(selectedBuilding.type).production ? (
-            <Text style={styles.contextSub}>
-              {t('income')}:{' '}
-              {getBuilding(selectedBuilding.type).production![selectedBuilding.level - 1]}{' '}
-              {t('perHour')}
-            </Text>
-          ) : null}
-          <View style={styles.actions}>
+          <View style={styles.actionRow}>
             {upCost !== null ? (
-              <CustomButton
-                label={String(upCost)}
-                size="sm"
-                variant="primary"
-                icon={<ArrowUpCircle size={18} color="#fff" />}
-                accessibilityLabel={`${t('upgrade')} ${upCost}`}
+              <ActionButton
+                icon={<ArrowUpCircle size={22} color="#fff" />}
+                label={`${t('upgrade')} ${formatCompact(upCost)}`}
+                tone="primary"
                 onPress={upgrade}
               />
             ) : (
-              <Text style={styles.max}>{t('maxLevel')}</Text>
+              <ActionButton
+                icon={<ArrowUpCircle size={22} color={Brand.success} />}
+                label={t('maxLevel')}
+                disabled
+                onPress={() => undefined}
+              />
             )}
-            <CustomButton
-              size="sm"
-              variant="secondary"
-              icon={<Move size={18} color="#fff" />}
-              accessibilityLabel={t('moveBuilding')}
+            {selectedDef.production && (pending[selectedBuilding.uid] ?? 0) > 0 ? (
+              <ActionButton
+                icon={<CoinIcon size={22} />}
+                label={`${t('collect')} ${pending[selectedBuilding.uid]}`}
+                onPress={collect}
+              />
+            ) : null}
+            <ActionButton
+              icon={<Info size={22} color="#fff" />}
+              label={t('info')}
+              onPress={() => setInfoOpen(true)}
+            />
+            <ActionButton
+              icon={<Move size={22} color="#fff" />}
+              label={t('moveBuilding')}
               onPress={() => setMode({ kind: 'move', uid: selectedBuilding.uid })}
             />
-            <CustomButton
-              size="sm"
-              variant="ghost"
-              ghostColor="#fff"
-              icon={<FlipHorizontal2 size={18} color="#fff" />}
-              accessibilityLabel={t('flipBuilding')}
+            <ActionButton
+              icon={<FlipHorizontal2 size={22} color="#fff" />}
+              label={t('flipBuilding')}
               onPress={() => store().flipBuilding(selectedBuilding.uid)}
             />
-            <CustomButton
-              label={`+${sellRefund(selectedBuilding)}`}
-              size="sm"
-              variant="ghost"
-              ghostColor={Brand.danger}
-              icon={<Trash2 size={18} color={Brand.danger} />}
-              accessibilityLabel={t('sell')}
+            <ActionButton
+              icon={<Trash2 size={22} color={Brand.danger} />}
+              label={`${t('sell')} +${sellRefund(selectedBuilding)}`}
+              tone="danger"
               onPress={sell}
-            />
-            <CustomButton
-              size="sm"
-              variant="ghost"
-              ghostColor="#fff"
-              icon={<X size={18} color="#fff" />}
-              accessibilityLabel={t('cancel')}
-              onPress={() => setSelected(null)}
             />
           </View>
         </View>
+      ) : pendingTotal > 0 ? (
+        <PressableScale
+          onPress={collect}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('collect')} ${pendingTotal}`}
+          style={[styles.collect, { bottom: B }]}
+        >
+          <CoinIcon size={22} />
+          <Text style={styles.collectText}>+{formatCompact(pendingTotal)}</Text>
+        </PressableScale>
       ) : null}
 
-      {/* bottom: Play (left) and Build (right) */}
-      <View style={[styles.bottomRow, { bottom: bottomOffset }]} pointerEvents="box-none">
-        <PressableScale
-          onPress={() => router.push('/modes')}
-          accessibilityRole="button"
-          accessibilityLabel={t('play')}
-          style={[styles.bigBtn, styles.playBtn]}
-        >
-          <Play size={30} color="#fff" fill="#fff" />
-          <Text style={styles.bigLabel}>{t('play')}</Text>
-        </PressableScale>
-
-        {pendingTotal > 0 ? (
-          <PressableScale
-            onPress={collect}
-            accessibilityRole="button"
-            accessibilityLabel={`${t('collect')} ${pendingTotal}`}
-            style={styles.collect}
-          >
-            <CoinIcon size={22} />
-            <Text style={styles.collectText}>+{formatCompact(pendingTotal)}</Text>
-          </PressableScale>
-        ) : (
-          <View />
-        )}
-
+      {/* BOTTOM RIGHT: build */}
+      {!busy ? (
         <PressableScale
           onPress={() => setShopOpen(true)}
           accessibilityRole="button"
           accessibilityLabel={t('build')}
-          style={[styles.bigBtn, styles.buildBtn]}
+          style={[styles.build, { right: R, bottom: B }]}
         >
           <Hammer size={30} color="#fff" />
-          <Text style={styles.bigLabel}>{t('build')}</Text>
+          <Text style={styles.buildLabel}>{t('build')}</Text>
         </PressableScale>
-      </View>
-
-      <View style={styles.tabs} pointerEvents="box-none">
-        <BottomNavigation active="kingdom" />
-      </View>
+      ) : null}
 
       <BuildingShop
         visible={shopOpen}
         kingdom={kingdom}
-        playerLevel={playerLevel}
+        playerLevel={levelInfo.level}
         coins={coins}
         gems={gems}
         onClose={() => setShopOpen(false)}
@@ -575,9 +759,120 @@ export default function KingdomScreen() {
         }}
       />
 
+      {/* building info */}
+      <Modal
+        visible={infoOpen && selectedBuilding !== null}
+        onRequestClose={() => setInfoOpen(false)}
+      >
+        {selectedBuilding && selectedDef ? (
+          <View style={styles.modalBody}>
+            <Text style={styles.modalTitle}>
+              {t(`bld_${selectedBuilding.type}` as TranslationKey)}
+            </Text>
+            <Text style={[styles.rarityText, { color: RARITY_COLORS[selectedDef.rarity] }]}>
+              {t(selectedDef.rarity)} · {t('level')} {selectedBuilding.level}/3
+            </Text>
+            <Text style={styles.detailMuted}>{selectedDef.description}</Text>
+            <Text style={styles.detailRow}>
+              {t('footprint')}: {selectedDef.w}x{selectedDef.h}
+            </Text>
+            <Text style={styles.detailRow}>
+              {t('kingdomPointsLabel')}: {selectedDef.points * selectedBuilding.level}
+            </Text>
+            {selectedDef.production ? (
+              <Text style={styles.detailRow}>
+                {t('income')}: {selectedDef.production[selectedBuilding.level - 1]} {t('perHour')}
+              </Text>
+            ) : null}
+            <Text style={styles.detailRow}>
+              {t('refund')}: {sellRefund(selectedBuilding)}
+            </Text>
+            <CustomButton
+              label={t('done')}
+              variant="primary"
+              fullWidth
+              onPress={() => setInfoOpen(false)}
+            />
+          </View>
+        ) : null}
+      </Modal>
+
+      {/* notifications: real things waiting for the player */}
+      <Modal visible={notifOpen} onRequestClose={() => setNotifOpen(false)}>
+        <View style={styles.modalBody}>
+          <Text style={styles.modalTitle}>{t('notifications')}</Text>
+          {notifCount === 0 ? <Text style={styles.detailMuted}>{t('nothingNew')}</Text> : null}
+          {progress.claimableMissions > 0 ? (
+            <CustomButton
+              label={`${progress.claimableMissions} ${t('missionsReady')}`}
+              variant="primary"
+              fullWidth
+              onPress={() => {
+                setNotifOpen(false);
+                router.replace('/missions');
+              }}
+            />
+          ) : null}
+          {pendingTotal > 0 ? (
+            <CustomButton
+              label={`${pendingTotal} ${t('coinsWaiting')}`}
+              variant="accent"
+              fullWidth
+              onPress={() => {
+                collect();
+                setNotifOpen(false);
+              }}
+            />
+          ) : null}
+          <CustomButton
+            label={t('done')}
+            variant="ghost"
+            ghostColor="#B7C1DC"
+            onPress={() => setNotifOpen(false)}
+          />
+        </View>
+      </Modal>
+
+      {/* back to the main game */}
+      <Modal visible={menuOpen} onRequestClose={() => setMenuOpen(false)}>
+        <View style={styles.modalBody}>
+          <Text style={styles.modalTitle}>{t('backToGame')}</Text>
+          <CustomButton
+            label={t('home')}
+            variant="primary"
+            fullWidth
+            onPress={() => goTo('/home')}
+          />
+          <CustomButton
+            label={t('play')}
+            variant="success"
+            fullWidth
+            onPress={() => goTo('/modes')}
+          />
+          <CustomButton
+            label={t('compete')}
+            variant="secondary"
+            fullWidth
+            onPress={() => goTo('/compete')}
+          />
+          <CustomButton
+            label={t('profile')}
+            variant="accent"
+            fullWidth
+            onPress={() => goTo('/profile')}
+          />
+          <CustomButton
+            label={t('cancel')}
+            variant="ghost"
+            ghostColor="#B7C1DC"
+            onPress={() => setMenuOpen(false)}
+          />
+        </View>
+      </Modal>
+
       <Modal visible={themeOpen} onRequestClose={() => setThemeOpen(false)}>
-        <Text style={styles.modalTitle}>{t('islandTheme')}</Text>
-        <View style={styles.chips}>
+        <View style={styles.modalBody}>
+          <Text style={styles.modalTitle}>{t('islandTheme')}</Text>
           {THEMES.map((th) => {
             const unlocked = unlockedThemes.includes(th);
             const active = th.id === kingdom.theme;
@@ -608,10 +903,10 @@ export default function KingdomScreen() {
       </Modal>
 
       <Modal visible={detailsOpen} onRequestClose={() => setDetailsOpen(false)}>
-        <Text style={styles.modalTitle}>
-          {t('kingdomOf')} {name}
-        </Text>
-        <View style={styles.details}>
+        <View style={styles.modalBody}>
+          <Text style={styles.modalTitle}>
+            {t('kingdomOf')} {name}
+          </Text>
           <Text style={styles.detailRow}>
             {t('kingdomLevel')} {info.level}
           </Text>
@@ -627,84 +922,86 @@ export default function KingdomScreen() {
             {t('land')}: {land}x{land}
           </Text>
           {land < 15 ? <Text style={styles.detailMuted}>{t('landHint')}</Text> : null}
+          <CustomButton
+            label={t('done')}
+            variant="primary"
+            fullWidth
+            onPress={() => setDetailsOpen(false)}
+          />
         </View>
-        <CustomButton
-          label={t('done')}
-          variant="primary"
-          fullWidth
-          onPress={() => setDetailsOpen(false)}
-        />
       </Modal>
     </View>
   );
 }
 
-const PANEL = 'rgba(16,21,43,0.78)';
-
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
   world: { position: 'absolute' },
+  topLeft: { position: 'absolute' },
   profile: {
-    position: 'absolute',
-    left: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     backgroundColor: PANEL,
     borderRadius: 18,
-    padding: 8,
-    paddingRight: 14,
+    padding: 7,
+    paddingRight: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
-    maxWidth: '58%',
+    borderColor: EDGE,
+    maxWidth: 330,
   },
   levelBadge: {
     position: 'absolute',
-    left: -6,
-    bottom: -6,
-    minWidth: 24,
-    height: 24,
+    left: -5,
+    bottom: -5,
+    minWidth: 22,
+    height: 22,
     paddingHorizontal: 4,
-    borderRadius: 12,
+    borderRadius: 11,
     backgroundColor: Brand.primary,
     borderWidth: 2,
     borderColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  levelBadgeText: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 12 },
-  profileText: { gap: 3, minWidth: 80, flexShrink: 1 },
-  profileName: { ...Typography.subheading, color: '#fff' },
-  profileSub: { ...Typography.caption, color: '#B7C1DC' },
-  resources: { position: 'absolute', right: 10, gap: 8, alignItems: 'flex-end' },
+  levelBadgeText: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 11 },
+  profileText: { gap: 2, width: 130 },
+  profileName: { ...Typography.subheading, color: '#fff', fontSize: 14 },
+  profileSub: { ...Typography.caption, color: '#B7C1DC', fontSize: 11 },
+  trophy: { alignItems: 'center', gap: 1 },
+  trophyText: { ...Typography.caption, color: Brand.accent },
+  topRight: { position: 'absolute', flexDirection: 'row', gap: 8, alignItems: 'center' },
   resBar: {
     flexDirection: 'row',
     alignItems: 'center',
     minWidth: 118,
-    height: 34,
+    height: 36,
     backgroundColor: PANEL,
-    borderRadius: 17,
-    paddingLeft: 12,
+    borderRadius: 18,
+    paddingHorizontal: 6,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+    borderColor: EDGE,
+    gap: 6,
   },
-  resValue: {
-    ...Typography.subheading,
-    color: '#fff',
-    flex: 1,
-    textAlign: 'right',
-    paddingRight: 8,
+  resIcon: { width: 28, alignItems: 'center' },
+  resValue: { ...Typography.subheading, color: '#fff', flex: 1, textAlign: 'right' },
+  plus: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: Brand.success,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  resIcon: { marginRight: -4, width: 34, alignItems: 'center' },
-  leftCol: { position: 'absolute', left: 10, gap: 10 },
-  rightCol: { position: 'absolute', right: 10, gap: 10 },
+  leftCol: { position: 'absolute', gap: 8 },
+  rightCol: { position: 'absolute', gap: 8 },
   squareBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     backgroundColor: PANEL,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: EDGE,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -712,17 +1009,17 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -6,
     right: -6,
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    paddingHorizontal: 5,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 4,
     backgroundColor: Brand.secondary,
     borderWidth: 2,
     borderColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 11 },
+  badgeText: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 10 },
   toast: {
     position: 'absolute',
     alignSelf: 'center',
@@ -732,43 +1029,15 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   toastText: { ...Typography.subheading, color: '#fff' },
-  context: {
+  challenge: {
     position: 'absolute',
-    left: 12,
-    right: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: PANEL,
-    borderRadius: 18,
-    paddingHorizontal: 14,
+    gap: 12,
+    backgroundColor: '#FF9F1C',
+    borderRadius: 20,
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
-  },
-  contextColumn: { flexDirection: 'column', alignItems: 'stretch', gap: 8 },
-  contextTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  contextTitle: { ...Typography.heading, color: '#fff' },
-  contextLevel: { ...Typography.subheading, color: Brand.accent },
-  contextSub: { ...Typography.caption, color: '#B7C1DC' },
-  actions: { flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
-  max: { ...Typography.subheading, color: Brand.success },
-  bannerText: { ...Typography.subheading, color: '#fff', flex: 1 },
-  bannerClose: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
-  bottomRow: {
-    position: 'absolute',
-    left: 12,
-    right: 12,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-  },
-  bigBtn: {
-    width: 84,
-    height: 84,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
     borderWidth: 3,
     borderColor: '#fff',
     shadowColor: '#000',
@@ -777,31 +1046,101 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 8,
   },
-  playBtn: { backgroundColor: '#FF9F1C' },
-  buildBtn: { backgroundColor: '#3E7BFA' },
-  bigLabel: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 16 },
+  challengeTitle: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 18 },
+  challengeSub: { color: 'rgba(255,255,255,0.9)', ...Typography.caption },
+  rewardRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
+  rewardText: { color: '#fff', ...Typography.caption },
+  build: {
+    position: 'absolute',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#3E7BFA',
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderWidth: 3,
+    borderColor: '#fff',
+    shadowColor: '#000',
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 8,
+  },
+  buildLabel: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 20 },
   collect: {
+    position: 'absolute',
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     backgroundColor: Brand.accent,
     borderRadius: 999,
     paddingHorizontal: 18,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderWidth: 2,
     borderColor: '#fff',
-    marginBottom: 14,
   },
   collectText: { ...Typography.heading, color: '#4A3600' },
-  tabs: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  modalTitle: { ...Typography.title, color: '#fff', textAlign: 'center', marginBottom: 12 },
-  chips: { gap: 10 },
+  banner: {
+    position: 'absolute',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: PANEL,
+    borderRadius: 18,
+    paddingLeft: 16,
+    paddingRight: 8,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: EDGE,
+    maxWidth: '70%',
+  },
+  bannerText: { ...Typography.subheading, color: '#fff', flexShrink: 1 },
+  bannerClose: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  contextBar: {
+    position: 'absolute',
+    alignSelf: 'center',
+    backgroundColor: PANEL,
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: EDGE,
+    gap: 6,
+    maxWidth: '92%',
+  },
+  contextHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  rarityDot: { width: 10, height: 10, borderRadius: 5 },
+  contextTitle: { ...Typography.subheading, color: '#fff', flexShrink: 1 },
+  contextLevel: { ...Typography.caption, color: Brand.accent },
+  closeBtn: {
+    marginLeft: 'auto',
+    width: 30,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' },
+  action: {
+    minWidth: 78,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    alignItems: 'center',
+    gap: 2,
+  },
+  actionLabel: { ...Typography.caption, color: '#fff', fontSize: 11 },
+  modalBody: { gap: 10 },
+  modalTitle: { ...Typography.title, color: '#fff', textAlign: 'center' },
+  rarityText: { ...Typography.subheading, textAlign: 'center' },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderRadius: 16,
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.15)',
@@ -817,7 +1156,6 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.5)',
   },
   chipText: { ...Typography.subheading, color: '#fff', flex: 1 },
-  details: { gap: 8, marginBottom: 14 },
   detailRow: { ...Typography.subheading, color: '#fff' },
   detailMuted: { ...Typography.caption, color: '#B7C1DC' },
 });

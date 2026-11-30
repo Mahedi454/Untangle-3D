@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react';
+import { View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 import { Brand, shade } from '../../constants/colors';
 import {
@@ -12,6 +13,7 @@ import { Fonts } from '../../constants/typography';
 import { GRID, footprint, landSize } from '../../engine/kingdomEngine';
 import type { KingdomState } from '../../types/user.types';
 import { BuildingArt } from './BuildingArt';
+import { SkiaTerrain } from './SkiaTerrain';
 import { Prop, tileHash } from './WorldProps';
 
 type Pt = [number, number];
@@ -23,13 +25,19 @@ const TILE_H = TILE_W / 2;
 /** Extra rows/columns of forest drawn around the 15x15 board. */
 const RING = 2;
 
+/** The map is much taller than the board so there is forest above and below, never bare ground. */
 export function worldSize(): { W: number; H: number } {
   const n = GRID + RING * 2;
-  const head = TILE_W * 1.5;
-  return { W: n * TILE_W, H: n * TILE_H + head * 2 };
+  return { W: n * TILE_W, H: 1100 };
 }
 
 type Rot = 0 | 1 | 2 | 3;
+
+/** World pixel position of a board tile (col,row may be fractional), for the default view. */
+export function worldPoint(col: number, row: number): [number, number] {
+  const { W, H } = worldSize();
+  return [W / 2 + (col - row) * (TILE_W / 2), H / 2 + (col + row - (GRID - 1)) * (TILE_H / 2)];
+}
 
 /** Turns board coordinates (may be outside the board) for the view rotation. */
 function rotate(c: number, r: number, rotation: Rot): [number, number] {
@@ -237,6 +245,49 @@ function Fence({ land, off, rotation }: { land: number; off: number; rotation: R
   );
 }
 
+const CANOPY: Record<KingdomTheme, [string, string, string]> = {
+  meadow: ['#2F6B21', '#33742A', '#3A8029'],
+  desert: ['#AE9150', '#BDA05C', '#A58847'],
+  snow: ['#7F9FC2', '#93B1D1', '#6F90B4'],
+  candy: ['#CC6C9F', '#DC82B2', '#C25A90'],
+};
+
+/**
+ * Cheap, dense forest canopy for the area outside the 15x15 board: single round blobs on a jittered
+ * grid, so every pixel of the screen is covered at any zoom without drawing thousands of trees.
+ */
+const Canopy = memo(function Canopy({ themeId }: { themeId: KingdomTheme }) {
+  const { W, H } = worldSize();
+  const colors = CANOPY[themeId];
+  const blobs = useMemo(() => {
+    const n = GRID + RING * 2;
+    const halfW = (n * TILE_W) / 2;
+    const halfH = (n * TILE_H) / 2;
+    const step = 48;
+    const out: { x: number; y: number; r: number; c: number }[] = [];
+    for (let y = 0; y <= H + step; y += step * 0.72) {
+      for (let x = -step; x <= W + step; x += step) {
+        const h = tileHash(Math.round(x / 7) + 11, Math.round(y / 7) + 5);
+        const px = x + (h % 16) - 8 + (Math.round(y / (step * 0.72)) % 2 ? step / 2 : 0);
+        const py = y + ((h * 3) % 14) - 7;
+        // skip the diamond that is already covered by the detailed forest
+        const inside =
+          Math.abs(px - W / 2) / (halfW + TILE_W) + Math.abs(py - H / 2) / (halfH + TILE_H) < 1;
+        if (inside) continue;
+        out.push({ x: px, y: py, r: 21 + (h % 9), c: h % 3 });
+      }
+    }
+    return out;
+  }, [W, H]);
+  return (
+    <G>
+      {blobs.map((b, i) => (
+        <Circle key={i} cx={b.x} cy={b.y} r={b.r} fill={colors[b.c]} />
+      ))}
+    </G>
+  );
+});
+
 interface TerrainProps {
   themeId: KingdomTheme;
   /** Side length of the unlocked land. */
@@ -315,6 +366,7 @@ const Terrain = memo(function Terrain({ themeId, land, rotation, occupiedKey }: 
   return (
     <G>
       <Rect x={0} y={0} width={W} height={H} fill={theme.ground} />
+      <Canopy themeId={themeId} />
       <Polygon points={P(outer)} fill={shade(theme.ground, -0.08)} />
       {tiles.map(({ dc, dr, col, row }) => {
         const [cx, cy] = place(dc, dr);
@@ -367,6 +419,8 @@ interface Props {
   /** Coins waiting per factory uid. */
   pending: Record<string, number>;
   rotation?: Rot;
+  /** Draw the ground with the GPU renderer (default). Tests and previews use the SVG version. */
+  gpu?: boolean;
   onTilePress: (col: number, row: number) => void;
   onBuildingPress: (uid: string) => void;
 }
@@ -384,6 +438,7 @@ function KingdomWorldBase({
   ghostType,
   pending,
   rotation = 0,
+  gpu = true,
   onTilePress,
   onBuildingPress,
 }: Props) {
@@ -424,9 +479,18 @@ function KingdomWorldBase({
     return place(dc, dr);
   };
 
-  return (
+  const useGpu = gpu && rotation === 0;
+
+  const content = (
     <Svg width={W} height={H}>
-      <Terrain themeId={kingdom.theme} land={land} rotation={rotation} occupiedKey={occupiedKey} />
+      {useGpu ? null : (
+        <Terrain
+          themeId={kingdom.theme}
+          land={land}
+          rotation={rotation}
+          occupiedKey={occupiedKey}
+        />
+      )}
 
       {/* tap targets for every land tile, plus the placement highlights */}
       {unlockedTiles.map(({ col, row }) => {
@@ -552,6 +616,14 @@ function KingdomWorldBase({
         );
       })}
     </Svg>
+  );
+
+  if (!useGpu) return content;
+  return (
+    <View style={{ width: W, height: H }}>
+      <SkiaTerrain themeId={kingdom.theme} land={land} occupiedKey={occupiedKey} />
+      {content}
+    </View>
   );
 }
 

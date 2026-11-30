@@ -1,5 +1,6 @@
 import { Gem, Lock } from 'lucide-react-native';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg from 'react-native-svg';
 import {
   BUILDINGS,
@@ -9,13 +10,14 @@ import {
 } from '../../constants/buildings';
 import { Brand } from '../../constants/colors';
 import type { TranslationKey } from '../../constants/i18n';
-import { Typography } from '../../constants/typography';
+import { Fonts, Typography } from '../../constants/typography';
 import { hasSpaceFor, ownedCount } from '../../engine/kingdomEngine';
-import { useT, useTheme } from '../../hooks/useGame';
+import { useT } from '../../hooks/useGame';
 import type { KingdomState } from '../../types/user.types';
 import { CoinIcon } from '../common/CoinBadge';
 import { CustomButton } from '../common/CustomButton';
 import { Modal } from '../common/Modal';
+import { PressableScale } from '../common/PressableScale';
 import { BuildingArt } from './BuildingArt';
 
 interface Props {
@@ -29,16 +31,20 @@ interface Props {
 }
 
 function Preview({ def }: { def: BuildingDef }) {
-  const size = 84;
-  const tw = def.w > 1 ? 70 : 64;
+  const w = 92;
+  const h = 78;
+  const tw = def.w > 1 ? 84 : 58;
   return (
-    <Svg width={size} height={size * 0.95}>
-      <BuildingArt type={def.id} level={1} flip={false} cx={size / 2} cy={size * 0.72} tw={tw} />
+    <Svg width={w} height={h}>
+      <BuildingArt type={def.id} level={1} flip={false} cx={w / 2} cy={h * 0.74} tw={tw} />
     </Svg>
   );
 }
 
-/** Shop of buildings: rarity, price, owned count and why a building can't be bought yet. */
+/**
+ * The building shop: every building is shown at once in a grid. Locked or unaffordable ones stay
+ * visible but dimmed, and tapping one explains what is missing.
+ */
 export function BuildingShop({
   visible,
   kingdom,
@@ -49,7 +55,15 @@ export function BuildingShop({
   onPick,
 }: Props) {
   const t = useT();
-  const theme = useTheme();
+  const [note, setNote] = useState<string | null>(null);
+  const { width, height } = useWindowDimensions();
+  const wide = width >= 700;
+  const cols = wide ? 5 : 3;
+  const cardWidth = `${100 / cols - 1.6}%` as const;
+
+  useEffect(() => {
+    if (!visible) setNote(null);
+  }, [visible]);
 
   const reason = (def: BuildingDef): TranslationKey | null => {
     if (playerLevel < def.unlockLevel) return 'needPlayerLevel';
@@ -59,118 +73,132 @@ export function BuildingShop({
     return null;
   };
 
+  const choose = (def: BuildingDef) => {
+    const why = reason(def);
+    if (why === null) {
+      onPick(def.id);
+    } else if (why === 'needPlayerLevel') {
+      setNote(`${t(`bld_${def.id}` as TranslationKey)}: ${t(why)} ${def.unlockLevel}`);
+    } else {
+      setNote(`${t(`bld_${def.id}` as TranslationKey)}: ${t(why)}`);
+    }
+  };
+
   return (
-    <Modal visible={visible} onRequestClose={onClose}>
-      <Text style={[styles.title, { color: theme.text }]}>{t('shop')}</Text>
+    <Modal visible={visible} onRequestClose={onClose} wide={wide}>
+      <Text style={styles.title}>{t('shop')}</Text>
       <ScrollView
-        style={styles.list}
-        contentContainerStyle={styles.listContent}
+        style={{ maxHeight: Math.max(150, height - (wide ? 170 : 300)) }}
+        contentContainerStyle={styles.grid}
         showsVerticalScrollIndicator={false}
       >
         {BUILDINGS.map((def) => {
           const why = reason(def);
           const locked = playerLevel < def.unlockLevel;
+          const color = RARITY_COLORS[def.rarity];
           return (
-            <View
+            <PressableScale
               key={def.id}
+              onPress={() => choose(def)}
+              accessibilityRole="button"
+              accessibilityLabel={`${t(`bld_${def.id}` as TranslationKey)}, ${t(def.rarity)}`}
+              accessibilityState={{ disabled: why !== null }}
+              pressedScale={0.96}
               style={[
                 styles.card,
-                { backgroundColor: theme.surface, borderColor: RARITY_COLORS[def.rarity] },
-                locked && styles.dim,
+                { width: cardWidth, borderColor: color },
+                why !== null && styles.dim,
               ]}
             >
+              <View style={[styles.rarityBar, { backgroundColor: color }]} />
               <View style={styles.preview}>
                 <Preview def={def} />
-              </View>
-              <View style={styles.info}>
-                <View style={styles.nameRow}>
-                  <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
-                    {t(`bld_${def.id}` as TranslationKey)}
-                  </Text>
-                  <Text style={[styles.rarity, { color: RARITY_COLORS[def.rarity] }]}>
-                    {t(def.rarity)}
-                  </Text>
-                </View>
-                <View style={styles.priceRow}>
-                  {def.cost.coins > 0 ? (
-                    <View style={styles.price}>
-                      <CoinIcon size={16} />
-                      <Text style={[styles.priceText, { color: theme.text }]}>
-                        {def.cost.coins}
-                      </Text>
-                    </View>
-                  ) : null}
-                  {def.cost.gems > 0 ? (
-                    <View style={styles.price}>
-                      <Gem size={16} color={Brand.cyan} />
-                      <Text style={[styles.priceText, { color: theme.text }]}>{def.cost.gems}</Text>
-                    </View>
-                  ) : null}
-                  <Text style={[styles.owned, { color: theme.textMuted }]}>
-                    {t('owned')}: {ownedCount(kingdom, def.id)}
-                  </Text>
-                </View>
                 {locked ? (
-                  <View style={styles.lockRow}>
-                    <Lock size={13} color={theme.textMuted} />
-                    <Text style={[styles.lockText, { color: theme.textMuted }]}>
-                      {t('needPlayerLevel')} {def.unlockLevel}
+                  <View style={styles.lock}>
+                    <Lock size={14} color="#fff" />
+                    <Text style={styles.lockText}>{def.unlockLevel}</Text>
+                  </View>
+                ) : null}
+              </View>
+              <Text style={styles.name} numberOfLines={2}>
+                {t(`bld_${def.id}` as TranslationKey)}
+              </Text>
+              <View style={styles.priceRow}>
+                {def.cost.coins > 0 ? (
+                  <View style={styles.price}>
+                    <CoinIcon size={13} />
+                    <Text
+                      style={[styles.priceText, coins < def.cost.coins && !locked && styles.short]}
+                    >
+                      {def.cost.coins}
                     </Text>
                   </View>
-                ) : why ? (
-                  <Text style={[styles.lockText, { color: Brand.danger }]}>{t(why)}</Text>
                 ) : null}
-                <CustomButton
-                  label={t('build')}
-                  size="sm"
-                  variant="success"
-                  disabled={why !== null}
-                  onPress={() => onPick(def.id)}
-                  style={styles.buy}
-                />
+                {def.cost.gems > 0 ? (
+                  <View style={styles.price}>
+                    <Gem size={13} color={Brand.cyan} />
+                    <Text
+                      style={[styles.priceText, gems < def.cost.gems && !locked && styles.short]}
+                    >
+                      {def.cost.gems}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
-            </View>
+              <Text style={styles.owned}>
+                {t('owned')}: {ownedCount(kingdom, def.id)}
+              </Text>
+            </PressableScale>
           );
         })}
       </ScrollView>
-      <CustomButton
-        label={t('done')}
-        variant="ghost"
-        ghostColor={theme.textMuted}
-        onPress={onClose}
-      />
+      <View style={styles.noteSlot}>{note ? <Text style={styles.note}>{note}</Text> : null}</View>
+      <CustomButton label={t('done')} variant="ghost" ghostColor="#B7C1DC" onPress={onClose} />
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { ...Typography.title, textAlign: 'center', marginBottom: 10 },
-  list: { maxHeight: 460 },
-  listContent: { gap: 10, paddingBottom: 6 },
+  title: { ...Typography.title, color: '#fff', textAlign: 'center', marginBottom: 10 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   card: {
+    minWidth: 96,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderRadius: 16,
+    paddingBottom: 8,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  dim: { opacity: 0.55 },
+  rarityBar: { height: 4, alignSelf: 'stretch' },
+  preview: { height: 78, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  lock: {
+    position: 'absolute',
+    top: 2,
+    right: 4,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    borderWidth: 1.5,
-    borderRadius: 20,
-    padding: 10,
+    gap: 2,
+    backgroundColor: 'rgba(16,21,43,0.85)',
+    borderRadius: 10,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
-  dim: { opacity: 0.6 },
-  preview: { width: 84, alignItems: 'center', justifyContent: 'center' },
-  info: { flex: 1, gap: 4 },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: 6,
+  lockText: { color: '#fff', fontFamily: Fonts.headingExtra, fontSize: 11 },
+  name: {
+    ...Typography.caption,
+    color: '#fff',
+    textAlign: 'center',
+    minHeight: 30,
+    paddingHorizontal: 4,
+    marginTop: 2,
   },
-  name: { ...Typography.subheading, flexShrink: 1 },
-  rarity: { ...Typography.caption },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  price: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  priceText: { ...Typography.subheading },
-  owned: { ...Typography.caption, marginLeft: 'auto' },
-  lockRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  lockText: { ...Typography.caption },
-  buy: { alignSelf: 'flex-start' },
+  priceRow: { flexDirection: 'row', gap: 8, alignItems: 'center', minHeight: 18 },
+  price: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  priceText: { ...Typography.caption, color: '#fff' },
+  short: { color: Brand.danger },
+  owned: { ...Typography.caption, fontSize: 10, color: '#B7C1DC', marginTop: 2 },
+  noteSlot: { minHeight: 34, justifyContent: 'center', paddingVertical: 4 },
+  note: { ...Typography.caption, color: Brand.accent, textAlign: 'center' },
 });

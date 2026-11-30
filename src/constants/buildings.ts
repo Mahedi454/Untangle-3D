@@ -17,6 +17,8 @@ export const MAX_BUILDING_LEVEL = 3;
 export interface BuildingDef {
   id: BuildingType;
   name: string;
+  /** Short English description shown in the Info panel. */
+  description: string;
   rarity: Rarity;
   /** Footprint in tiles. */
   w: number;
@@ -36,6 +38,8 @@ export const BUILDINGS: BuildingDef[] = [
   {
     id: 'garden',
     name: 'Garden',
+    description:
+      'A small flower garden. It makes your kingdom prettier and adds a few kingdom points.',
     rarity: 'common',
     w: 1,
     h: 1,
@@ -47,6 +51,7 @@ export const BUILDINGS: BuildingDef[] = [
   {
     id: 'small_house',
     name: 'Small House',
+    description: 'A cosy home for your citizens. The first step of every kingdom.',
     rarity: 'common',
     w: 1,
     h: 1,
@@ -58,6 +63,7 @@ export const BUILDINGS: BuildingDef[] = [
   {
     id: 'bridge',
     name: 'Bridge',
+    description: 'A wooden bridge over a stream. Pure decoration with a small points bonus.',
     rarity: 'common',
     w: 1,
     h: 1,
@@ -69,6 +75,7 @@ export const BUILDINGS: BuildingDef[] = [
   {
     id: 'fountain',
     name: 'Fountain',
+    description: 'A sparkling stone fountain. Citizens love to rest beside it.',
     rarity: 'rare',
     w: 1,
     h: 1,
@@ -80,6 +87,8 @@ export const BUILDINGS: BuildingDef[] = [
   {
     id: 'modern_house',
     name: 'Modern House',
+    description:
+      'A stylish two-storey house with big windows. Worth more points than a small house.',
     rarity: 'rare',
     w: 1,
     h: 1,
@@ -91,6 +100,8 @@ export const BUILDINGS: BuildingDef[] = [
   {
     id: 'coin_factory',
     name: 'Coin Factory',
+    description:
+      'Produces coins over time, up to a 4-hour storage cap. Tap it to collect. Upgrade for faster production.',
     rarity: 'epic',
     w: 1,
     h: 1,
@@ -103,6 +114,7 @@ export const BUILDINGS: BuildingDef[] = [
   {
     id: 'puzzle_tower',
     name: 'Puzzle Tower',
+    description: 'A tower built from colourful puzzle blocks. It grows taller with every upgrade.',
     rarity: 'epic',
     w: 1,
     h: 1,
@@ -114,6 +126,7 @@ export const BUILDINGS: BuildingDef[] = [
   {
     id: 'castle',
     name: 'Castle',
+    description: 'A mighty stone castle with towers and flags. Needs a 2x2 area.',
     rarity: 'legendary',
     w: 2,
     h: 2,
@@ -125,6 +138,7 @@ export const BUILDINGS: BuildingDef[] = [
   {
     id: 'crystal_tower',
     name: 'Crystal Tower',
+    description: 'A glowing crystal that hums with magic. Built with gems.',
     rarity: 'legendary',
     w: 1,
     h: 1,
@@ -136,6 +150,7 @@ export const BUILDINGS: BuildingDef[] = [
   {
     id: 'royal_palace',
     name: 'Royal Palace',
+    description: 'The jewel of the kingdom: golden domes and royal towers. Needs a 2x2 area.',
     rarity: 'mythic',
     w: 2,
     h: 2,

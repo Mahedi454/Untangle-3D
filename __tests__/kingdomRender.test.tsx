@@ -1,3 +1,5 @@
+jest.mock('../src/components/kingdom/SkiaTerrain', () => ({ SkiaTerrain: () => null }));
+
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { BUILDINGS } from '../src/constants/buildings';
 import { KingdomWorld } from '../src/components/kingdom/KingdomWorld';
@@ -52,6 +54,7 @@ describe('kingdom rendering', () => {
     };
     const tree = render(
       <KingdomWorld
+        gpu={false}
         kingdom={{ ...kingdom, theme: 'candy' }}
         kingdomLevel={7}
         selectedUid="u1"

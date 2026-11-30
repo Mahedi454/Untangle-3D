@@ -3,6 +3,8 @@
  * checked without a device:
  *   KINGDOM_PREVIEW=<output folder> npx jest kingdomPreview
  */
+jest.mock('../src/components/kingdom/SkiaTerrain', () => ({ SkiaTerrain: () => null }));
+
 import fs from 'fs';
 import path from 'path';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
@@ -149,6 +151,7 @@ maybe('kingdom preview', () => {
     for (const [name, level, theme, buildings, rotation] of list) {
       const svg = render(
         <KingdomWorld
+          gpu={false}
           kingdom={{ ...emptyKingdom(), theme, buildings }}
           kingdomLevel={level}
           selectedUid={name === 'village_lv3' ? 'u1' : null}

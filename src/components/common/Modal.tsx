@@ -12,10 +12,19 @@ interface Props {
   dismissable?: boolean;
   /** Decorative layer rendered above the card (e.g. confetti). Never intercepts touches. */
   overlay?: ReactNode;
+  /** Wider card (landscape screens, grids). */
+  wide?: boolean;
 }
 
 /** Animated modal dialog with a dimmed backdrop. */
-export function Modal({ visible, children, onRequestClose, dismissable = true, overlay }: Props) {
+export function Modal({
+  visible,
+  children,
+  onRequestClose,
+  dismissable = true,
+  overlay,
+  wide,
+}: Props) {
   const theme = useTheme();
   return (
     <RNModal
@@ -41,6 +50,7 @@ export function Modal({ visible, children, onRequestClose, dismissable = true, o
           exiting={ZoomOut.duration(150)}
           style={[
             styles.card,
+            wide && styles.wide,
             {
               backgroundColor: theme.surfaceStrong,
               borderColor: theme.border,
@@ -68,6 +78,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 20,
   },
+  wide: { maxWidth: 760 },
   card: {
     width: '100%',
     maxWidth: 420,
