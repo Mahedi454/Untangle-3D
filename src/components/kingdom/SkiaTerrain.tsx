@@ -266,9 +266,33 @@ export function recordTerrain(
 
   pen.rect(0, 0, W, WORLD_H, theme.ground);
 
-  // canopy blobs outside the detailed forest
+  // ---- landscape outside the village: clearings, a winding path, hills and distance haze
   const halfW = (N * TILE_W) / 2;
   const halfH = (N * TILE_H) / 2;
+  const clearings = [
+    { x: W * 0.14, y: WORLD_H * 0.2, rx: 112, ry: 62 },
+    { x: W * 0.87, y: WORLD_H * 0.3, rx: 98, ry: 54 },
+    { x: W * 0.12, y: WORLD_H * 0.82, rx: 124, ry: 68 },
+    { x: W * 0.9, y: WORLD_H * 0.8, rx: 104, ry: 58 },
+  ];
+  const inClearing = (x: number, y: number) =>
+    clearings.some((c) => ((x - c.x) / c.rx) ** 2 + ((y - c.y) / c.ry) ** 2 < 1);
+  const pathPts: Pt[] = [];
+  const startY = WORLD_H / 2 + halfH * 0.55;
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14;
+    pathPts.push([W / 2 + Math.sin(t * 5.2) * 46 * t + t * 34, startY + t * (WORLD_H - startY)]);
+  }
+  const nearPath = (x: number, y: number) =>
+    pathPts.some((p) => Math.hypot(p[0] - x, (p[1] - y) * 1.6) < 34);
+
+  const clearingColor = shade(theme.tileA, -0.22);
+  for (const c of clearings) {
+    pen.oval(c.x, c.y + 4, c.rx * 1.06, c.ry * 1.08, shade(theme.ground, -0.12));
+    pen.oval(c.x, c.y, c.rx, c.ry, clearingColor);
+  }
+
+  // canopy blobs outside the detailed forest, with varied size and tone so it is not one carpet
   const step = 48;
   const colors = CANOPY[themeId];
   for (let y = 0; y <= WORLD_H + step; y += step * 0.72) {
@@ -278,9 +302,66 @@ export function recordTerrain(
       const py = y + ((h * 3) % 14) - 7;
       const inside =
         Math.abs(px - W / 2) / (halfW + TILE_W) + Math.abs(py - WORLD_H / 2) / (halfH + TILE_H) < 1;
-      if (inside) continue;
-      pen.circle(px, py, 21 + (h % 9), colors[h % 3]);
+      if (inside || inClearing(px, py) || nearPath(px, py)) continue;
+      const r = 17 + (h % 13);
+      const base = colors[h % 3];
+      const color = h % 7 === 0 ? shade(base, 0.16) : h % 11 === 0 ? shade(base, -0.14) : base;
+      pen.circle(px, py, r, color);
+      if (h % 5 === 0) pen.circle(px - r * 0.3, py - r * 0.35, r * 0.3, shade(color, 0.1));
     }
+  }
+
+  // flowers in the clearings
+  const flowerColors = ['#FF6B9A', '#FFC857', '#FFFFFF', '#B58CFF'];
+  clearings.forEach((c, ci) => {
+    for (let i = 0; i < 16; i++) {
+      const h = tileHash(ci * 31 + i, i * 7 + 3);
+      const fx = c.x + (((h * 13) % 100) / 100 - 0.5) * c.rx * 1.6;
+      const fy = c.y + (((h * 29) % 100) / 100 - 0.5) * c.ry * 1.5;
+      if (((fx - c.x) / c.rx) ** 2 + ((fy - c.y) / c.ry) ** 2 > 0.85) continue;
+      pen.circle(fx, fy, 2.4, flowerColors[(h + i) % flowerColors.length]);
+    }
+  });
+
+  // winding dirt path leading away from the village
+  for (let i = 0; i < pathPts.length - 1; i++) {
+    pen.line(pathPts[i], pathPts[i + 1], shade('#C9AF7C', -0.18), 16);
+  }
+  for (let i = 0; i < pathPts.length - 1; i++) {
+    pen.line(pathPts[i], pathPts[i + 1], '#D9C08E', 11);
+  }
+  for (const p of pathPts) {
+    pen.circle(p[0], p[1], 5.5, '#D9C08E');
+  }
+
+  // soft hills: tone variation over the canopy (translucent, so they never compete with the village)
+  const hills: [number, number, number, number][] = [
+    [W * 0.28, WORLD_H * 0.1, 210, 64],
+    [W * 0.76, WORLD_H * 0.06, 240, 74],
+    [W * 0.16, WORLD_H * 0.56, 130, 52],
+    [W * 0.86, WORLD_H * 0.62, 150, 56],
+    [W * 0.42, WORLD_H * 0.94, 220, 60],
+    [W * 0.78, WORLD_H * 0.92, 170, 54],
+  ];
+  for (const [hx, hy, hrx, hry] of hills) {
+    pen.oval(hx + 10, hy + 14, hrx, hry, 'rgba(0,0,0,0.07)');
+    pen.oval(hx, hy, hrx, hry, 'rgba(255,255,255,0.075)');
+    pen.oval(hx - hrx * 0.18, hy - hry * 0.28, hrx * 0.55, hry * 0.4, 'rgba(255,255,255,0.06)');
+  }
+
+  // atmospheric depth: pale haze at the top (far away), a gentle shade at the bottom (near)
+  const hazeBands = 9;
+  for (let i = 0; i < hazeBands; i++) {
+    pen.rect(0, 0, W, (WORLD_H * 0.52 * (hazeBands - i)) / hazeBands, 'rgba(196,228,214,0.032)');
+  }
+  for (let i = 0; i < 6; i++) {
+    pen.rect(
+      0,
+      WORLD_H - (WORLD_H * 0.22 * (6 - i)) / 6,
+      W,
+      (WORLD_H * 0.22 * (6 - i)) / 6,
+      'rgba(6,28,18,0.035)',
+    );
   }
 
   // outer ground diamond

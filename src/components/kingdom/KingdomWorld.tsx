@@ -22,6 +22,8 @@ const P = (pts: Pt[]) => pts.map((p) => `${p[0]},${p[1]}`).join(' ');
 
 /** Pixel width of one tile diamond at zoom 1. */
 export const TILE_W = 64;
+/** Buildings are drawn a little smaller than their tile so they sit inside the grid and stay readable. */
+const BUILDING_SCALE = 0.8;
 const TILE_H = TILE_W / 2;
 /** Extra rows/columns of forest drawn around the 15x15 board. */
 const RING = 2;
@@ -486,6 +488,22 @@ function KingdomWorldBase({
     return place(dc, dr);
   };
 
+  // Buildings standing in front of the selected one fade out, so nothing selected stays hidden.
+  const selB = selectedUid ? kingdom.buildings.find((b) => b.uid === selectedUid) : undefined;
+  const selInfo = selB
+    ? (() => {
+        const d = getBuilding(selB.type);
+        return { c: tileCentre(selB.col + (d.w - 1) / 2, selB.row + (d.h - 1) / 2), w: d.w };
+      })()
+    : null;
+
+  const isInFront = (b: (typeof kingdom.buildings)[number], sel: { c: Pt; w: number }) => {
+    const d = getBuilding(b.type);
+    const c = tileCentre(b.col + (d.w - 1) / 2, b.row + (d.h - 1) / 2);
+    const dy = c[1] - sel.c[1];
+    return dy > 0 && dy < TILE_W * 1.4 && Math.abs(c[0] - sel.c[0]) < TILE_W * 0.5 * (d.w + sel.w);
+  };
+
   const useGpu = gpu && rotation === 0;
 
   const content = (
@@ -560,7 +578,11 @@ function KingdomWorldBase({
           [cx - (TILE_W * def.w) / 2, cy],
         ];
         return (
-          <G key={b.uid} onPress={() => onBuildingPress(b.uid)}>
+          <G
+            key={b.uid}
+            opacity={selInfo && selB && b.uid !== selB.uid && isInFront(b, selInfo) ? 0.28 : 1}
+            onPress={() => onBuildingPress(b.uid)}
+          >
             <Ellipse
               cx={cx + TILE_W * 0.03}
               cy={cy + TILE_H * 0.1}
@@ -583,7 +605,7 @@ function KingdomWorldBase({
                 flip={b.flip}
                 cx={cx}
                 cy={cy}
-                tw={TILE_W * def.w}
+                tw={TILE_W * def.w * BUILDING_SCALE}
                 links={CONNECTS_WALLS.includes(b.type) ? wallLinks(kingdom, b) : 0}
               />
             </G>
@@ -698,7 +720,7 @@ function KingdomWorldBase({
                     flip={false}
                     cx={cx}
                     cy={cy}
-                    tw={TILE_W * def.w}
+                    tw={TILE_W * def.w * BUILDING_SCALE}
                   />
                 </G>
               </G>

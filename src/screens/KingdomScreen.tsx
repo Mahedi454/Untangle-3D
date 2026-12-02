@@ -6,6 +6,8 @@ import {
   Bell,
   Check,
   Crosshair,
+  ZoomIn,
+  ZoomOut,
   FlipHorizontal2,
   Gem,
   Hammer,
@@ -62,6 +64,7 @@ import {
   isUnderJob,
   kingdomLevel,
   expandBlock,
+  footprint,
   expandCost,
   landLevel,
   landSize,
@@ -82,7 +85,8 @@ type Mode =
   { kind: 'idle' } | { kind: 'place'; type: BuildingType } | { kind: 'move'; uid: string };
 
 const MIN_ZOOM = 0.5;
-const MAX_ZOOM = 2.2;
+/** Zoom far in to see small details and buildings tucked behind others. */
+const MAX_ZOOM = 8;
 /** Smallest zoom that still lets the (very tall) map cover the screen. */
 const coverZoom = (vw: number, vh: number, W: number, H: number) => Math.max(vw / W, vh / H);
 
@@ -102,8 +106,11 @@ function clampPan(v: number, worldPx: number, viewPx: number): number {
   return Math.min(lim, Math.max(-lim, v));
 }
 
-const PANEL = 'rgba(16,21,43,0.8)';
-const EDGE = 'rgba(255,255,255,0.18)';
+/** Kingdom HUD palette: forest panels, emerald buttons, golden Play, royal-blue Build. */
+const GOLD = '#F5A623';
+const ROYAL = '#347CF2';
+const PANEL = 'rgba(23,59,44,0.92)';
+const EDGE = 'rgba(120,214,170,0.35)';
 
 function ResourceBar({
   value,
@@ -139,21 +146,20 @@ function ResourceBar({
   );
 }
 
-/** Glossy 3D game button: gradient face, thick darker bottom edge, white rim light. */
+/** Rounded-square navigation key: emerald face, subtle highlight, optional short caption below. */
 function SquareButton({
   icon,
   label,
   onPress,
   badge,
-  colors,
-  lip,
+  caption,
 }: {
   icon: ReactNode;
   label: string;
   onPress: () => void;
   badge?: number;
-  colors: readonly [string, string];
-  lip: string;
+  /** Short text shown under the button (used by the left navigation). */
+  caption?: string;
 }) {
   return (
     <PressableScale
@@ -162,9 +168,9 @@ function SquareButton({
       accessibilityLabel={label}
       style={styles.squareWrap}
     >
-      <View style={[styles.squareBtn, { borderBottomColor: lip }]}>
+      <View style={styles.squareBtn}>
         <LinearGradient
-          colors={[colors[0], colors[1]]}
+          colors={['#2F9E6E', '#1F6B4A']}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -176,6 +182,16 @@ function SquareButton({
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{badge}</Text>
         </View>
+      ) : null}
+      {caption ? (
+        <Text
+          style={styles.squareCaption}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+        >
+          {caption}
+        </Text>
       ) : null}
     </PressableScale>
   );
@@ -351,6 +367,18 @@ export default function KingdomScreen() {
     [W, H, panX, panY, scale, vw, vh],
   );
 
+  const zoomBy = useCallback(
+    (factor: number) => {
+      const old = scale.value;
+      const next = Math.min(MAX_ZOOM, Math.max(minZoom.value, old * factor));
+      const k = next / old;
+      scale.value = withTiming(next, { duration: 220 });
+      panX.value = withTiming(clampPan(panX.value * k, W * next, vw.value), { duration: 220 });
+      panY.value = withTiming(clampPan(panY.value * k, H * next, vh.value), { duration: 220 });
+    },
+    [W, H, minZoom, panX, panY, scale, vw, vh],
+  );
+
   const recentre = useCallback(() => {
     play('click');
     centreOn(W / 2, H / 2, Math.max(minZoom.value, fitScale(vw.value, vh.value)));
@@ -439,7 +467,12 @@ export default function KingdomScreen() {
       play('click');
       setPreview({ col, row });
     } else {
-      setSelected(null);
+      // tapping the ground of a building that is hidden behind another one selects it
+      const hit = store().kingdom.buildings.find((b) =>
+        footprint(b.type, b.col, b.row).some((c) => c.col === col && c.row === row),
+      );
+      if (hit) select(hit.uid);
+      else setSelected(null);
     }
   };
 
@@ -603,7 +636,14 @@ export default function KingdomScreen() {
             <Text style={styles.profileSub} numberOfLines={1}>
               {t('playerLevel')} {levelInfo.level} · {t('kingdomLevel')} {info.level}
             </Text>
-            <ProgressBar progress={levelInfo.progress} height={6} colors={Gradients.progress} />
+            <View style={styles.xpRow}>
+              <View style={{ flex: 1 }}>
+                <ProgressBar progress={levelInfo.progress} height={7} colors={Gradients.progress} />
+              </View>
+              <Text style={styles.xpText} numberOfLines={1}>
+                {formatCompact(levelInfo.current)}/{formatCompact(levelInfo.needed)} XP
+              </Text>
+            </View>
           </View>
         </PressableScale>
       </View>
@@ -616,8 +656,8 @@ export default function KingdomScreen() {
         <ResourceBar
           value={coins}
           label={t('coinsEarned')}
-          tint="#FFC857"
-          icon={<CoinIcon size={24} />}
+          tint={GOLD}
+          icon={<CoinIcon size={22} />}
           onPlus={() => router.replace('/modes')}
         />
         <ResourceBar
@@ -625,15 +665,16 @@ export default function KingdomScreen() {
           label={t('gems')}
           tint="#45E6D2"
           icon={<Gem size={22} color={Brand.cyan} fill="rgba(69,230,210,0.3)" />}
+          onPlus={() => router.replace('/missions')}
         />
         <PressableScale
           onPress={() => setBuildersOpen(true)}
           accessibilityRole="button"
           accessibilityLabel={`${t('builders')} ${freeCount}/${totalBuilders}`}
-          style={[styles.resBar, { borderColor: '#FFB020' }]}
+          style={[styles.resBar, { borderColor: ROYAL }]}
         >
           <View style={styles.resIcon}>
-            <Hammer size={20} color={Brand.accent} />
+            <Hammer size={22} color={GOLD} />
           </View>
           <Text style={styles.resValue}>
             {freeCount}/{totalBuilders}
@@ -641,7 +682,7 @@ export default function KingdomScreen() {
         </PressableScale>
       </View>
 
-      {/* LEFT: missions, achievements, leaderboard, notifications */}
+      {/* LEFT: tasks, leaderboard, achievements, notifications (with short captions) */}
       {!busy ? (
         <View
           style={[styles.leftCol, { left: L, top: portrait ? T + 76 : T + 68 }]}
@@ -649,30 +690,26 @@ export default function KingdomScreen() {
         >
           <SquareButton
             label={t('missions')}
-            colors={['#2CD3BF', '#1488B8']}
-            lip="#0B6786"
+            caption={t('missions')}
             badge={progress.claimableMissions}
             icon={<ListChecks size={22} color="#fff" />}
             onPress={() => router.replace('/missions')}
           />
           <SquareButton
-            label={t('achievements')}
-            colors={['#FFD66B', '#F2A93B']}
-            lip="#B7791A"
-            icon={<Trophy size={22} color="#4A3600" />}
-            onPress={() => router.replace('/achievements')}
-          />
-          <SquareButton
             label={t('leaderboard')}
-            colors={['#A28CFF', '#6C4BFF']}
-            lip="#4630B8"
+            caption={t('leaderboard')}
             icon={<Medal size={22} color="#fff" />}
             onPress={() => router.replace('/leaderboard')}
           />
           <SquareButton
+            label={t('achievements')}
+            caption={t('achievements')}
+            icon={<Trophy size={22} color={GOLD} />}
+            onPress={() => router.replace('/achievements')}
+          />
+          <SquareButton
             label={t('notifications')}
-            colors={['#FF9DBD', '#EE72AD']}
-            lip="#B03F77"
+            caption={t('notifications')}
             badge={notifCount}
             icon={<Bell size={22} color="#fff" />}
             onPress={() => setNotifOpen(true)}
@@ -680,7 +717,7 @@ export default function KingdomScreen() {
         </View>
       ) : null}
 
-      {/* RIGHT: settings, info, centre, menu */}
+      {/* RIGHT: settings, customization, zoom in, zoom out, centre, home */}
       {!busy ? (
         <View
           style={[styles.rightCol, { right: R, top: portrait ? T + 140 : T + 56 }]}
@@ -688,29 +725,31 @@ export default function KingdomScreen() {
         >
           <SquareButton
             label={t('settings')}
-            colors={['#9FB0D4', '#6A7BA6']}
-            lip="#414F73"
             icon={<Settings size={22} color="#fff" />}
             onPress={() => router.replace('/settings')}
           />
           <SquareButton
             label={t('islandTheme')}
-            colors={['#FFA877', '#F2663A']}
-            lip="#B24420"
             icon={<Palette size={22} color="#fff" />}
             onPress={() => setThemeOpen(true)}
           />
           <SquareButton
+            label="Zoom in"
+            icon={<ZoomIn size={22} color="#fff" />}
+            onPress={() => zoomBy(1.6)}
+          />
+          <SquareButton
+            label="Zoom out"
+            icon={<ZoomOut size={22} color="#fff" />}
+            onPress={() => zoomBy(1 / 1.6)}
+          />
+          <SquareButton
             label={t('recenter')}
-            colors={['#6DC3FF', '#3E7BFA']}
-            lip="#2A55B8"
             icon={<Crosshair size={22} color="#fff" />}
             onPress={recentre}
           />
           <SquareButton
             label={t('backToGame')}
-            colors={['#58EDB5', '#22B07D']}
-            lip="#177552"
             icon={<Home size={22} color="#fff" />}
             onPress={() => setMenuOpen(true)}
           />
@@ -721,30 +760,6 @@ export default function KingdomScreen() {
         <View style={[styles.toast, { top: T + 10 }]} pointerEvents="none">
           <Text style={styles.toastText}>{toast}</Text>
         </View>
-      ) : null}
-
-      {/* BOTTOM LEFT: puzzle challenge with reward preview */}
-      {!busy ? (
-        <PressableScale
-          onPress={() => router.replace('/modes')}
-          accessibilityRole="button"
-          accessibilityLabel={`${t('challenge')}, ${t('rewardPreview')} +${rewardMin}-${rewardMax}`}
-          style={[styles.challenge, { left: L, bottom: B }]}
-        >
-          <Play size={28} color="#fff" fill="#fff" />
-          <View>
-            <Text style={styles.challengeTitle}>{t('play')}</Text>
-            <View style={styles.rewardRow}>
-              <Text style={styles.challengeSub}>
-                {t('level')} {levelNow}
-              </Text>
-              <CoinIcon size={12} />
-              <Text style={styles.rewardText}>
-                +{rewardMin}-{rewardMax}
-              </Text>
-            </View>
-          </View>
-        </PressableScale>
       ) : null}
 
       {/* BOTTOM CENTRE: collect, or the placing banner, or the selected building's actions */}
@@ -865,17 +880,39 @@ export default function KingdomScreen() {
         </PressableScale>
       ) : null}
 
-      {/* BOTTOM RIGHT: build */}
+      {/* BOTTOM: Play and Build share one aligned row above the safe area */}
       {!busy ? (
-        <PressableScale
-          onPress={() => setShopOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t('build')}
-          style={[styles.build, { right: R, bottom: B }]}
-        >
-          <Hammer size={30} color="#fff" />
-          <Text style={styles.buildLabel}>{t('build')}</Text>
-        </PressableScale>
+        <View style={[styles.bottomBar, { left: L, right: R, bottom: B }]} pointerEvents="box-none">
+          <PressableScale
+            onPress={() => router.replace('/modes')}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('challenge')}, ${t('rewardPreview')} +${rewardMin}-${rewardMax}`}
+            style={styles.challenge}
+          >
+            <Play size={28} color="#fff" fill="#fff" />
+            <View style={{ flexShrink: 1 }}>
+              <Text style={styles.challengeTitle}>{t('play')}</Text>
+              <View style={styles.rewardRow}>
+                <Text style={styles.challengeSub} numberOfLines={1}>
+                  {t('level')} {levelNow}
+                </Text>
+                <CoinIcon size={12} />
+                <Text style={styles.rewardText} numberOfLines={1}>
+                  +{rewardMin}-{rewardMax}
+                </Text>
+              </View>
+            </View>
+          </PressableScale>
+          <PressableScale
+            onPress={() => setShopOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('build')}
+            style={styles.build}
+          >
+            <Hammer size={30} color="#fff" />
+            <Text style={styles.buildLabel}>{t('build')}</Text>
+          </PressableScale>
+        </View>
       ) : null}
 
       <BuildingShop
@@ -1140,7 +1177,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(16,21,43,0.86)',
+    backgroundColor: PANEL,
     borderRadius: 22,
     padding: 7,
     paddingRight: 14,
@@ -1182,7 +1219,7 @@ const styles = StyleSheet.create({
     minWidth: 96,
     width: '100%',
     height: 36,
-    backgroundColor: 'rgba(16,21,43,0.86)',
+    backgroundColor: PANEL,
     borderRadius: 18,
     paddingHorizontal: 6,
     borderWidth: 2,
@@ -1206,32 +1243,47 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  leftCol: { position: 'absolute', gap: 10 },
-  rightCol: { position: 'absolute', gap: 10 },
-  squareWrap: { width: 48, height: 52 },
+  leftCol: { position: 'absolute', gap: 4 },
+  rightCol: { position: 'absolute', gap: 8 },
+  squareWrap: { width: 64, alignItems: 'center' },
   squareBtn: {
     width: 48,
-    height: 48,
+    height: 52,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.55)',
+    borderColor: 'rgba(255,255,255,0.45)',
     borderBottomWidth: 5,
+    borderBottomColor: '#124A32',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     shadowColor: '#000',
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 5,
   },
+  squareCaption: {
+    marginTop: 2,
+    width: 64,
+    textAlign: 'center',
+    color: '#F5F1E8',
+    fontFamily: Fonts.heading,
+    fontSize: 10,
+    textShadowColor: 'rgba(0,0,0,0.7)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  bottomBar: { position: 'absolute', flexDirection: 'row', gap: 12 },
+  xpRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  xpText: { ...Typography.caption, color: '#F5F1E8', fontSize: 10 },
   squareSheen: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    height: '46%',
-    backgroundColor: 'rgba(255,255,255,0.28)',
+    height: '44%',
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
   badge: {
     position: 'absolute',
@@ -1258,21 +1310,20 @@ const styles = StyleSheet.create({
   },
   toastText: { ...Typography.subheading, color: '#fff' },
   challenge: {
-    position: 'absolute',
+    flex: 1,
     height: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    backgroundColor: '#FF9F1C',
+    gap: 10,
+    backgroundColor: GOLD,
     borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 0,
+    paddingHorizontal: 14,
     borderWidth: 3,
     borderBottomWidth: 8,
-    borderBottomColor: '#C76A00',
-    borderColor: '#fff',
+    borderBottomColor: '#B26F00',
+    borderColor: '#FFFFFF',
     shadowColor: '#000',
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.3,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
     elevation: 8,
@@ -1282,21 +1333,20 @@ const styles = StyleSheet.create({
   rewardRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   rewardText: { color: '#fff', ...Typography.caption },
   build: {
-    position: 'absolute',
+    flex: 1,
     height: 64,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 10,
-    backgroundColor: '#3E7BFA',
+    backgroundColor: ROYAL,
     borderRadius: 20,
-    paddingHorizontal: 20,
-    paddingVertical: 0,
     borderWidth: 3,
     borderBottomWidth: 8,
-    borderBottomColor: '#2354C4',
-    borderColor: '#fff',
+    borderBottomColor: '#1F55B8',
+    borderColor: '#FFFFFF',
     shadowColor: '#000',
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.3,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
     elevation: 8,
