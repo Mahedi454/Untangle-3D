@@ -4,6 +4,7 @@
  *   KINGDOM_PREVIEW=<output folder> npx jest kingdomPreview
  */
 jest.mock('../src/components/kingdom/SkiaTerrain', () => ({ SkiaTerrain: () => null }));
+jest.mock('../src/components/kingdom/model3d/SkiaBuildings', () => ({ SkiaBuildings: () => null }));
 
 import fs from 'fs';
 import path from 'path';
@@ -160,6 +161,7 @@ maybe('kingdom preview', () => {
       const svg = render(
         <KingdomWorld
           gpu={false}
+          models3d={false}
           kingdom={{ ...emptyKingdom(), theme, buildings }}
           kingdomLevel={level}
           selectedUid={name === 'village_lv3' ? 'u1' : null}

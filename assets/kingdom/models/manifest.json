@@ -1,0 +1,2706 @@
+{
+  "total": 150,
+  "loadedBackOk": 150,
+  "models": [
+    {
+      "building": "town_hall",
+      "level": 1,
+      "file": "assets/kingdom/models/town_hall_lv01.glb",
+      "reference": "assets/kingdom/references/town_hall_lv01.png",
+      "bytes": 12100,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 148,
+      "triangles": 76,
+      "sizeTiles": {
+        "x": 1.049,
+        "y": 1,
+        "z": 1.049
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "town_hall",
+      "level": 2,
+      "file": "assets/kingdom/models/town_hall_lv02.glb",
+      "reference": "assets/kingdom/references/town_hall_lv02.png",
+      "bytes": 14052,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 172,
+      "triangles": 88,
+      "sizeTiles": {
+        "x": 1.322,
+        "y": 1.22,
+        "z": 1.322
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "town_hall",
+      "level": 3,
+      "file": "assets/kingdom/models/town_hall_lv03.glb",
+      "reference": "assets/kingdom/references/town_hall_lv03.png",
+      "bytes": 16000,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 196,
+      "triangles": 100,
+      "sizeTiles": {
+        "x": 1.414,
+        "y": 1.32,
+        "z": 1.414
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "town_hall",
+      "level": 4,
+      "file": "assets/kingdom/models/town_hall_lv04.glb",
+      "reference": "assets/kingdom/references/town_hall_lv04.png",
+      "bytes": 17424,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 268,
+      "triangles": 136,
+      "sizeTiles": {
+        "x": 1.596,
+        "y": 1.46,
+        "z": 1.596
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "town_hall",
+      "level": 5,
+      "file": "assets/kingdom/models/town_hall_lv05.glb",
+      "reference": "assets/kingdom/references/town_hall_lv05.png",
+      "bytes": 19512,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 328,
+      "triangles": 164,
+      "sizeTiles": {
+        "x": 1.596,
+        "y": 2.22,
+        "z": 1.596
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "town_hall",
+      "level": 6,
+      "file": "assets/kingdom/models/town_hall_lv06.glb",
+      "reference": "assets/kingdom/references/town_hall_lv06.png",
+      "bytes": 22884,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 424,
+      "triangles": 212,
+      "sizeTiles": {
+        "x": 1.682,
+        "y": 2.26,
+        "z": 1.682
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "town_hall",
+      "level": 7,
+      "file": "assets/kingdom/models/town_hall_lv07.glb",
+      "reference": "assets/kingdom/references/town_hall_lv07.png",
+      "bytes": 28172,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 544,
+      "triangles": 268,
+      "sizeTiles": {
+        "x": 2.088,
+        "y": 2.26,
+        "z": 1.454
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "town_hall",
+      "level": 8,
+      "file": "assets/kingdom/models/town_hall_lv08.glb",
+      "reference": "assets/kingdom/references/town_hall_lv08.png",
+      "bytes": 66744,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 1568,
+      "triangles": 888,
+      "sizeTiles": {
+        "x": 2.088,
+        "y": 2.28,
+        "z": 1.512
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "town_hall",
+      "level": 9,
+      "file": "assets/kingdom/models/town_hall_lv09.glb",
+      "reference": "assets/kingdom/references/town_hall_lv09.png",
+      "bytes": 85300,
+      "meshes": 9,
+      "materials": 9,
+      "vertices": 2107,
+      "triangles": 1284,
+      "sizeTiles": {
+        "x": 2.288,
+        "y": 2.604,
+        "z": 1.845
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "town_hall",
+      "level": 10,
+      "file": "assets/kingdom/models/town_hall_lv10.glb",
+      "reference": "assets/kingdom/references/town_hall_lv10.png",
+      "bytes": 90128,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 2211,
+      "triangles": 1320,
+      "sizeTiles": {
+        "x": 2.368,
+        "y": 2.854,
+        "z": 1.938
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "builders_hut",
+      "level": 1,
+      "file": "assets/kingdom/models/builders_hut_lv01.glb",
+      "reference": "assets/kingdom/references/builders_hut_lv01.png",
+      "bytes": 7612,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 84,
+      "triangles": 40,
+      "sizeTiles": {
+        "x": 0.56,
+        "y": 0.42,
+        "z": 0.565
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "builders_hut",
+      "level": 2,
+      "file": "assets/kingdom/models/builders_hut_lv02.glb",
+      "reference": "assets/kingdom/references/builders_hut_lv02.png",
+      "bytes": 11980,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 143,
+      "triangles": 88,
+      "sizeTiles": {
+        "x": 0.56,
+        "y": 0.574,
+        "z": 0.565
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "builders_hut",
+      "level": 3,
+      "file": "assets/kingdom/models/builders_hut_lv03.glb",
+      "reference": "assets/kingdom/references/builders_hut_lv03.png",
+      "bytes": 16680,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 215,
+      "triangles": 124,
+      "sizeTiles": {
+        "x": 0.56,
+        "y": 0.574,
+        "z": 0.565
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "builders_hut",
+      "level": 4,
+      "file": "assets/kingdom/models/builders_hut_lv04.glb",
+      "reference": "assets/kingdom/references/builders_hut_lv04.png",
+      "bytes": 17524,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 239,
+      "triangles": 136,
+      "sizeTiles": {
+        "x": 0.56,
+        "y": 0.684,
+        "z": 0.565
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "builders_hut",
+      "level": 5,
+      "file": "assets/kingdom/models/builders_hut_lv05.glb",
+      "reference": "assets/kingdom/references/builders_hut_lv05.png",
+      "bytes": 21092,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 275,
+      "triangles": 152,
+      "sizeTiles": {
+        "x": 0.77,
+        "y": 0.684,
+        "z": 0.565
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "builders_hut",
+      "level": 6,
+      "file": "assets/kingdom/models/builders_hut_lv06.glb",
+      "reference": "assets/kingdom/references/builders_hut_lv06.png",
+      "bytes": 28936,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 495,
+      "triangles": 272,
+      "sizeTiles": {
+        "x": 0.812,
+        "y": 0.684,
+        "z": 0.629
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "builders_hut",
+      "level": 7,
+      "file": "assets/kingdom/models/builders_hut_lv07.glb",
+      "reference": "assets/kingdom/references/builders_hut_lv07.png",
+      "bytes": 31116,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 554,
+      "triangles": 320,
+      "sizeTiles": {
+        "x": 0.812,
+        "y": 0.684,
+        "z": 0.629
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "builders_hut",
+      "level": 8,
+      "file": "assets/kingdom/models/builders_hut_lv08.glb",
+      "reference": "assets/kingdom/references/builders_hut_lv08.png",
+      "bytes": 37216,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 666,
+      "triangles": 380,
+      "sizeTiles": {
+        "x": 0.812,
+        "y": 0.684,
+        "z": 0.635
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "builders_hut",
+      "level": 9,
+      "file": "assets/kingdom/models/builders_hut_lv09.glb",
+      "reference": "assets/kingdom/references/builders_hut_lv09.png",
+      "bytes": 40584,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 762,
+      "triangles": 428,
+      "sizeTiles": {
+        "x": 0.832,
+        "y": 0.764,
+        "z": 0.659
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "builders_hut",
+      "level": 10,
+      "file": "assets/kingdom/models/builders_hut_lv10.glb",
+      "reference": "assets/kingdom/references/builders_hut_lv10.png",
+      "bytes": 41932,
+      "meshes": 11,
+      "materials": 11,
+      "vertices": 826,
+      "triangles": 460,
+      "sizeTiles": {
+        "x": 0.832,
+        "y": 0.87,
+        "z": 0.665
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_mine",
+      "level": 1,
+      "file": "assets/kingdom/models/coin_mine_lv01.glb",
+      "reference": "assets/kingdom/references/coin_mine_lv01.png",
+      "bytes": 9184,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 132,
+      "triangles": 64,
+      "sizeTiles": {
+        "x": 1,
+        "y": 0.62,
+        "z": 1.045
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_mine",
+      "level": 2,
+      "file": "assets/kingdom/models/coin_mine_lv02.glb",
+      "reference": "assets/kingdom/references/coin_mine_lv02.png",
+      "bytes": 21768,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 484,
+      "triangles": 272,
+      "sizeTiles": {
+        "x": 1.29,
+        "y": 0.64,
+        "z": 1.47
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_mine",
+      "level": 3,
+      "file": "assets/kingdom/models/coin_mine_lv03.glb",
+      "reference": "assets/kingdom/references/coin_mine_lv03.png",
+      "bytes": 22872,
+      "meshes": 5,
+      "materials": 5,
+      "vertices": 484,
+      "triangles": 272,
+      "sizeTiles": {
+        "x": 1.33,
+        "y": 0.66,
+        "z": 1.55
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_mine",
+      "level": 4,
+      "file": "assets/kingdom/models/coin_mine_lv04.glb",
+      "reference": "assets/kingdom/references/coin_mine_lv04.png",
+      "bytes": 25744,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 532,
+      "triangles": 296,
+      "sizeTiles": {
+        "x": 1.37,
+        "y": 0.68,
+        "z": 1.63
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_mine",
+      "level": 5,
+      "file": "assets/kingdom/models/coin_mine_lv05.glb",
+      "reference": "assets/kingdom/references/coin_mine_lv05.png",
+      "bytes": 32800,
+      "meshes": 5,
+      "materials": 5,
+      "vertices": 760,
+      "triangles": 440,
+      "sizeTiles": {
+        "x": 1.41,
+        "y": 0.7,
+        "z": 1.728
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_mine",
+      "level": 6,
+      "file": "assets/kingdom/models/coin_mine_lv06.glb",
+      "reference": "assets/kingdom/references/coin_mine_lv06.png",
+      "bytes": 41940,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 952,
+      "triangles": 556,
+      "sizeTiles": {
+        "x": 1.45,
+        "y": 0.88,
+        "z": 1.807
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_mine",
+      "level": 7,
+      "file": "assets/kingdom/models/coin_mine_lv07.glb",
+      "reference": "assets/kingdom/references/coin_mine_lv07.png",
+      "bytes": 46480,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 1048,
+      "triangles": 604,
+      "sizeTiles": {
+        "x": 1.789,
+        "y": 0.88,
+        "z": 1.888
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_mine",
+      "level": 8,
+      "file": "assets/kingdom/models/coin_mine_lv08.glb",
+      "reference": "assets/kingdom/references/coin_mine_lv08.png",
+      "bytes": 50020,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 1084,
+      "triangles": 620,
+      "sizeTiles": {
+        "x": 1.829,
+        "y": 0.88,
+        "z": 1.967
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_mine",
+      "level": 9,
+      "file": "assets/kingdom/models/coin_mine_lv09.glb",
+      "reference": "assets/kingdom/references/coin_mine_lv09.png",
+      "bytes": 53996,
+      "meshes": 9,
+      "materials": 9,
+      "vertices": 1228,
+      "triangles": 712,
+      "sizeTiles": {
+        "x": 1.869,
+        "y": 0.88,
+        "z": 2.047
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_mine",
+      "level": 10,
+      "file": "assets/kingdom/models/coin_mine_lv10.glb",
+      "reference": "assets/kingdom/references/coin_mine_lv10.png",
+      "bytes": 61632,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 1404,
+      "triangles": 816,
+      "sizeTiles": {
+        "x": 1.889,
+        "y": 1.184,
+        "z": 2.209
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_storage",
+      "level": 1,
+      "file": "assets/kingdom/models/coin_storage_lv01.glb",
+      "reference": "assets/kingdom/references/coin_storage_lv01.png",
+      "bytes": 5752,
+      "meshes": 3,
+      "materials": 3,
+      "vertices": 60,
+      "triangles": 28,
+      "sizeTiles": {
+        "x": 0.717,
+        "y": 0.44,
+        "z": 0.717
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_storage",
+      "level": 2,
+      "file": "assets/kingdom/models/coin_storage_lv02.glb",
+      "reference": "assets/kingdom/references/coin_storage_lv02.png",
+      "bytes": 9552,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 136,
+      "triangles": 76,
+      "sizeTiles": {
+        "x": 0.717,
+        "y": 0.44,
+        "z": 0.717
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_storage",
+      "level": 3,
+      "file": "assets/kingdom/models/coin_storage_lv03.glb",
+      "reference": "assets/kingdom/references/coin_storage_lv03.png",
+      "bytes": 11500,
+      "meshes": 5,
+      "materials": 5,
+      "vertices": 160,
+      "triangles": 88,
+      "sizeTiles": {
+        "x": 0.806,
+        "y": 0.56,
+        "z": 0.806
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_storage",
+      "level": 4,
+      "file": "assets/kingdom/models/coin_storage_lv04.glb",
+      "reference": "assets/kingdom/references/coin_storage_lv04.png",
+      "bytes": 26752,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 540,
+      "triangles": 400,
+      "sizeTiles": {
+        "x": 0.806,
+        "y": 0.56,
+        "z": 0.83
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_storage",
+      "level": 5,
+      "file": "assets/kingdom/models/coin_storage_lv05.glb",
+      "reference": "assets/kingdom/references/coin_storage_lv05.png",
+      "bytes": 33716,
+      "meshes": 5,
+      "materials": 5,
+      "vertices": 768,
+      "triangles": 544,
+      "sizeTiles": {
+        "x": 1.178,
+        "y": 0.565,
+        "z": 1.051
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_storage",
+      "level": 6,
+      "file": "assets/kingdom/models/coin_storage_lv06.glb",
+      "reference": "assets/kingdom/references/coin_storage_lv06.png",
+      "bytes": 43928,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 1024,
+      "triangles": 704,
+      "sizeTiles": {
+        "x": 1.288,
+        "y": 0.665,
+        "z": 1.096
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_storage",
+      "level": 7,
+      "file": "assets/kingdom/models/coin_storage_lv07.glb",
+      "reference": "assets/kingdom/references/coin_storage_lv07.png",
+      "bytes": 44760,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 1048,
+      "triangles": 716,
+      "sizeTiles": {
+        "x": 1.288,
+        "y": 0.665,
+        "z": 1.096
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_storage",
+      "level": 8,
+      "file": "assets/kingdom/models/coin_storage_lv08.glb",
+      "reference": "assets/kingdom/references/coin_storage_lv08.png",
+      "bytes": 47264,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 1120,
+      "triangles": 748,
+      "sizeTiles": {
+        "x": 1.98,
+        "y": 0.665,
+        "z": 1.096
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_storage",
+      "level": 9,
+      "file": "assets/kingdom/models/coin_storage_lv09.glb",
+      "reference": "assets/kingdom/references/coin_storage_lv09.png",
+      "bytes": 53916,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 1290,
+      "triangles": 948,
+      "sizeTiles": {
+        "x": 1.98,
+        "y": 0.905,
+        "z": 1.096
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "coin_storage",
+      "level": 10,
+      "file": "assets/kingdom/models/coin_storage_lv10.glb",
+      "reference": "assets/kingdom/references/coin_storage_lv10.png",
+      "bytes": 55348,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 1290,
+      "triangles": 944,
+      "sizeTiles": {
+        "x": 1.98,
+        "y": 1.205,
+        "z": 1.096
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "gem_mine",
+      "level": 1,
+      "file": "assets/kingdom/models/gem_mine_lv01.glb",
+      "reference": "assets/kingdom/references/gem_mine_lv01.png",
+      "bytes": 6668,
+      "meshes": 3,
+      "materials": 3,
+      "vertices": 84,
+      "triangles": 36,
+      "sizeTiles": {
+        "x": 1.006,
+        "y": 0.62,
+        "z": 1.406
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "gem_mine",
+      "level": 2,
+      "file": "assets/kingdom/models/gem_mine_lv02.glb",
+      "reference": "assets/kingdom/references/gem_mine_lv02.png",
+      "bytes": 9184,
+      "meshes": 3,
+      "materials": 3,
+      "vertices": 156,
+      "triangles": 60,
+      "sizeTiles": {
+        "x": 1.07,
+        "y": 0.702,
+        "z": 1.628
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "gem_mine",
+      "level": 3,
+      "file": "assets/kingdom/models/gem_mine_lv03.glb",
+      "reference": "assets/kingdom/references/gem_mine_lv03.png",
+      "bytes": 12140,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 204,
+      "triangles": 76,
+      "sizeTiles": {
+        "x": 1.438,
+        "y": 0.702,
+        "z": 1.698
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "gem_mine",
+      "level": 4,
+      "file": "assets/kingdom/models/gem_mine_lv04.glb",
+      "reference": "assets/kingdom/references/gem_mine_lv04.png",
+      "bytes": 21132,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 364,
+      "triangles": 160,
+      "sizeTiles": {
+        "x": 1.692,
+        "y": 0.702,
+        "z": 1.768
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "gem_mine",
+      "level": 5,
+      "file": "assets/kingdom/models/gem_mine_lv05.glb",
+      "reference": "assets/kingdom/references/gem_mine_lv05.png",
+      "bytes": 26804,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 424,
+      "triangles": 184,
+      "sizeTiles": {
+        "x": 2.02,
+        "y": 0.702,
+        "z": 1.838
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "gem_mine",
+      "level": 6,
+      "file": "assets/kingdom/models/gem_mine_lv06.glb",
+      "reference": "assets/kingdom/references/gem_mine_lv06.png",
+      "bytes": 30652,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 532,
+      "triangles": 260,
+      "sizeTiles": {
+        "x": 1.903,
+        "y": 0.8,
+        "z": 1.908
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "gem_mine",
+      "level": 7,
+      "file": "assets/kingdom/models/gem_mine_lv07.glb",
+      "reference": "assets/kingdom/references/gem_mine_lv07.png",
+      "bytes": 32300,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 580,
+      "triangles": 276,
+      "sizeTiles": {
+        "x": 1.903,
+        "y": 1.175,
+        "z": 1.978
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "gem_mine",
+      "level": 8,
+      "file": "assets/kingdom/models/gem_mine_lv08.glb",
+      "reference": "assets/kingdom/references/gem_mine_lv08.png",
+      "bytes": 37500,
+      "meshes": 11,
+      "materials": 11,
+      "vertices": 689,
+      "triangles": 356,
+      "sizeTiles": {
+        "x": 1.903,
+        "y": 1.325,
+        "z": 2.048
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "gem_mine",
+      "level": 9,
+      "file": "assets/kingdom/models/gem_mine_lv09.glb",
+      "reference": "assets/kingdom/references/gem_mine_lv09.png",
+      "bytes": 48812,
+      "meshes": 13,
+      "materials": 13,
+      "vertices": 919,
+      "triangles": 644,
+      "sizeTiles": {
+        "x": 2.18,
+        "y": 1.325,
+        "z": 2.118
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "gem_mine",
+      "level": 10,
+      "file": "assets/kingdom/models/gem_mine_lv10.glb",
+      "reference": "assets/kingdom/references/gem_mine_lv10.png",
+      "bytes": 52088,
+      "meshes": 13,
+      "materials": 13,
+      "vertices": 1015,
+      "triangles": 676,
+      "sizeTiles": {
+        "x": 2.18,
+        "y": 1.788,
+        "z": 2.188
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "small_house",
+      "level": 1,
+      "file": "assets/kingdom/models/small_house_lv01.glb",
+      "reference": "assets/kingdom/references/small_house_lv01.png",
+      "bytes": 5748,
+      "meshes": 3,
+      "materials": 3,
+      "vertices": 60,
+      "triangles": 28,
+      "sizeTiles": {
+        "x": 0.448,
+        "y": 0.35,
+        "z": 0.459
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "small_house",
+      "level": 2,
+      "file": "assets/kingdom/models/small_house_lv02.glb",
+      "reference": "assets/kingdom/references/small_house_lv02.png",
+      "bytes": 7680,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 84,
+      "triangles": 40,
+      "sizeTiles": {
+        "x": 0.493,
+        "y": 0.35,
+        "z": 0.501
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "small_house",
+      "level": 3,
+      "file": "assets/kingdom/models/small_house_lv03.glb",
+      "reference": "assets/kingdom/references/small_house_lv03.png",
+      "bytes": 16496,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 239,
+      "triangles": 136,
+      "sizeTiles": {
+        "x": 0.544,
+        "y": 0.599,
+        "z": 0.544
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "small_house",
+      "level": 4,
+      "file": "assets/kingdom/models/small_house_lv04.glb",
+      "reference": "assets/kingdom/references/small_house_lv04.png",
+      "bytes": 17348,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 263,
+      "triangles": 148,
+      "sizeTiles": {
+        "x": 0.607,
+        "y": 0.599,
+        "z": 0.607
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "small_house",
+      "level": 5,
+      "file": "assets/kingdom/models/small_house_lv05.glb",
+      "reference": "assets/kingdom/references/small_house_lv05.png",
+      "bytes": 26500,
+      "meshes": 11,
+      "materials": 11,
+      "vertices": 383,
+      "triangles": 268,
+      "sizeTiles": {
+        "x": 0.672,
+        "y": 0.639,
+        "z": 0.644
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "small_house",
+      "level": 6,
+      "file": "assets/kingdom/models/small_house_lv06.glb",
+      "reference": "assets/kingdom/references/small_house_lv06.png",
+      "bytes": 48480,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 963,
+      "triangles": 648,
+      "sizeTiles": {
+        "x": 0.943,
+        "y": 0.639,
+        "z": 0.932
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "small_house",
+      "level": 7,
+      "file": "assets/kingdom/models/small_house_lv07.glb",
+      "reference": "assets/kingdom/references/small_house_lv07.png",
+      "bytes": 57248,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 1203,
+      "triangles": 828,
+      "sizeTiles": {
+        "x": 0.943,
+        "y": 0.749,
+        "z": 0.932
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "small_house",
+      "level": 8,
+      "file": "assets/kingdom/models/small_house_lv08.glb",
+      "reference": "assets/kingdom/references/small_house_lv08.png",
+      "bytes": 61464,
+      "meshes": 11,
+      "materials": 11,
+      "vertices": 1347,
+      "triangles": 960,
+      "sizeTiles": {
+        "x": 0.943,
+        "y": 0.749,
+        "z": 0.932
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "small_house",
+      "level": 9,
+      "file": "assets/kingdom/models/small_house_lv09.glb",
+      "reference": "assets/kingdom/references/small_house_lv09.png",
+      "bytes": 76380,
+      "meshes": 14,
+      "materials": 14,
+      "vertices": 1652,
+      "triangles": 1240,
+      "sizeTiles": {
+        "x": 1.17,
+        "y": 0.749,
+        "z": 0.932
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "small_house",
+      "level": 10,
+      "file": "assets/kingdom/models/small_house_lv10.glb",
+      "reference": "assets/kingdom/references/small_house_lv10.png",
+      "bytes": 86192,
+      "meshes": 14,
+      "materials": 14,
+      "vertices": 1922,
+      "triangles": 1420,
+      "sizeTiles": {
+        "x": 1.17,
+        "y": 0.749,
+        "z": 0.932
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "modern_house",
+      "level": 1,
+      "file": "assets/kingdom/models/modern_house_lv01.glb",
+      "reference": "assets/kingdom/references/modern_house_lv01.png",
+      "bytes": 8768,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 120,
+      "triangles": 60,
+      "sizeTiles": {
+        "x": 0.462,
+        "y": 0.225,
+        "z": 0.471
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "modern_house",
+      "level": 2,
+      "file": "assets/kingdom/models/modern_house_lv02.glb",
+      "reference": "assets/kingdom/references/modern_house_lv02.png",
+      "bytes": 10668,
+      "meshes": 5,
+      "materials": 5,
+      "vertices": 144,
+      "triangles": 72,
+      "sizeTiles": {
+        "x": 0.506,
+        "y": 0.225,
+        "z": 0.513
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "modern_house",
+      "level": 3,
+      "file": "assets/kingdom/models/modern_house_lv03.glb",
+      "reference": "assets/kingdom/references/modern_house_lv03.png",
+      "bytes": 14300,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 216,
+      "triangles": 108,
+      "sizeTiles": {
+        "x": 0.776,
+        "y": 0.265,
+        "z": 0.576
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "modern_house",
+      "level": 4,
+      "file": "assets/kingdom/models/modern_house_lv04.glb",
+      "reference": "assets/kingdom/references/modern_house_lv04.png",
+      "bytes": 16248,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 240,
+      "triangles": 120,
+      "sizeTiles": {
+        "x": 0.776,
+        "y": 0.315,
+        "z": 0.576
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "modern_house",
+      "level": 5,
+      "file": "assets/kingdom/models/modern_house_lv05.glb",
+      "reference": "assets/kingdom/references/modern_house_lv05.png",
+      "bytes": 24244,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 420,
+      "triangles": 312,
+      "sizeTiles": {
+        "x": 0.794,
+        "y": 0.445,
+        "z": 0.658
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "modern_house",
+      "level": 6,
+      "file": "assets/kingdom/models/modern_house_lv06.glb",
+      "reference": "assets/kingdom/references/modern_house_lv06.png",
+      "bytes": 27612,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 516,
+      "triangles": 360,
+      "sizeTiles": {
+        "x": 0.794,
+        "y": 0.505,
+        "z": 0.658
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "modern_house",
+      "level": 7,
+      "file": "assets/kingdom/models/modern_house_lv07.glb",
+      "reference": "assets/kingdom/references/modern_house_lv07.png",
+      "bytes": 38120,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 738,
+      "triangles": 516,
+      "sizeTiles": {
+        "x": 1.009,
+        "y": 0.505,
+        "z": 0.674
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "modern_house",
+      "level": 8,
+      "file": "assets/kingdom/models/modern_house_lv08.glb",
+      "reference": "assets/kingdom/references/modern_house_lv08.png",
+      "bytes": 48780,
+      "meshes": 13,
+      "materials": 13,
+      "vertices": 946,
+      "triangles": 632,
+      "sizeTiles": {
+        "x": 1.009,
+        "y": 0.59,
+        "z": 0.858
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "modern_house",
+      "level": 9,
+      "file": "assets/kingdom/models/modern_house_lv09.glb",
+      "reference": "assets/kingdom/references/modern_house_lv09.png",
+      "bytes": 56228,
+      "meshes": 13,
+      "materials": 13,
+      "vertices": 1145,
+      "triangles": 808,
+      "sizeTiles": {
+        "x": 1.154,
+        "y": 0.651,
+        "z": 0.901
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "modern_house",
+      "level": 10,
+      "file": "assets/kingdom/models/modern_house_lv10.glb",
+      "reference": "assets/kingdom/references/modern_house_lv10.png",
+      "bytes": 65196,
+      "meshes": 14,
+      "materials": 14,
+      "vertices": 1348,
+      "triangles": 1000,
+      "sizeTiles": {
+        "x": 1.154,
+        "y": 0.651,
+        "z": 0.963
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_mansion",
+      "level": 1,
+      "file": "assets/kingdom/models/royal_mansion_lv01.glb",
+      "reference": "assets/kingdom/references/royal_mansion_lv01.png",
+      "bytes": 12912,
+      "meshes": 5,
+      "materials": 5,
+      "vertices": 204,
+      "triangles": 100,
+      "sizeTiles": {
+        "x": 0.55,
+        "y": 0.41,
+        "z": 0.567
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_mansion",
+      "level": 2,
+      "file": "assets/kingdom/models/royal_mansion_lv02.glb",
+      "reference": "assets/kingdom/references/royal_mansion_lv02.png",
+      "bytes": 15872,
+      "meshes": 5,
+      "materials": 5,
+      "vertices": 288,
+      "triangles": 140,
+      "sizeTiles": {
+        "x": 0.565,
+        "y": 0.46,
+        "z": 0.567
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_mansion",
+      "level": 3,
+      "file": "assets/kingdom/models/royal_mansion_lv03.glb",
+      "reference": "assets/kingdom/references/royal_mansion_lv03.png",
+      "bytes": 20096,
+      "meshes": 5,
+      "materials": 5,
+      "vertices": 408,
+      "triangles": 196,
+      "sizeTiles": {
+        "x": 1.647,
+        "y": 0.66,
+        "z": 0.609
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_mansion",
+      "level": 4,
+      "file": "assets/kingdom/models/royal_mansion_lv04.glb",
+      "reference": "assets/kingdom/references/royal_mansion_lv04.png",
+      "bytes": 23720,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 480,
+      "triangles": 232,
+      "sizeTiles": {
+        "x": 1.712,
+        "y": 0.66,
+        "z": 0.609
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_mansion",
+      "level": 5,
+      "file": "assets/kingdom/models/royal_mansion_lv05.glb",
+      "reference": "assets/kingdom/references/royal_mansion_lv05.png",
+      "bytes": 34780,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 760,
+      "triangles": 404,
+      "sizeTiles": {
+        "x": 1.712,
+        "y": 0.66,
+        "z": 0.781
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_mansion",
+      "level": 6,
+      "file": "assets/kingdom/models/royal_mansion_lv06.glb",
+      "reference": "assets/kingdom/references/royal_mansion_lv06.png",
+      "bytes": 36384,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 772,
+      "triangles": 408,
+      "sizeTiles": {
+        "x": 1.712,
+        "y": 0.66,
+        "z": 0.958
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_mansion",
+      "level": 7,
+      "file": "assets/kingdom/models/royal_mansion_lv07.glb",
+      "reference": "assets/kingdom/references/royal_mansion_lv07.png",
+      "bytes": 58784,
+      "meshes": 9,
+      "materials": 9,
+      "vertices": 1348,
+      "triangles": 896,
+      "sizeTiles": {
+        "x": 2.178,
+        "y": 1.12,
+        "z": 1.231
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_mansion",
+      "level": 8,
+      "file": "assets/kingdom/models/royal_mansion_lv08.glb",
+      "reference": "assets/kingdom/references/royal_mansion_lv08.png",
+      "bytes": 74716,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 1700,
+      "triangles": 1116,
+      "sizeTiles": {
+        "x": 2.272,
+        "y": 1.32,
+        "z": 1.301
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_mansion",
+      "level": 9,
+      "file": "assets/kingdom/models/royal_mansion_lv09.glb",
+      "reference": "assets/kingdom/references/royal_mansion_lv09.png",
+      "bytes": 84472,
+      "meshes": 11,
+      "materials": 11,
+      "vertices": 1972,
+      "triangles": 1476,
+      "sizeTiles": {
+        "x": 2.328,
+        "y": 1.27,
+        "z": 1.74
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_mansion",
+      "level": 10,
+      "file": "assets/kingdom/models/royal_mansion_lv10.glb",
+      "reference": "assets/kingdom/references/royal_mansion_lv10.png",
+      "bytes": 87080,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 2020,
+      "triangles": 1436,
+      "sizeTiles": {
+        "x": 2.328,
+        "y": 1.48,
+        "z": 1.74
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_garden",
+      "level": 1,
+      "file": "assets/kingdom/models/royal_garden_lv01.glb",
+      "reference": "assets/kingdom/references/royal_garden_lv01.png",
+      "bytes": 23920,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 392,
+      "triangles": 372,
+      "sizeTiles": {
+        "x": 2,
+        "y": 0.176,
+        "z": 2
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_garden",
+      "level": 2,
+      "file": "assets/kingdom/models/royal_garden_lv02.glb",
+      "reference": "assets/kingdom/references/royal_garden_lv02.png",
+      "bytes": 31268,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 530,
+      "triangles": 492,
+      "sizeTiles": {
+        "x": 2,
+        "y": 0.22,
+        "z": 2
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_garden",
+      "level": 3,
+      "file": "assets/kingdom/models/royal_garden_lv03.glb",
+      "reference": "assets/kingdom/references/royal_garden_lv03.png",
+      "bytes": 54164,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 1080,
+      "triangles": 984,
+      "sizeTiles": {
+        "x": 2,
+        "y": 0.22,
+        "z": 2
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_garden",
+      "level": 4,
+      "file": "assets/kingdom/models/royal_garden_lv04.glb",
+      "reference": "assets/kingdom/references/royal_garden_lv04.png",
+      "bytes": 84764,
+      "meshes": 14,
+      "materials": 14,
+      "vertices": 1862,
+      "triangles": 1528,
+      "sizeTiles": {
+        "x": 2.023,
+        "y": 0.465,
+        "z": 2.002
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_garden",
+      "level": 5,
+      "file": "assets/kingdom/models/royal_garden_lv05.glb",
+      "reference": "assets/kingdom/references/royal_garden_lv05.png",
+      "bytes": 108416,
+      "meshes": 16,
+      "materials": 16,
+      "vertices": 2435,
+      "triangles": 1988,
+      "sizeTiles": {
+        "x": 2.023,
+        "y": 0.465,
+        "z": 2.002
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_garden",
+      "level": 6,
+      "file": "assets/kingdom/models/royal_garden_lv06.glb",
+      "reference": "assets/kingdom/references/royal_garden_lv06.png",
+      "bytes": 117988,
+      "meshes": 16,
+      "materials": 16,
+      "vertices": 2693,
+      "triangles": 2212,
+      "sizeTiles": {
+        "x": 2.03,
+        "y": 0.57,
+        "z": 2.027
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_garden",
+      "level": 7,
+      "file": "assets/kingdom/models/royal_garden_lv07.glb",
+      "reference": "assets/kingdom/references/royal_garden_lv07.png",
+      "bytes": 128532,
+      "meshes": 16,
+      "materials": 16,
+      "vertices": 2983,
+      "triangles": 2420,
+      "sizeTiles": {
+        "x": 2.03,
+        "y": 0.57,
+        "z": 2.027
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_garden",
+      "level": 8,
+      "file": "assets/kingdom/models/royal_garden_lv08.glb",
+      "reference": "assets/kingdom/references/royal_garden_lv08.png",
+      "bytes": 136400,
+      "meshes": 16,
+      "materials": 16,
+      "vertices": 3202,
+      "triangles": 2564,
+      "sizeTiles": {
+        "x": 2.03,
+        "y": 0.57,
+        "z": 2.027
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_garden",
+      "level": 9,
+      "file": "assets/kingdom/models/royal_garden_lv09.glb",
+      "reference": "assets/kingdom/references/royal_garden_lv09.png",
+      "bytes": 157876,
+      "meshes": 17,
+      "materials": 17,
+      "vertices": 3728,
+      "triangles": 3164,
+      "sizeTiles": {
+        "x": 2.03,
+        "y": 0.57,
+        "z": 2.027
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_garden",
+      "level": 10,
+      "file": "assets/kingdom/models/royal_garden_lv10.glb",
+      "reference": "assets/kingdom/references/royal_garden_lv10.png",
+      "bytes": 161736,
+      "meshes": 18,
+      "materials": 18,
+      "vertices": 3800,
+      "triangles": 3196,
+      "sizeTiles": {
+        "x": 2.03,
+        "y": 0.75,
+        "z": 2.027
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "fountain",
+      "level": 1,
+      "file": "assets/kingdom/models/fountain_lv01.glb",
+      "reference": "assets/kingdom/references/fountain_lv01.png",
+      "bytes": 19012,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 397,
+      "triangles": 272,
+      "sizeTiles": {
+        "x": 0.64,
+        "y": 0.36,
+        "z": 0.64
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "fountain",
+      "level": 2,
+      "file": "assets/kingdom/models/fountain_lv02.glb",
+      "reference": "assets/kingdom/references/fountain_lv02.png",
+      "bytes": 19016,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 397,
+      "triangles": 272,
+      "sizeTiles": {
+        "x": 0.76,
+        "y": 0.44,
+        "z": 0.76
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "fountain",
+      "level": 3,
+      "file": "assets/kingdom/models/fountain_lv03.glb",
+      "reference": "assets/kingdom/references/fountain_lv03.png",
+      "bytes": 28348,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 657,
+      "triangles": 440,
+      "sizeTiles": {
+        "x": 0.84,
+        "y": 0.54,
+        "z": 0.84
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "fountain",
+      "level": 4,
+      "file": "assets/kingdom/models/fountain_lv04.glb",
+      "reference": "assets/kingdom/references/fountain_lv04.png",
+      "bytes": 29108,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 681,
+      "triangles": 452,
+      "sizeTiles": {
+        "x": 0.966,
+        "y": 0.58,
+        "z": 0.966
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "fountain",
+      "level": 5,
+      "file": "assets/kingdom/models/fountain_lv05.glb",
+      "reference": "assets/kingdom/references/fountain_lv05.png",
+      "bytes": 44504,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 969,
+      "triangles": 716,
+      "sizeTiles": {
+        "x": 1.128,
+        "y": 0.58,
+        "z": 0.966
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "fountain",
+      "level": 6,
+      "file": "assets/kingdom/models/fountain_lv06.glb",
+      "reference": "assets/kingdom/references/fountain_lv06.png",
+      "bytes": 56636,
+      "meshes": 9,
+      "materials": 9,
+      "vertices": 1263,
+      "triangles": 968,
+      "sizeTiles": {
+        "x": 1.278,
+        "y": 0.58,
+        "z": 1.017
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "fountain",
+      "level": 7,
+      "file": "assets/kingdom/models/fountain_lv07.glb",
+      "reference": "assets/kingdom/references/fountain_lv07.png",
+      "bytes": 85604,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 2022,
+      "triangles": 1564,
+      "sizeTiles": {
+        "x": 1.365,
+        "y": 0.58,
+        "z": 1.078
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "fountain",
+      "level": 8,
+      "file": "assets/kingdom/models/fountain_lv08.glb",
+      "reference": "assets/kingdom/references/fountain_lv08.png",
+      "bytes": 112288,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 2769,
+      "triangles": 2032,
+      "sizeTiles": {
+        "x": 1.51,
+        "y": 0.58,
+        "z": 1.181
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "fountain",
+      "level": 9,
+      "file": "assets/kingdom/models/fountain_lv09.glb",
+      "reference": "assets/kingdom/references/fountain_lv09.png",
+      "bytes": 127392,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 3117,
+      "triangles": 2240,
+      "sizeTiles": {
+        "x": 1.51,
+        "y": 0.74,
+        "z": 1.181
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "fountain",
+      "level": 10,
+      "file": "assets/kingdom/models/fountain_lv10.glb",
+      "reference": "assets/kingdom/references/fountain_lv10.png",
+      "bytes": 133448,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 3267,
+      "triangles": 2448,
+      "sizeTiles": {
+        "x": 1.51,
+        "y": 0.82,
+        "z": 1.181
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "windmill",
+      "level": 1,
+      "file": "assets/kingdom/models/windmill_lv01.glb",
+      "reference": "assets/kingdom/references/windmill_lv01.png",
+      "bytes": 23696,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 440,
+      "triangles": 240,
+      "sizeTiles": {
+        "x": 0.53,
+        "y": 0.73,
+        "z": 0.498
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "windmill",
+      "level": 2,
+      "file": "assets/kingdom/models/windmill_lv02.glb",
+      "reference": "assets/kingdom/references/windmill_lv02.png",
+      "bytes": 22524,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 440,
+      "triangles": 240,
+      "sizeTiles": {
+        "x": 0.61,
+        "y": 0.733,
+        "z": 0.533
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "windmill",
+      "level": 3,
+      "file": "assets/kingdom/models/windmill_lv03.glb",
+      "reference": "assets/kingdom/references/windmill_lv03.png",
+      "bytes": 24460,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 464,
+      "triangles": 252,
+      "sizeTiles": {
+        "x": 0.689,
+        "y": 0.842,
+        "z": 0.623
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "windmill",
+      "level": 4,
+      "file": "assets/kingdom/models/windmill_lv04.glb",
+      "reference": "assets/kingdom/references/windmill_lv04.png",
+      "bytes": 30092,
+      "meshes": 9,
+      "materials": 9,
+      "vertices": 557,
+      "triangles": 324,
+      "sizeTiles": {
+        "x": 0.748,
+        "y": 0.872,
+        "z": 0.623
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "windmill",
+      "level": 5,
+      "file": "assets/kingdom/models/windmill_lv05.glb",
+      "reference": "assets/kingdom/references/windmill_lv05.png",
+      "bytes": 48516,
+      "meshes": 15,
+      "materials": 15,
+      "vertices": 869,
+      "triangles": 600,
+      "sizeTiles": {
+        "x": 1.5,
+        "y": 0.872,
+        "z": 0.978
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "windmill",
+      "level": 6,
+      "file": "assets/kingdom/models/windmill_lv06.glb",
+      "reference": "assets/kingdom/references/windmill_lv06.png",
+      "bytes": 69320,
+      "meshes": 15,
+      "materials": 15,
+      "vertices": 1449,
+      "triangles": 980,
+      "sizeTiles": {
+        "x": 1.863,
+        "y": 0.872,
+        "z": 1.852
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "windmill",
+      "level": 7,
+      "file": "assets/kingdom/models/windmill_lv07.glb",
+      "reference": "assets/kingdom/references/windmill_lv07.png",
+      "bytes": 76408,
+      "meshes": 15,
+      "materials": 15,
+      "vertices": 1638,
+      "triangles": 1148,
+      "sizeTiles": {
+        "x": 1.863,
+        "y": 0.95,
+        "z": 1.852
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "windmill",
+      "level": 8,
+      "file": "assets/kingdom/models/windmill_lv08.glb",
+      "reference": "assets/kingdom/references/windmill_lv08.png",
+      "bytes": 84840,
+      "meshes": 15,
+      "materials": 15,
+      "vertices": 1870,
+      "triangles": 1312,
+      "sizeTiles": {
+        "x": 1.947,
+        "y": 0.968,
+        "z": 1.852
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "windmill",
+      "level": 9,
+      "file": "assets/kingdom/models/windmill_lv09.glb",
+      "reference": "assets/kingdom/references/windmill_lv09.png",
+      "bytes": 88976,
+      "meshes": 14,
+      "materials": 14,
+      "vertices": 2008,
+      "triangles": 1432,
+      "sizeTiles": {
+        "x": 2.07,
+        "y": 0.97,
+        "z": 1.852
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "windmill",
+      "level": 10,
+      "file": "assets/kingdom/models/windmill_lv10.glb",
+      "reference": "assets/kingdom/references/windmill_lv10.png",
+      "bytes": 93440,
+      "meshes": 15,
+      "materials": 15,
+      "vertices": 2096,
+      "triangles": 1476,
+      "sizeTiles": {
+        "x": 2.07,
+        "y": 1.14,
+        "z": 1.852
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "market",
+      "level": 1,
+      "file": "assets/kingdom/models/market_lv01.glb",
+      "reference": "assets/kingdom/references/market_lv01.png",
+      "bytes": 23108,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 371,
+      "triangles": 292,
+      "sizeTiles": {
+        "x": 0.46,
+        "y": 0.56,
+        "z": 0.46
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "market",
+      "level": 2,
+      "file": "assets/kingdom/models/market_lv02.glb",
+      "reference": "assets/kingdom/references/market_lv02.png",
+      "bytes": 23852,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 395,
+      "triangles": 304,
+      "sizeTiles": {
+        "x": 0.72,
+        "y": 0.56,
+        "z": 0.58
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "market",
+      "level": 3,
+      "file": "assets/kingdom/models/market_lv03.glb",
+      "reference": "assets/kingdom/references/market_lv03.png",
+      "bytes": 31824,
+      "meshes": 9,
+      "materials": 9,
+      "vertices": 591,
+      "triangles": 412,
+      "sizeTiles": {
+        "x": 0.977,
+        "y": 0.517,
+        "z": 0.492
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "market",
+      "level": 4,
+      "file": "assets/kingdom/models/market_lv04.glb",
+      "reference": "assets/kingdom/references/market_lv04.png",
+      "bytes": 46416,
+      "meshes": 9,
+      "materials": 9,
+      "vertices": 990,
+      "triangles": 712,
+      "sizeTiles": {
+        "x": 1.28,
+        "y": 0.517,
+        "z": 0.492
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "market",
+      "level": 5,
+      "file": "assets/kingdom/models/market_lv05.glb",
+      "reference": "assets/kingdom/references/market_lv05.png",
+      "bytes": 51272,
+      "meshes": 13,
+      "materials": 13,
+      "vertices": 1002,
+      "triangles": 700,
+      "sizeTiles": {
+        "x": 1.681,
+        "y": 0.6,
+        "z": 0.882
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "market",
+      "level": 6,
+      "file": "assets/kingdom/models/market_lv06.glb",
+      "reference": "assets/kingdom/references/market_lv06.png",
+      "bytes": 59692,
+      "meshes": 15,
+      "materials": 15,
+      "vertices": 1176,
+      "triangles": 802,
+      "sizeTiles": {
+        "x": 1.681,
+        "y": 0.6,
+        "z": 1.167
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "market",
+      "level": 7,
+      "file": "assets/kingdom/models/market_lv07.glb",
+      "reference": "assets/kingdom/references/market_lv07.png",
+      "bytes": 51448,
+      "meshes": 11,
+      "materials": 11,
+      "vertices": 1068,
+      "triangles": 744,
+      "sizeTiles": {
+        "x": 1.91,
+        "y": 0.7,
+        "z": 1.318
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "market",
+      "level": 8,
+      "file": "assets/kingdom/models/market_lv08.glb",
+      "reference": "assets/kingdom/references/market_lv08.png",
+      "bytes": 92680,
+      "meshes": 16,
+      "materials": 16,
+      "vertices": 2053,
+      "triangles": 1434,
+      "sizeTiles": {
+        "x": 1.91,
+        "y": 0.7,
+        "z": 1.538
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "market",
+      "level": 9,
+      "file": "assets/kingdom/models/market_lv09.glb",
+      "reference": "assets/kingdom/references/market_lv09.png",
+      "bytes": 111876,
+      "meshes": 18,
+      "materials": 18,
+      "vertices": 2530,
+      "triangles": 1738,
+      "sizeTiles": {
+        "x": 1.91,
+        "y": 0.76,
+        "z": 1.538
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "market",
+      "level": 10,
+      "file": "assets/kingdom/models/market_lv10.glb",
+      "reference": "assets/kingdom/references/market_lv10.png",
+      "bytes": 132032,
+      "meshes": 19,
+      "materials": 19,
+      "vertices": 3030,
+      "triangles": 2210,
+      "sizeTiles": {
+        "x": 2.136,
+        "y": 0.76,
+        "z": 1.564
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "library",
+      "level": 1,
+      "file": "assets/kingdom/models/library_lv01.glb",
+      "reference": "assets/kingdom/references/library_lv01.png",
+      "bytes": 21996,
+      "meshes": 8,
+      "materials": 8,
+      "vertices": 372,
+      "triangles": 184,
+      "sizeTiles": {
+        "x": 0.482,
+        "y": 0.37,
+        "z": 0.493
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "library",
+      "level": 2,
+      "file": "assets/kingdom/models/library_lv02.glb",
+      "reference": "assets/kingdom/references/library_lv02.png",
+      "bytes": 31408,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 575,
+      "triangles": 304,
+      "sizeTiles": {
+        "x": 0.844,
+        "y": 0.56,
+        "z": 0.518
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "library",
+      "level": 3,
+      "file": "assets/kingdom/models/library_lv03.glb",
+      "reference": "assets/kingdom/references/library_lv03.png",
+      "bytes": 30312,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 479,
+      "triangles": 256,
+      "sizeTiles": {
+        "x": 0.594,
+        "y": 0.68,
+        "z": 0.609
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "library",
+      "level": 4,
+      "file": "assets/kingdom/models/library_lv04.glb",
+      "reference": "assets/kingdom/references/library_lv04.png",
+      "bytes": 31156,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 503,
+      "triangles": 268,
+      "sizeTiles": {
+        "x": 0.594,
+        "y": 0.68,
+        "z": 0.609
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "library",
+      "level": 5,
+      "file": "assets/kingdom/models/library_lv05.glb",
+      "reference": "assets/kingdom/references/library_lv05.png",
+      "bytes": 37108,
+      "meshes": 13,
+      "materials": 13,
+      "vertices": 644,
+      "triangles": 336,
+      "sizeTiles": {
+        "x": 0.751,
+        "y": 0.67,
+        "z": 0.761
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "library",
+      "level": 6,
+      "file": "assets/kingdom/models/library_lv06.glb",
+      "reference": "assets/kingdom/references/library_lv06.png",
+      "bytes": 43368,
+      "meshes": 13,
+      "materials": 13,
+      "vertices": 820,
+      "triangles": 440,
+      "sizeTiles": {
+        "x": 0.801,
+        "y": 0.67,
+        "z": 0.761
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "library",
+      "level": 7,
+      "file": "assets/kingdom/models/library_lv07.glb",
+      "reference": "assets/kingdom/references/library_lv07.png",
+      "bytes": 86672,
+      "meshes": 14,
+      "materials": 14,
+      "vertices": 1928,
+      "triangles": 1568,
+      "sizeTiles": {
+        "x": 2.132,
+        "y": 0.9,
+        "z": 1.091
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "library",
+      "level": 8,
+      "file": "assets/kingdom/models/library_lv08.glb",
+      "reference": "assets/kingdom/references/library_lv08.png",
+      "bytes": 88932,
+      "meshes": 14,
+      "materials": 14,
+      "vertices": 1992,
+      "triangles": 1604,
+      "sizeTiles": {
+        "x": 2.22,
+        "y": 0.95,
+        "z": 1.091
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "library",
+      "level": 9,
+      "file": "assets/kingdom/models/library_lv09.glb",
+      "reference": "assets/kingdom/references/library_lv09.png",
+      "bytes": 92252,
+      "meshes": 13,
+      "materials": 13,
+      "vertices": 2112,
+      "triangles": 1660,
+      "sizeTiles": {
+        "x": 2.648,
+        "y": 1.26,
+        "z": 1.091
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "library",
+      "level": 10,
+      "file": "assets/kingdom/models/library_lv10.glb",
+      "reference": "assets/kingdom/references/library_lv10.png",
+      "bytes": 104212,
+      "meshes": 13,
+      "materials": 13,
+      "vertices": 2416,
+      "triangles": 2032,
+      "sizeTiles": {
+        "x": 2.672,
+        "y": 1.2,
+        "z": 1.091
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "level": 1,
+      "file": "assets/kingdom/models/puzzle_tower_lv01.glb",
+      "reference": "assets/kingdom/references/puzzle_tower_lv01.png",
+      "bytes": 7740,
+      "meshes": 4,
+      "materials": 4,
+      "vertices": 84,
+      "triangles": 40,
+      "sizeTiles": {
+        "x": 0.456,
+        "y": 0.51,
+        "z": 0.48
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "level": 2,
+      "file": "assets/kingdom/models/puzzle_tower_lv02.glb",
+      "reference": "assets/kingdom/references/puzzle_tower_lv02.png",
+      "bytes": 13380,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 174,
+      "triangles": 136,
+      "sizeTiles": {
+        "x": 0.483,
+        "y": 0.62,
+        "z": 0.48
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "level": 3,
+      "file": "assets/kingdom/models/puzzle_tower_lv03.glb",
+      "reference": "assets/kingdom/references/puzzle_tower_lv03.png",
+      "bytes": 25976,
+      "meshes": 9,
+      "materials": 9,
+      "vertices": 432,
+      "triangles": 316,
+      "sizeTiles": {
+        "x": 0.537,
+        "y": 0.74,
+        "z": 0.537
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "level": 4,
+      "file": "assets/kingdom/models/puzzle_tower_lv04.glb",
+      "reference": "assets/kingdom/references/puzzle_tower_lv04.png",
+      "bytes": 37068,
+      "meshes": 9,
+      "materials": 9,
+      "vertices": 732,
+      "triangles": 568,
+      "sizeTiles": {
+        "x": 0.616,
+        "y": 0.765,
+        "z": 0.616
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "level": 5,
+      "file": "assets/kingdom/models/puzzle_tower_lv05.glb",
+      "reference": "assets/kingdom/references/puzzle_tower_lv05.png",
+      "bytes": 52588,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 1128,
+      "triangles": 868,
+      "sizeTiles": {
+        "x": 0.7,
+        "y": 0.783,
+        "z": 0.7
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "level": 6,
+      "file": "assets/kingdom/models/puzzle_tower_lv06.glb",
+      "reference": "assets/kingdom/references/puzzle_tower_lv06.png",
+      "bytes": 56988,
+      "meshes": 11,
+      "materials": 11,
+      "vertices": 1224,
+      "triangles": 916,
+      "sizeTiles": {
+        "x": 0.7,
+        "y": 1.04,
+        "z": 0.7
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "level": 7,
+      "file": "assets/kingdom/models/puzzle_tower_lv07.glb",
+      "reference": "assets/kingdom/references/puzzle_tower_lv07.png",
+      "bytes": 66148,
+      "meshes": 14,
+      "materials": 14,
+      "vertices": 1388,
+      "triangles": 928,
+      "sizeTiles": {
+        "x": 0.767,
+        "y": 1.237,
+        "z": 0.7
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "level": 8,
+      "file": "assets/kingdom/models/puzzle_tower_lv08.glb",
+      "reference": "assets/kingdom/references/puzzle_tower_lv08.png",
+      "bytes": 77280,
+      "meshes": 14,
+      "materials": 14,
+      "vertices": 1688,
+      "triangles": 1180,
+      "sizeTiles": {
+        "x": 0.767,
+        "y": 1.237,
+        "z": 0.7
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "level": 9,
+      "file": "assets/kingdom/models/puzzle_tower_lv09.glb",
+      "reference": "assets/kingdom/references/puzzle_tower_lv09.png",
+      "bytes": 71592,
+      "meshes": 15,
+      "materials": 15,
+      "vertices": 1505,
+      "triangles": 1004,
+      "sizeTiles": {
+        "x": 0.901,
+        "y": 1.434,
+        "z": 0.7
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "puzzle_tower",
+      "level": 10,
+      "file": "assets/kingdom/models/puzzle_tower_lv10.glb",
+      "reference": "assets/kingdom/references/puzzle_tower_lv10.png",
+      "bytes": 91816,
+      "meshes": 16,
+      "materials": 16,
+      "vertices": 1982,
+      "triangles": 1644,
+      "sizeTiles": {
+        "x": 0.901,
+        "y": 1.434,
+        "z": 0.744
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_castle",
+      "level": 1,
+      "file": "assets/kingdom/models/royal_castle_lv01.glb",
+      "reference": "assets/kingdom/references/royal_castle_lv01.png",
+      "bytes": 12148,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 148,
+      "triangles": 76,
+      "sizeTiles": {
+        "x": 0.398,
+        "y": 0.75,
+        "z": 0.418
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_castle",
+      "level": 2,
+      "file": "assets/kingdom/models/royal_castle_lv02.glb",
+      "reference": "assets/kingdom/references/royal_castle_lv02.png",
+      "bytes": 14984,
+      "meshes": 6,
+      "materials": 6,
+      "vertices": 232,
+      "triangles": 116,
+      "sizeTiles": {
+        "x": 1,
+        "y": 1.24,
+        "z": 0.45
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_castle",
+      "level": 3,
+      "file": "assets/kingdom/models/royal_castle_lv03.glb",
+      "reference": "assets/kingdom/references/royal_castle_lv03.png",
+      "bytes": 19868,
+      "meshes": 7,
+      "materials": 7,
+      "vertices": 340,
+      "triangles": 168,
+      "sizeTiles": {
+        "x": 1.86,
+        "y": 1.24,
+        "z": 0.47
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_castle",
+      "level": 4,
+      "file": "assets/kingdom/models/royal_castle_lv04.glb",
+      "reference": "assets/kingdom/references/royal_castle_lv04.png",
+      "bytes": 27540,
+      "meshes": 9,
+      "materials": 9,
+      "vertices": 496,
+      "triangles": 244,
+      "sizeTiles": {
+        "x": 1.86,
+        "y": 1.32,
+        "z": 1.237
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_castle",
+      "level": 5,
+      "file": "assets/kingdom/models/royal_castle_lv05.glb",
+      "reference": "assets/kingdom/references/royal_castle_lv05.png",
+      "bytes": 52948,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 1184,
+      "triangles": 628,
+      "sizeTiles": {
+        "x": 2.46,
+        "y": 1.54,
+        "z": 1.258
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_castle",
+      "level": 6,
+      "file": "assets/kingdom/models/royal_castle_lv06.glb",
+      "reference": "assets/kingdom/references/royal_castle_lv06.png",
+      "bytes": 63328,
+      "meshes": 10,
+      "materials": 10,
+      "vertices": 1480,
+      "triangles": 780,
+      "sizeTiles": {
+        "x": 2.744,
+        "y": 1.54,
+        "z": 1.258
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_castle",
+      "level": 7,
+      "file": "assets/kingdom/models/royal_castle_lv07.glb",
+      "reference": "assets/kingdom/references/royal_castle_lv07.png",
+      "bytes": 92796,
+      "meshes": 13,
+      "materials": 13,
+      "vertices": 2126,
+      "triangles": 1684,
+      "sizeTiles": {
+        "x": 3.07,
+        "y": 1.384,
+        "z": 1.595
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_castle",
+      "level": 8,
+      "file": "assets/kingdom/models/royal_castle_lv08.glb",
+      "reference": "assets/kingdom/references/royal_castle_lv08.png",
+      "bytes": 102012,
+      "meshes": 13,
+      "materials": 13,
+      "vertices": 2349,
+      "triangles": 2034,
+      "sizeTiles": {
+        "x": 3.07,
+        "y": 1.384,
+        "z": 1.595
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_castle",
+      "level": 9,
+      "file": "assets/kingdom/models/royal_castle_lv09.glb",
+      "reference": "assets/kingdom/references/royal_castle_lv09.png",
+      "bytes": 113384,
+      "meshes": 11,
+      "materials": 11,
+      "vertices": 2677,
+      "triangles": 2530,
+      "sizeTiles": {
+        "x": 3.07,
+        "y": 1.384,
+        "z": 1.602
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    },
+    {
+      "building": "royal_castle",
+      "level": 10,
+      "file": "assets/kingdom/models/royal_castle_lv10.glb",
+      "reference": "assets/kingdom/references/royal_castle_lv10.png",
+      "bytes": 115988,
+      "meshes": 12,
+      "materials": 12,
+      "vertices": 2737,
+      "triangles": 2426,
+      "sizeTiles": {
+        "x": 3.07,
+        "y": 1.72,
+        "z": 1.602
+      },
+      "glbVerified": true,
+      "visuallyVerified": true
+    }
+  ]
+}

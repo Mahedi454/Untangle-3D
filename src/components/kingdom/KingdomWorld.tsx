@@ -15,6 +15,8 @@ import { GRID, footprint, landSize, wallLinks } from '../../engine/kingdomEngine
 import type { KingdomState } from '../../types/user.types';
 import { BuildingArt } from './BuildingArt';
 import { SkiaTerrain } from './SkiaTerrain';
+import { SkiaBuildings, type BuildingItem } from './model3d/SkiaBuildings';
+import { getMesh, hasModel, useBuildingModels } from './model3d/loader';
 import { Prop, tileHash } from './WorldProps';
 
 type Pt = [number, number];
@@ -25,6 +27,8 @@ export const TILE_W = 64;
 /** Buildings are drawn a little smaller than their tile so they sit inside the grid and stay readable. */
 const BUILDING_SCALE = 0.8;
 const TILE_H = TILE_W / 2;
+/** The 3D models fill a larger part of their tiles than the old 2D art did, so they are drawn bigger. */
+const MODEL_SCALE = 1.1;
 /** Extra rows/columns of forest drawn around the 15x15 board. */
 const RING = 2;
 
@@ -428,6 +432,8 @@ interface Props {
   rotation?: Rot;
   /** Draw the ground with the GPU renderer (default). Tests and previews use the SVG version. */
   gpu?: boolean;
+  /** Draw buildings as real 3D models (GLB) when available (default). Tests and previews use the 2D art. */
+  models3d?: boolean;
   onTilePress: (col: number, row: number) => void;
   onBuildingPress: (uid: string) => void;
 }
@@ -448,6 +454,7 @@ function KingdomWorldBase({
   preview,
   rotation = 0,
   gpu = true,
+  models3d = true,
   onTilePress,
   onBuildingPress,
 }: Props) {
@@ -506,9 +513,73 @@ function KingdomWorldBase({
 
   const useGpu = gpu && rotation === 0;
 
+  // 3D models: loaded on demand; a building keeps its 2D art until its model is ready.
+  const wanted = useMemo(() => {
+    const list = kingdom.buildings.map((b) => ({ type: b.type, level: b.level }));
+    if (preview) list.push({ type: preview.type, level: 1 });
+    return list;
+  }, [kingdom.buildings, preview]);
+  const modelVersion = useBuildingModels(wanted, models3d);
+  const is3d = (type: string, level: number) =>
+    models3d && hasModel(type, level) && !!getMesh(type, level);
+  const items3d = useMemo<BuildingItem[]>(() => {
+    if (!models3d) return [];
+    const out: BuildingItem[] = [];
+    for (const b of sorted) {
+      if (!is3d(b.type, b.level)) continue;
+      const def = getBuilding(b.type);
+      const [cx, cy] = tileCentre(b.col + (def.w - 1) / 2, b.row + (def.h - 1) / 2);
+      const faded = selInfo && selB && b.uid !== selB.uid && isInFront(b, selInfo);
+      out.push({
+        uid: b.uid,
+        type: b.type,
+        level: b.level,
+        flip: b.flip,
+        cx,
+        cy,
+        w: def.w,
+        alpha: faded ? 0.28 : jobs?.[b.uid]?.kind === 'build' ? 0.5 : 1,
+        selected: b.uid === selectedUid,
+      });
+    }
+    if (preview && is3d(preview.type, 1)) {
+      const def = getBuilding(preview.type);
+      const [cx, cy] = tileCentre(preview.col + (def.w - 1) / 2, preview.row + (def.h - 1) / 2);
+      out.push({
+        uid: 'preview',
+        type: preview.type,
+        level: 1,
+        flip: false,
+        cx,
+        cy,
+        w: def.w,
+        alpha: 0.85,
+        selected: false,
+        ghost: true,
+      });
+    }
+    return out;
+  }, [
+    models3d,
+    sorted,
+    modelVersion,
+    selectedUid,
+    selB,
+    selInfo,
+    jobs,
+    preview,
+    rotation,
+    off,
+    land,
+  ]);
+
+  const has3d = items3d.length > 0;
+  const separateTerrain = !useGpu && has3d;
+  const on3d = (uid: string) => has3d && items3d.some((i) => i.uid === uid);
+
   const content = (
     <Svg width={W} height={H}>
-      {useGpu ? null : (
+      {useGpu || separateTerrain ? null : (
         <Terrain
           themeId={kingdom.theme}
           land={land}
@@ -583,32 +654,49 @@ function KingdomWorldBase({
             opacity={selInfo && selB && b.uid !== selB.uid && isInFront(b, selInfo) ? 0.28 : 1}
             onPress={() => onBuildingPress(b.uid)}
           >
-            <Ellipse
-              cx={cx + TILE_W * 0.03}
-              cy={cy + TILE_H * 0.1}
-              rx={TILE_W * def.w * 0.4}
-              ry={TILE_W * def.w * 0.2}
-              fill="rgba(0,0,0,0.25)"
-            />
-            {selected ? (
+            {on3d(b.uid) ? (
               <Polygon
-                points={P(ring)}
-                fill="rgba(255,200,87,0.28)"
-                stroke={Brand.accent}
-                strokeWidth={3}
+                points={P([
+                  [cx, cy - (TILE_H * def.w) / 2],
+                  [cx + (TILE_W * def.w) / 2, cy],
+                  [cx + (TILE_W * def.w) / 2, cy - TILE_W * 0.55 * def.w],
+                  [cx, cy - TILE_W * 0.85 * def.w],
+                  [cx - (TILE_W * def.w) / 2, cy - TILE_W * 0.55 * def.w],
+                  [cx - (TILE_W * def.w) / 2, cy],
+                  [cx, cy + (TILE_H * def.w) / 2],
+                ])}
+                fill="rgba(255,255,255,0.001)"
               />
-            ) : null}
-            <G opacity={jobs?.[b.uid]?.kind === 'build' ? 0.5 : 1}>
-              <BuildingArt
-                type={b.type}
-                level={b.level}
-                flip={b.flip}
-                cx={cx}
-                cy={cy}
-                tw={TILE_W * def.w * BUILDING_SCALE}
-                links={CONNECTS_WALLS.includes(b.type) ? wallLinks(kingdom, b) : 0}
-              />
-            </G>
+            ) : (
+              <>
+                <Ellipse
+                  cx={cx + TILE_W * 0.03}
+                  cy={cy + TILE_H * 0.1}
+                  rx={TILE_W * def.w * 0.4}
+                  ry={TILE_W * def.w * 0.2}
+                  fill="rgba(0,0,0,0.25)"
+                />
+                {selected ? (
+                  <Polygon
+                    points={P(ring)}
+                    fill="rgba(255,200,87,0.28)"
+                    stroke={Brand.accent}
+                    strokeWidth={3}
+                  />
+                ) : null}
+                <G opacity={jobs?.[b.uid]?.kind === 'build' ? 0.5 : 1}>
+                  <BuildingArt
+                    type={b.type}
+                    level={b.level}
+                    flip={b.flip}
+                    cx={cx}
+                    cy={cy}
+                    tw={TILE_W * def.w * BUILDING_SCALE}
+                    links={CONNECTS_WALLS.includes(b.type) ? wallLinks(kingdom, b) : 0}
+                  />
+                </G>
+              </>
+            )}
             {jobs?.[b.uid] ? (
               <G>
                 <Rect
@@ -730,10 +818,36 @@ function KingdomWorldBase({
     </Svg>
   );
 
-  if (!useGpu) return content;
+  if (!useGpu && !has3d) return content;
   return (
     <View style={{ width: W, height: H }}>
-      <SkiaTerrain themeId={kingdom.theme} land={land} occupiedKey={occupiedKey} />
+      {useGpu ? (
+        <SkiaTerrain themeId={kingdom.theme} land={land} occupiedKey={occupiedKey} />
+      ) : separateTerrain ? (
+        <Svg
+          width={W}
+          height={H}
+          style={{ position: 'absolute', left: 0, top: 0 }}
+          pointerEvents="none"
+        >
+          <Terrain
+            themeId={kingdom.theme}
+            land={land}
+            rotation={rotation}
+            occupiedKey={occupiedKey}
+          />
+        </Svg>
+      ) : null}
+      {has3d ? (
+        <SkiaBuildings
+          items={items3d}
+          rotation={rotation}
+          width={W}
+          height={H}
+          tileW={TILE_W * MODEL_SCALE}
+          version={modelVersion}
+        />
+      ) : null}
       {content}
     </View>
   );

@@ -685,7 +685,7 @@ export default function KingdomScreen() {
       {/* LEFT: tasks, leaderboard, achievements, notifications (with short captions) */}
       {!busy ? (
         <View
-          style={[styles.leftCol, { left: L, top: portrait ? T + 76 : T + 68 }]}
+          style={[styles.leftCol, { left: L, top: portrait ? T + 112 : T + 68 }]}
           pointerEvents="box-none"
         >
           <SquareButton
@@ -720,7 +720,7 @@ export default function KingdomScreen() {
       {/* RIGHT: settings, customization, zoom in, zoom out, centre, home */}
       {!busy ? (
         <View
-          style={[styles.rightCol, { right: R, top: portrait ? T + 140 : T + 56 }]}
+          style={[styles.rightCol, { right: R, top: portrait ? T + 142 : T + 56 }]}
           pointerEvents="box-none"
         >
           <SquareButton
@@ -1243,8 +1243,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  leftCol: { position: 'absolute', gap: 4 },
-  rightCol: { position: 'absolute', gap: 8 },
+  leftCol: { position: 'absolute', gap: 16 },
+  rightCol: { position: 'absolute', gap: 14 },
   squareWrap: { width: 64, alignItems: 'center' },
   squareBtn: {
     width: 48,

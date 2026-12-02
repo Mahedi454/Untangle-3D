@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>UNTANGLE 3D · Kingdom 3D Generator</title>
+    <style>
+      :root {
+        --bg: #12182b;
+        --panel: #1b2340;
+        --line: rgba(255, 255, 255, 0.14);
+        --text: #f5f1e8;
+        --muted: #a9b4d0;
+        --gold: #ffc857;
+        --blue: #2878e5;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, Segoe UI, Roboto, sans-serif; }
+      #app { display: grid; grid-template-columns: 320px 1fr; height: 100%; }
+      aside { background: var(--panel); border-right: 1px solid var(--line); padding: 18px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+      h1 { font-size: 17px; margin: 0; }
+      h1 small { display: block; color: var(--muted); font-weight: 400; margin-top: 4px; font-size: 12px; }
+      label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+      select, button { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #232d52; color: var(--text); font-size: 14px; }
+      button { cursor: pointer; font-weight: 600; }
+      button:hover { background: #2c386a; }
+      button.primary { background: var(--blue); border-color: transparent; }
+      button.gold { background: var(--gold); color: #3a2a00; border-color: transparent; }
+      .row { display: flex; gap: 8px; }
+      .row > * { flex: 1; }
+      .toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
+      .toggle input { width: 18px; height: 18px; }
+      #stats { background: #151c35; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.7; }
+      #stats b { color: var(--gold); }
+      #status { font-size: 12px; color: var(--muted); min-height: 32px; }
+      #stage { position: relative; }
+      canvas { display: block; width: 100%; height: 100%; }
+      #hint { position: absolute; left: 14px; bottom: 12px; font-size: 12px; color: var(--muted); background: rgba(18, 24, 43, 0.7); padding: 6px 10px; border-radius: 8px; }
+      #ref { width: 100%; border-radius: 10px; border: 1px solid var(--line); background: #70c94b33; }
+      body.capture aside, body.capture #hint { display: none; }
+      body.capture #app { grid-template-columns: 1fr; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <aside>
+        <h1>Kingdom 3D Generator<small>Real Three.js geometry → GLB</small></h1>
+        <div>
+          <label for="building">Building</label>
+          <select id="building"></select>
+        </div>
+        <div>
+          <label for="level">Level</label>
+          <select id="level"></select>
+        </div>
+        <div class="row">
+          <button id="reset">Reset camera</button>
+          <button id="zoomIn">Zoom +</button>
+          <button id="zoomOut">Zoom −</button>
+        </div>
+        <label class="toggle"><input id="wire" type="checkbox" /> Wireframe preview</label>
+        <label class="toggle"><input id="auto" type="checkbox" /> Auto-rotate</label>
+        <button id="export" class="primary">Export GLB</button>
+        <button id="exportAll" class="gold">Export all models (ZIP)</button>
+        <div id="status"></div>
+        <div id="stats"></div>
+        <div>
+          <label>2D reference for this level</label>
+          <img id="ref" alt="2D reference" />
+        </div>
+      </aside>
+      <div id="stage">
+        <div id="hint">Drag: rotate · Right-drag: pan · Wheel / pinch: zoom</div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
