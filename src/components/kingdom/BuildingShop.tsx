@@ -60,10 +60,10 @@ export function BuildingShop({
   const t = useT();
   const [note, setNote] = useState<string | null>(null);
   const [category, setCategory] = useState<BuildingCategory | 'all'>('all');
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const wide = width >= 700;
-  const cols = wide ? 5 : 3;
-  const cardWidth = wide ? 128 : (`${100 / cols - 1.6}%` as const);
+  // the buildings always sit in one row that you swipe sideways
+  const cardWidth = 132;
 
   useEffect(() => {
     if (!visible) setNote(null);
@@ -97,7 +97,7 @@ export function BuildingShop({
 
   return (
     <Modal dark visible={visible} onRequestClose={onClose} wide={wide}>
-      {wide ? null : <Text style={styles.title}>{t('shop')}</Text>}
+      <Text style={styles.title}>{t('shop')}</Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -123,9 +123,9 @@ export function BuildingShop({
         ))}
       </ScrollView>
       <ScrollView
-        horizontal={wide}
-        style={wide ? undefined : { maxHeight: Math.max(120, height - 350) }}
-        contentContainerStyle={wide ? styles.row : styles.grid}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.row}
         showsVerticalScrollIndicator={false}
       >
         {shown.length === 0 ? <Text style={styles.empty}>{t('nothingHere')}</Text> : null}
