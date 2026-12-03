@@ -1,16 +1,18 @@
 import {
-  BlendMode,
+  AlphaType,
   Canvas,
+  ColorType,
+  FilterMode,
+  MipmapMode,
   PaintStyle,
   Picture,
   Skia,
   type SkPicture,
-  type SkVertices,
-  VertexMode,
+  type SkImage,
 } from '@shopify/react-native-skia';
 import { memo, useMemo } from 'react';
 import { getMesh, modelKey } from './loader';
-import { projectMesh } from './project';
+import { rasterizeMesh, type Sprite } from './raster';
 
 /**
  * Draws the real 3D building models (GLB) in the village. Each model is projected into the fixed
@@ -32,6 +34,8 @@ export interface BuildingItem {
   selected: boolean;
   /** Placement preview: green ring instead of a shadow-only base. */
   ghost?: boolean;
+  /** Wall pieces: which sides touch another wall (1 N, 2 E, 4 S, 8 W). */
+  links?: number;
 }
 
 interface Props {
@@ -44,32 +48,46 @@ interface Props {
   version: number;
 }
 
-const vertexCache = new Map<string, SkVertices>();
+/** Image pixels per world pixel of the rendered building images (sharp when the map is scaled down). */
+const SPRITE_PX = 2;
+/** Linked wall pieces would stack into a dark band, so they cast no separate shadow. */
+const NO_SHADOW = new Set(['wall', 'gate', 'guard_tower', 'lamp_post', 'bridge', 'garden']);
 
-function verticesFor(
+interface Rendered {
+  image: SkImage;
+  sprite: Sprite;
+}
+const spriteCache = new Map<string, Rendered>();
+
+/** Renders a model into an image with a depth buffer (see raster.ts); cached per model, view and mirror. */
+function spriteFor(
   type: string,
   level: number,
   rotation: number,
   flip: boolean,
   tileW: number,
-): SkVertices | null {
-  const key = `${modelKey(type, level)}|${rotation}|${flip ? 1 : 0}|${tileW}`;
-  const hit = vertexCache.get(key);
+  links: number,
+): Rendered | null {
+  const key = `${modelKey(type, level)}|${links}|${rotation}|${flip ? 1 : 0}|${tileW}`;
+  const hit = spriteCache.get(key);
   if (hit) return hit;
-  const mesh = getMesh(type, level);
+  const mesh = getMesh(type, level, links);
   if (!mesh) return null;
-  const p = projectMesh(mesh, rotation, flip, tileW);
-  const count = p.triangleCount * 3;
-  const positions = new Array<{ x: number; y: number }>(count);
-  const colors = new Array<Float32Array>(count);
-  for (let i = 0; i < count; i++) {
-    positions[i] = { x: p.points[i * 2], y: p.points[i * 2 + 1] };
-    const t = Math.floor(i / 3) * 3;
-    colors[i] = Float32Array.of(p.colors[t] / 255, p.colors[t + 1] / 255, p.colors[t + 2] / 255, 1);
-  }
-  const verts = Skia.MakeVertices(VertexMode.Triangles, positions, null, colors, null);
-  vertexCache.set(key, verts);
-  return verts;
+  const sprite = rasterizeMesh(mesh, rotation, flip, tileW, SPRITE_PX);
+  const image = Skia.Image.MakeImage(
+    {
+      width: sprite.width,
+      height: sprite.height,
+      alphaType: AlphaType.Premul,
+      colorType: ColorType.RGBA_8888,
+    },
+    Skia.Data.fromBytes(sprite.pixels),
+    sprite.width * 4,
+  );
+  if (!image) return null;
+  const rendered = { image, sprite };
+  spriteCache.set(key, rendered);
+  return rendered;
 }
 
 export function recordBuildings(
@@ -86,11 +104,27 @@ export function recordBuildings(
   const stroke = Skia.Paint();
   stroke.setAntiAlias(true);
   stroke.setStyle(PaintStyle.Stroke);
-  const vertexPaint = Skia.Paint();
+  const imagePaint = Skia.Paint();
+
+  // all ground shadows first, so a shadow never lands on top of a neighbouring building
+  for (const it of items) {
+    if (!getMesh(it.type, it.level, it.links ?? 0) || NO_SHADOW.has(it.type)) continue;
+    const half = (tileW * it.w) / 2;
+    fill.setColor(Skia.Color(`rgba(0,0,0,${(0.2 * it.alpha).toFixed(3)})`));
+    canvas.drawOval(
+      Skia.XYWHRect(
+        it.cx - half * 0.62 + tileW * 0.04,
+        it.cy - half * 0.17,
+        half * 1.24,
+        half * 0.5,
+      ),
+      fill,
+    );
+  }
 
   for (const it of items) {
-    const verts = verticesFor(it.type, it.level, rotation, it.flip, tileW);
-    if (!verts) continue;
+    const rendered = spriteFor(it.type, it.level, rotation, it.flip, tileW, it.links ?? 0);
+    if (!rendered) continue;
     canvas.save();
     canvas.translate(it.cx, it.cy);
     if (it.alpha < 1) {
@@ -112,14 +146,22 @@ export function recordBuildings(
       stroke.setStrokeWidth(3);
       canvas.drawPath(ring.build(), stroke);
     }
-    fill.setColor(Skia.Color('rgba(0,0,0,0.25)'));
-    canvas.drawOval(
-      Skia.XYWHRect(-half * 0.8 + tileW * 0.03, tileW * 0.05 - half * 0.2, half * 1.6, half * 0.8),
-      fill,
+    const { image, sprite } = rendered;
+    canvas.drawImageRectOptions(
+      image,
+      Skia.XYWHRect(0, 0, sprite.width, sprite.height),
+      Skia.XYWHRect(
+        -sprite.originX / sprite.pxPerUnit,
+        -sprite.originY / sprite.pxPerUnit,
+        sprite.width / sprite.pxPerUnit,
+        sprite.height / sprite.pxPerUnit,
+      ),
+      FilterMode.Linear,
+      MipmapMode.Linear,
+      imagePaint,
     );
-    canvas.drawVertices(verts, BlendMode.Dst, vertexPaint);
-    canvas.restore();
     if (it.alpha < 1) canvas.restore();
+    canvas.restore();
   }
   return recorder.finishRecordingAsPicture();
 }

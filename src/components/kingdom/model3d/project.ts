@@ -16,22 +16,23 @@ export interface Projected {
 /** Height of one model unit relative to the tile width (true isometric: 2:1 ground, 30 degrees up). */
 export const HEIGHT_PER_TILE_W = 0.612;
 
-const LIGHT = (() => {
+export const LIGHT = (() => {
   const v = [0.28, 0.8, 0.52];
   const l = Math.hypot(v[0], v[1], v[2]);
   return v.map((c) => c / l);
 })();
-const VIEW = (() => {
+export const VIEW = (() => {
   const v = [1, 0.82, 1];
   const l = Math.hypot(v[0], v[1], v[2]);
   return v.map((c) => c / l);
 })();
 
-const clamp255 = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+export const clamp255 = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
 
 /**
  * @param rotation view rotation in quarter turns (0-3), same convention as the world map
  * @param flip mirrored placement
+ * @param maxEdge triangles with a longer edge (in tiles) are split before depth sorting
  * @param tileW pixel width of one tile diamond (already including any building scale)
  */
 export function projectMesh(
@@ -39,6 +40,7 @@ export function projectMesh(
   rotation: number,
   flip: boolean,
   tileW: number,
+  maxEdge = 0.22,
 ): Projected {
   const n = mesh.triangleCount;
   const src = mesh.positions;
@@ -56,7 +58,28 @@ export function projectMesh(
     vz[i] = z;
   }
 
-  const kept: { tri: number; depth: number; light: number }[] = [];
+  interface Piece {
+    /** x,y,z of the three corners (model space after rotation/mirror). */
+    p: number[];
+    tri: number;
+    light: number;
+    depth: number;
+  }
+  const kept: Piece[] = [];
+
+  const push = (p: number[], tri: number, light: number) => {
+    kept.push({
+      p,
+      tri,
+      light,
+      depth:
+        ((p[0] + p[3] + p[6]) * VIEW[0] +
+          (p[1] + p[4] + p[7]) * VIEW[1] +
+          (p[2] + p[5] + p[8]) * VIEW[2]) /
+        3,
+    });
+  };
+
   for (let t = 0; t < n; t++) {
     const a = t * 3;
     const b = a + 1;
@@ -77,17 +100,44 @@ export function projectMesh(
     ny *= s;
     nz *= s;
     if (nx * VIEW[0] + ny * VIEW[1] + nz * VIEW[2] <= 0.0001) continue; // faces away from the camera
-    const cx = (vx[a] + vx[b] + vx[c]) / 3;
-    const cy = (vy[a] + vy[b] + vy[c]) / 3;
-    const cz = (vz[a] + vz[b] + vz[c]) / 3;
     const lam = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
-    kept.push({
-      tri: t,
-      depth: cx * VIEW[0] + cy * VIEW[1] + cz * VIEW[2],
-      light: 0.72 + 0.5 * lam,
-    });
+    const light = 0.72 + 0.5 * lam;
+
+    // Split big triangles so that depth sorting works per small piece: without this, doors, windows
+    // and other details lying on a large wall would be sorted behind the wall itself.
+    const stack: number[][] = [[vx[a], vy[a], vz[a], vx[b], vy[b], vz[b], vx[c], vy[c], vz[c]]];
+    while (stack.length) {
+      const q = stack.pop() as number[];
+      let longest = 0;
+      let at = 0;
+      for (let k = 0; k < 3; k++) {
+        const j = (k + 1) % 3;
+        const d = Math.hypot(
+          q[k * 3] - q[j * 3],
+          q[k * 3 + 1] - q[j * 3 + 1],
+          q[k * 3 + 2] - q[j * 3 + 2],
+        );
+        if (d > longest) {
+          longest = d;
+          at = k;
+        }
+      }
+      if (longest <= maxEdge || kept.length > 60000) {
+        push(q, t, light);
+        continue;
+      }
+      const j = (at + 1) % 3;
+      const o = (at + 2) % 3;
+      const m = [
+        (q[at * 3] + q[j * 3]) / 2,
+        (q[at * 3 + 1] + q[j * 3 + 1]) / 2,
+        (q[at * 3 + 2] + q[j * 3 + 2]) / 2,
+      ];
+      const P = (k: number) => [q[k * 3], q[k * 3 + 1], q[k * 3 + 2]];
+      stack.push([...P(at), ...m, ...P(o)], [...m, ...P(j), ...P(o)]);
+    }
   }
-  // painter's algorithm: far triangles first
+  // painter's algorithm: far pieces first
   kept.sort((p, q) => p.depth - q.depth);
 
   const points = new Float32Array(kept.length * 6);
@@ -95,11 +145,13 @@ export function projectMesh(
   const hx = tileW / 2;
   const hy = tileW / 4;
   const vh = tileW * HEIGHT_PER_TILE_W;
-  kept.forEach(({ tri, light }, i) => {
+  kept.forEach(({ p, tri, light }, i) => {
     for (let k = 0; k < 3; k++) {
-      const v = tri * 3 + k;
-      points[i * 6 + k * 2] = (vx[v] - vz[v]) * hx;
-      points[i * 6 + k * 2 + 1] = (vx[v] + vz[v]) * hy - vy[v] * vh;
+      const x = p[k * 3];
+      const y = p[k * 3 + 1];
+      const z = p[k * 3 + 2];
+      points[i * 6 + k * 2] = (x - z) * hx;
+      points[i * 6 + k * 2 + 1] = (x + z) * hy - y * vh;
     }
     const g = mesh.glow[tri];
     for (let k = 0; k < 3; k++) {

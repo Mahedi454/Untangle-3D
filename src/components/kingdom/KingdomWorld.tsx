@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react';
 import { View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Line, Polygon, Rect } from 'react-native-svg';
 import { Brand, shade } from '../../constants/colors';
 import {
   getBuilding,
@@ -9,7 +9,6 @@ import {
   type KingdomTheme,
   type ThemeDef,
 } from '../../constants/buildings';
-import { Fonts } from '../../constants/typography';
 import { CONNECTS_WALLS } from '../../constants/buildings';
 import { GRID, footprint, landSize, wallLinks } from '../../engine/kingdomEngine';
 import type { KingdomState } from '../../types/user.types';
@@ -18,33 +17,21 @@ import { SkiaTerrain } from './SkiaTerrain';
 import { SkiaBuildings, type BuildingItem } from './model3d/SkiaBuildings';
 import { getMesh, hasModel, useBuildingModels } from './model3d/loader';
 import { Prop, tileHash } from './WorldProps';
+import {
+  BUILDING_SCALE,
+  MODEL_SCALE,
+  RING,
+  TILE_H,
+  TILE_W,
+  worldPoint,
+  worldSize,
+  type Rot,
+} from './worldMetrics';
+
+export { TILE_W, worldPoint, worldSize };
 
 type Pt = [number, number];
 const P = (pts: Pt[]) => pts.map((p) => `${p[0]},${p[1]}`).join(' ');
-
-/** Pixel width of one tile diamond at zoom 1. */
-export const TILE_W = 64;
-/** Buildings are drawn a little smaller than their tile so they sit inside the grid and stay readable. */
-const BUILDING_SCALE = 0.8;
-const TILE_H = TILE_W / 2;
-/** The 3D models fill a larger part of their tiles than the old 2D art did, so they are drawn bigger. */
-const MODEL_SCALE = 1.1;
-/** Extra rows/columns of forest drawn around the 15x15 board. */
-const RING = 2;
-
-/** The map is much taller than the board so there is forest above and below, never bare ground. */
-export function worldSize(): { W: number; H: number } {
-  const n = GRID + RING * 2;
-  return { W: n * TILE_W, H: 1100 };
-}
-
-type Rot = 0 | 1 | 2 | 3;
-
-/** World pixel position of a board tile (col,row may be fractional), for the default view. */
-export function worldPoint(col: number, row: number): [number, number] {
-  const { W, H } = worldSize();
-  return [W / 2 + (col - row) * (TILE_W / 2), H / 2 + (col + row - (GRID - 1)) * (TILE_H / 2)];
-}
 
 /** Turns board coordinates (may be outside the board) for the view rotation. */
 function rotate(c: number, r: number, rotation: Rot): [number, number] {
@@ -424,7 +411,8 @@ interface Props {
   highlight: Set<string> | null;
   ghostType: BuildingType | null;
   /** Coins waiting per factory uid. */
-  pending: Record<string, number>;
+  /** Kept for compatibility: coin badges are drawn by BuildingBadges now. */
+  pending?: Record<string, number>;
   /** Buildings with a builder at work: kind and a ready-made time label. */
   jobs?: Record<string, { kind: 'build' | 'upgrade'; label: string }>;
   /** Where the building being placed would stand (waiting for Confirm). */
@@ -449,7 +437,6 @@ function KingdomWorldBase({
   selectedUid,
   highlight,
   ghostType,
-  pending,
   jobs,
   preview,
   rotation = 0,
@@ -511,7 +498,7 @@ function KingdomWorldBase({
     return dy > 0 && dy < TILE_W * 1.4 && Math.abs(c[0] - sel.c[0]) < TILE_W * 0.5 * (d.w + sel.w);
   };
 
-  const useGpu = gpu && rotation === 0;
+  const useGpu = gpu;
 
   // 3D models: loaded on demand; a building keeps its 2D art until its model is ready.
   const wanted = useMemo(() => {
@@ -520,13 +507,16 @@ function KingdomWorldBase({
     return list;
   }, [kingdom.buildings, preview]);
   const modelVersion = useBuildingModels(wanted, models3d);
-  const is3d = (type: string, level: number) =>
-    models3d && hasModel(type, level) && !!getMesh(type, level);
+  const linksOf = (b: (typeof kingdom.buildings)[number]) =>
+    CONNECTS_WALLS.includes(b.type) ? wallLinks(kingdom, b) : 0;
+  const is3d = (type: string, level: number, links = 0) =>
+    models3d && hasModel(type, level) && !!getMesh(type, level, links);
   const items3d = useMemo<BuildingItem[]>(() => {
     if (!models3d) return [];
     const out: BuildingItem[] = [];
     for (const b of sorted) {
-      if (!is3d(b.type, b.level)) continue;
+      const links = linksOf(b);
+      if (!is3d(b.type, b.level, links)) continue;
       const def = getBuilding(b.type);
       const [cx, cy] = tileCentre(b.col + (def.w - 1) / 2, b.row + (def.h - 1) / 2);
       const faded = selInfo && selB && b.uid !== selB.uid && isInFront(b, selInfo);
@@ -535,6 +525,7 @@ function KingdomWorldBase({
         type: b.type,
         level: b.level,
         flip: b.flip,
+        links,
         cx,
         cy,
         w: def.w,
@@ -641,7 +632,6 @@ function KingdomWorldBase({
         const def = getBuilding(b.type);
         const [cx, cy] = tileCentre(b.col + (def.w - 1) / 2, b.row + (def.h - 1) / 2);
         const selected = b.uid === selectedUid;
-        const coins = pending[b.uid] ?? 0;
         const ring: Pt[] = [
           [cx, cy - (TILE_H * def.w) / 2],
           [cx + (TILE_W * def.w) / 2, cy],
@@ -697,86 +687,6 @@ function KingdomWorldBase({
                 </G>
               </>
             )}
-            {jobs?.[b.uid] ? (
-              <G>
-                <Rect
-                  x={cx - TILE_W * 0.42}
-                  y={cy - TILE_W * 0.82}
-                  width={TILE_W * 0.84}
-                  height={TILE_W * 0.26}
-                  rx={TILE_W * 0.13}
-                  fill="#10152B"
-                  stroke={jobs[b.uid].kind === 'build' ? Brand.accent : Brand.cyan}
-                  strokeWidth={2}
-                />
-                <SvgText
-                  x={cx}
-                  y={cy - TILE_W * 0.82 + TILE_W * 0.18}
-                  fontSize={TILE_W * 0.15}
-                  fontFamily={Fonts.headingExtra}
-                  fill="#fff"
-                  textAnchor="middle"
-                >
-                  {jobs[b.uid].label}
-                </SvgText>
-              </G>
-            ) : null}
-            {def.maxLevel > 3 ? (
-              <G>
-                <Circle
-                  cx={cx}
-                  cy={cy + TILE_H * 0.5 * def.h}
-                  r={TILE_W * 0.1}
-                  fill={Brand.accent}
-                  stroke="rgba(0,0,0,0.3)"
-                  strokeWidth={1.2}
-                />
-                <SvgText
-                  x={cx}
-                  y={cy + TILE_H * 0.5 * def.h + TILE_W * 0.04}
-                  fontSize={TILE_W * 0.12}
-                  fontFamily={Fonts.headingExtra}
-                  fill="#4A3600"
-                  textAnchor="middle"
-                >
-                  {b.level}
-                </SvgText>
-              </G>
-            ) : b.level > 1 ? (
-              Array.from({ length: b.level - 1 }, (_, i) => (
-                <Circle
-                  key={i}
-                  cx={cx - (b.level - 2) * TILE_W * 0.06 + i * TILE_W * 0.12}
-                  cy={cy + TILE_H * 0.45 * def.h}
-                  r={TILE_W * 0.035}
-                  fill={Brand.accent}
-                  stroke="rgba(0,0,0,0.25)"
-                  strokeWidth={1}
-                />
-              ))
-            ) : null}
-            {coins > 0 ? (
-              <G>
-                <Circle
-                  cx={cx}
-                  cy={cy - TILE_W * 0.66}
-                  r={TILE_W * 0.14}
-                  fill={Brand.accent}
-                  stroke="#fff"
-                  strokeWidth={2.5}
-                />
-                <SvgText
-                  x={cx}
-                  y={cy - TILE_W * 0.66 + TILE_W * 0.05}
-                  fontSize={TILE_W * 0.14}
-                  fontFamily={Fonts.headingExtra}
-                  fill="#4A3600"
-                  textAnchor="middle"
-                >
-                  {coins > 99 ? '99+' : coins}
-                </SvgText>
-              </G>
-            ) : null}
           </G>
         );
       })}
@@ -822,7 +732,12 @@ function KingdomWorldBase({
   return (
     <View style={{ width: W, height: H }}>
       {useGpu ? (
-        <SkiaTerrain themeId={kingdom.theme} land={land} occupiedKey={occupiedKey} />
+        <SkiaTerrain
+          themeId={kingdom.theme}
+          land={land}
+          occupiedKey={occupiedKey}
+          rotation={rotation}
+        />
       ) : separateTerrain ? (
         <Svg
           width={W}

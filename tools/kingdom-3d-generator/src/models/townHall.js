@@ -1,4 +1,5 @@
 import { ModelBuilder } from './builder.js';
+import { doorOn, windowOn } from './kit.js';
 
 /** Footprint side in tiles (the Town Hall is 2x2). Fractions from the 2D art are multiplied by this. */
 const F = 2;
@@ -72,25 +73,33 @@ export function buildTownHall(level, materials) {
     b.beam('gold', -e, y, -e, -e, y, e, t);
   }
 
-  // ---- door (front, +z) with a frame
+  // ---- door (front, +z) with a frame, lintel and entrance steps
   const doorW = 0.3;
   const doorH = H * 0.62;
-  b.box('door', doorW, doorH, 0.05, 0, baseH, W / 2 + 0.01);
+  doorOn(b, W / 2, doorH, doorW, 'door', 0, baseH);
   if (L >= 3) {
     b.box(L >= 9 ? 'gold' : 'woodDark', doorW + 0.1, 0.05, 0.06, 0, baseH + doorH, W / 2 + 0.012);
   }
+  if (baseH > 0.05) {
+    b.box('stoneLight', 0.62, baseH * 0.5, 0.2, 0, 0, W / 2 + 0.2);
+    b.box('stoneLight', 0.5, baseH, 0.12, 0, 0, W / 2 + 0.1);
+  }
 
-  // ---- windows
-  if (L < 3) {
-    b.box('glass', 0.03, H * 0.34, W * 0.22, W / 2 + 0.005, baseH + H * 0.4, W * 0.18);
-  }
+  // ---- stone corner pilasters and eave trim (level 3+)
   if (L >= 3) {
-    b.box('glass', 0.03, H * 0.34, W * 0.2, W / 2 + 0.005, baseH + H * 0.36, W * 0.22);
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) b.box('stoneLight', 0.07, H, 0.07, (sx * W) / 2, baseH, (sz * W) / 2);
+    }
+    b.box('stoneLight', W * 1.06, 0.035, W * 1.06, 0, baseH + H - 0.03, 0);
   }
+
+  // ---- windows (framed, with sills)
+  if (L < 3) windowOn(b, 'x', W / 2, baseH + H * 0.4, H * 0.34, W * 0.22, W * 0.18);
+  if (L >= 3) windowOn(b, 'x', W / 2, baseH + H * 0.36, H * 0.34, W * 0.2, W * 0.22);
   if (L >= 4) {
-    b.box('glass', 0.03, H * 0.34, W * 0.2, W / 2 + 0.005, baseH + H * 0.36, -W * 0.22);
-    b.box('glass', W * 0.18, H * 0.34, 0.03, -W * 0.3, baseH + H * 0.36, W / 2 + 0.005);
-    b.box('glass', W * 0.18, H * 0.34, 0.03, W * 0.3, baseH + H * 0.36, W / 2 + 0.005);
+    windowOn(b, 'x', W / 2, baseH + H * 0.36, H * 0.34, W * 0.2, -W * 0.22);
+    windowOn(b, 'z', W / 2, baseH + H * 0.36, H * 0.34, W * 0.18, -W * 0.3);
+    windowOn(b, 'z', W / 2, baseH + H * 0.36, H * 0.34, W * 0.18, W * 0.3);
   }
 
   // ---- balcony with gold rail (level 8+)

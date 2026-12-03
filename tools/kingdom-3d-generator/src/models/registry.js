@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { buildBuildersHut } from './buildersHut.js';
 import { buildFountain } from './fountain.js';
 import { buildLibrary } from './library.js';
@@ -46,11 +47,31 @@ export function findModel(id) {
   return m;
 }
 
+/**
+ * Normalises a model so every building follows the same rules: its ground footprint is centred on the
+ * origin, it rests exactly on y = 0 and it never extends beyond its tile footprint (it is scaled down
+ * uniformly if it would).
+ */
+export function normalizeModel(group, footprint) {
+  const box = new THREE.Box3().setFromObject(group);
+  const size = box.getSize(new THREE.Vector3());
+  const k = Math.min(1, footprint / Math.max(size.x, size.z));
+  group.scale.setScalar(k);
+  group.updateMatrixWorld(true);
+  box.setFromObject(group);
+  const c = box.getCenter(new THREE.Vector3());
+  group.position.set(-c.x, -box.min.y, -c.z);
+  group.updateMatrixWorld(true);
+  return { scale: k };
+}
+
 /** Builds one model with a fresh material library. */
 export function buildModel(id, level) {
   const model = findModel(id);
   const materials = createMaterialLibrary();
-  return { group: model.build(level, materials), materials, model };
+  const group = model.build(level, materials);
+  normalizeModel(group, model.footprint);
+  return { group, materials, model };
 }
 
 /** Every (model, level) pair that exists. */

@@ -38,14 +38,32 @@ export function fence(b, half, mat = 'warmWhite', h = 0.13) {
   b.beam(mat, half, h * 0.8, half, half, h * 0.8, -half, 0.016);
 }
 
-/** Window box on the +z face (face = 'z') or +x face (face = 'x') of a wall of half-size `half`. */
+/**
+ * Window on the +z face (face = 'z') or +x face (face = 'x') of a wall of half-size `half`: glass in a
+ * light frame with a mullion and a stone sill, so windows read as real openings from far away.
+ */
 export function windowOn(b, face, half, y, h, w, offset = 0, mat = 'glass') {
-  if (face === 'z') b.box(mat, w, h, 0.03, offset, y, half + 0.005);
-  else b.box(mat, 0.03, h, w, half + 0.005, y, offset);
+  const fw = w + 0.04;
+  const fh = h + 0.04;
+  if (face === 'z') {
+    b.box('cream', fw, fh, 0.026, offset, y - 0.02, half + 0.002);
+    b.box(mat, w, h, 0.03, offset, y, half + 0.005);
+    b.box('cream', 0.01, h, 0.034, offset, y, half + 0.006);
+    b.box('stoneLight', w + 0.07, 0.02, 0.05, offset, y - 0.04, half + 0.02);
+  } else {
+    b.box('cream', 0.026, fh, fw, half + 0.002, y - 0.02, offset);
+    b.box(mat, 0.03, h, w, half + 0.005, y, offset);
+    b.box('cream', 0.034, h, 0.01, half + 0.006, y, offset);
+    b.box('stoneLight', 0.05, 0.02, w + 0.07, half + 0.02, y - 0.04, offset);
+  }
 }
 
-export function doorOn(b, half, h, w = 0.26, mat = 'door', offset = 0) {
-  b.box(mat, w, h, 0.05, offset, 0, half + 0.01);
+/** Door on the +z face with a frame, a stone step and a knob. `y0` is the floor height. */
+export function doorOn(b, half, h, w = 0.26, mat = 'door', offset = 0, y0 = 0) {
+  b.box('cream', w + 0.06, h + 0.03, 0.04, offset, y0, half + 0.004);
+  b.box(mat, w, h, 0.05, offset, y0, half + 0.012);
+  b.box('stoneLight', w + 0.12, 0.03, 0.1, offset, y0, half + 0.07);
+  b.sphere('gold', 0.012, offset + w * 0.3, y0 + h * 0.45, half + 0.045, 1, 5);
 }
 
 export function chimney(b, x, y, z, s = 1) {

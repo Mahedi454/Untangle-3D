@@ -29,3 +29,9 @@ however detailed it is. Units: 1 unit = 1 map tile, y up, centred on the origin,
 2. Register it in `src/models/registry.js` with the levels it supports.
 3. `npm run all`.
 The same pipeline produces all 150 building levels; only the per-building geometry code has to be written.
+
+## Normalisation (all models)
+`buildModel` in `src/models/registry.js` normalises every model: centred on its footprint, resting exactly on y = 0, and
+uniformly scaled down if it would extend beyond its tile footprint (1x1, 2x2 or 3x3). The game camera and badges read the
+measured sizes from `assets/kingdom/models/manifest.json` (copied to `src/components/kingdom/model3d/modelMeta.ts` by
+`node scripts/genModelAssets.js` in the game repo).

@@ -43,7 +43,15 @@ import { PressableScale } from '../components/common/PressableScale';
 import { ProgressBar } from '../components/common/ProgressBar';
 import { BuildingShop } from '../components/kingdom/BuildingShop';
 import { LevelCompare } from '../components/kingdom/LevelCompare';
-import { KingdomWorld, TILE_W, worldPoint, worldSize } from '../components/kingdom/KingdomWorld';
+import { KingdomWorld, worldPoint, worldSize } from '../components/kingdom/KingdomWorld';
+import { BuildingBadges } from '../components/kingdom/BuildingBadges';
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  fitCamera,
+  hudSafeRect,
+  kingdomBounds,
+} from '../components/kingdom/camera';
 import {
   RARITY_COLORS,
   THEMES,
@@ -84,12 +92,6 @@ import { formatCompact, formatNumber, formatPlaytime } from '../utils/formatting
 type Mode =
   { kind: 'idle' } | { kind: 'place'; type: BuildingType } | { kind: 'move'; uid: string };
 
-const MIN_ZOOM = 0.5;
-/** Zoom far in to see small details and buildings tucked behind others. */
-const MAX_ZOOM = 8;
-/** Smallest zoom that still lets the (very tall) map cover the screen. */
-const coverZoom = (vw: number, vh: number, W: number, H: number) => Math.max(vw / W, vh / H);
-
 const ERROR_KEYS: Record<string, TranslationKey> = {
   level: 'needPlayerLevel',
   coins: 'notEnoughCoins',
@@ -100,9 +102,12 @@ const ERROR_KEYS: Record<string, TranslationKey> = {
   limit: 'limitReached',
 };
 
+/** How far the world may be dragged past its own edge, so the kingdom can always be brought clear of the HUD. */
+const PAN_SLACK = 140;
+
 function clampPan(v: number, worldPx: number, viewPx: number): number {
   'worklet';
-  const lim = Math.max(0, (worldPx - viewPx) / 2);
+  const lim = Math.max(0, (worldPx - viewPx) / 2) + PAN_SLACK;
   return Math.min(lim, Math.max(-lim, v));
 }
 
@@ -285,32 +290,39 @@ export default function KingdomScreen() {
   const vh = useSharedValue(1);
   const framed = useRef('');
 
-  const fitScale = useCallback(
-    (w: number, h: number) => {
-      const diamondW = land * TILE_W;
-      const diamondH = (land * TILE_W) / 2 + TILE_W * 2.2;
-      return Math.min(
-        1.5,
-        Math.max(MIN_ZOOM, Math.min((w * (w < h ? 0.96 : 0.7)) / diamondW, (h * 0.72) / diamondH)),
-      );
-    },
-    [land],
+  // The default framing fits the whole kingdom (land, fence and every building with its height)
+  // into the part of the screen that the HUD leaves free.
+  const hud = useMemo(
+    () => ({
+      L: Math.max(insets.left, 12),
+      R: Math.max(insets.right, 12),
+      T: Math.max(insets.top, 8),
+      B: Math.max(insets.bottom, 8),
+    }),
+    [insets.left, insets.right, insets.top, insets.bottom],
   );
+  const fit = useCallback(
+    (w: number, h: number) =>
+      fitCamera(kingdomBounds(kingdom.buildings, land), hudSafeRect({ w, h }, hud), { w, h }),
+    [kingdom.buildings, land, hud],
+  );
+  const fitRef = useRef(fit);
+  fitRef.current = fit;
 
-  // Frame the cleared land whenever the screen size changes (e.g. portrait -> landscape).
+  // Frame the kingdom whenever the screen size or the land size changes (e.g. portrait -> landscape).
   useEffect(() => {
     if (view.w === 0) return;
-    const key = `${view.w}x${view.h}`;
+    const key = `${view.w}x${view.h}|${land}`;
     if (framed.current === key) return;
     framed.current = key;
     vw.value = view.w;
     vh.value = view.h;
-    const cover = Math.max(MIN_ZOOM, coverZoom(view.w, view.h, W, H));
-    minZoom.value = cover;
-    scale.value = Math.max(cover, fitScale(view.w, view.h));
-    panX.value = 0;
-    panY.value = 0;
-  }, [view, W, H, vw, vh, minZoom, scale, panX, panY, fitScale]);
+    minZoom.value = MIN_ZOOM;
+    const f = fitRef.current(view.w, view.h);
+    scale.value = f.scale;
+    panX.value = clampPan(f.panX, W * f.scale, view.w);
+    panY.value = clampPan(f.panY, H * f.scale, view.h);
+  }, [view, land, W, H, vw, vh, minZoom, scale, panX, panY]);
 
   const worldStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: panX.value }, { translateY: panY.value }, { scale: scale.value }],
@@ -328,8 +340,8 @@ export default function KingdomScreen() {
         panY.value = clampPan(startY.value + e.translationY, H * scale.value, vh.value);
       })
       .onEnd((e) => {
-        const limX = Math.max(0, (W * scale.value - vw.value) / 2);
-        const limY = Math.max(0, (H * scale.value - vh.value) / 2);
+        const limX = Math.max(0, (W * scale.value - vw.value) / 2) + PAN_SLACK;
+        const limY = Math.max(0, (H * scale.value - vh.value) / 2) + PAN_SLACK;
         panX.value = withDecay({
           velocity: e.velocityX,
           clamp: [-limX, limX],
@@ -381,8 +393,11 @@ export default function KingdomScreen() {
 
   const recentre = useCallback(() => {
     play('click');
-    centreOn(W / 2, H / 2, Math.max(minZoom.value, fitScale(vw.value, vh.value)));
-  }, [W, H, centreOn, fitScale, minZoom, play, vw, vh]);
+    const f = fit(vw.value, vh.value);
+    scale.value = withTiming(f.scale, { duration: 350 });
+    panX.value = withTiming(clampPan(f.panX, W * f.scale, vw.value), { duration: 350 });
+    panY.value = withTiming(clampPan(f.panY, H * f.scale, vh.value), { duration: 350 });
+  }, [W, H, fit, panX, panY, play, scale, vw, vh]);
 
   const hasJobs = kingdom.buildings.some((b) => b.job);
   useEffect(() => {
@@ -608,6 +623,20 @@ export default function KingdomScreen() {
           </GestureDetector>
         ) : null}
       </View>
+
+      {/* level, job and coin badges: screen space, so they stay small and readable at every zoom */}
+      {view.w > 0 ? (
+        <BuildingBadges
+          buildings={kingdom.buildings}
+          pending={pending}
+          jobs={jobs}
+          scale={scale}
+          panX={panX}
+          panY={panY}
+          viewW={view.w}
+          viewH={view.h}
+        />
+      ) : null}
 
       {/* TOP LEFT: player, levels, xp, achievements */}
       <View

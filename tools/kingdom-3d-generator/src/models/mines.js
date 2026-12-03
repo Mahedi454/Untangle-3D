@@ -9,6 +9,11 @@ const clamp = (level) => Math.min(10, Math.max(1, Math.floor(level)));
 function hill(b, mat, w, h, rise, y = 0) {
   b.box(mat, w, h, w, 0, y, 0);
   b.pyramid(mat, w * 0.98, rise, 0, y + h, 0);
+  // a second, smaller peak and a few boulders break up the plain pyramid silhouette
+  b.pyramid(mat, w * 0.5, rise * 0.75, -w * 0.22, y + h + rise * 0.12, -w * 0.2);
+  for (const [bx, bz, r] of [[-0.46, 0.2, 0.11], [0.42, -0.3, 0.13], [-0.3, -0.42, 0.1], [0.46, 0.34, 0.09]]) {
+    b.sphere(mat, r * (w / 1.2), bx * w, y + h * 0.35, bz * w, 0.75, 7);
+  }
 }
 
 function cart(b, x, z, load) {

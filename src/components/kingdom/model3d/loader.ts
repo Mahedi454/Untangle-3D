@@ -2,6 +2,7 @@ import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
 import { useEffect, useState } from 'react';
 import { parseGlb, type TriMesh } from './glb';
+import { isLegacyType, legacyMesh } from './legacy3d';
 import { MODEL_ASSETS } from './modelAssets';
 
 /**
@@ -12,15 +13,25 @@ import { MODEL_ASSETS } from './modelAssets';
 export const modelKey = (type: string, level: number) =>
   `${type}_lv${String(Math.max(1, Math.min(10, Math.floor(level)))).padStart(2, '0')}`;
 
-export const hasModel = (type: string, level: number) => modelKey(type, level) in MODEL_ASSETS;
+export const hasModel = (type: string, level: number) =>
+  isLegacyType(type) || modelKey(type, level) in MODEL_ASSETS;
 
 const meshes = new Map<string, TriMesh>();
 const pending = new Map<string, Promise<void>>();
 const failed = new Set<string>();
 const listeners = new Set<() => void>();
 
-export const getMesh = (type: string, level: number): TriMesh | undefined =>
-  meshes.get(modelKey(type, level));
+const legacyCache = new Map<string, TriMesh | null>();
+
+/** The parsed mesh of a building: GLB models once loaded, code-built types immediately. */
+export function getMesh(type: string, level: number, links = 0): TriMesh | undefined {
+  if (isLegacyType(type)) {
+    const key = `${type}|${Math.floor(level)}|${links}`;
+    if (!legacyCache.has(key)) legacyCache.set(key, legacyMesh(type, level, links));
+    return legacyCache.get(key) ?? undefined;
+  }
+  return meshes.get(modelKey(type, level));
+}
 
 /** Reads a bundled asset: downloaded copies are local files (expo-file-system), dev-server ones come over http. */
 async function readBytes(uri: string): Promise<ArrayBuffer> {

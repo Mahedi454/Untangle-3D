@@ -1,4 +1,5 @@
 import {
+  BlendMode,
   Canvas,
   PaintStyle,
   Picture,
@@ -12,6 +13,9 @@ import { getTheme, type KingdomTheme } from '../../constants/buildings';
 import { shade } from '../../constants/colors';
 import { GRID } from '../../engine/kingdomEngine';
 import { tileHash } from './WorldProps';
+import { buildEnvironment, rotateTile } from './model3d/env3d';
+import { projectMesh } from './model3d/project';
+import { toSkiaVertices } from './model3d/vertices';
 
 /**
  * GPU renderer for the static ground of the village (grass tiles, fence, forest, rocks, flowers).
@@ -95,168 +99,12 @@ function diamond(cx: number, cy: number): Pt[] {
   ];
 }
 
-function drawTree(pen: Pen, theme: KingdomTheme, cx: number, cy: number, s: number, v: number) {
-  if (theme === 'snow') {
-    pen.oval(cx, cy + s * 0.04, s * 0.16, s * 0.06, 'rgba(0,0,0,0.16)');
-    pen.poly(
-      [
-        [cx - s * 0.17, cy],
-        [cx + s * 0.17, cy],
-        [cx, cy - s * 0.3],
-      ],
-      '#2E8F6A',
-    );
-    pen.poly(
-      [
-        [cx - s * 0.12, cy - s * 0.16],
-        [cx + s * 0.12, cy - s * 0.16],
-        [cx, cy - s * 0.42],
-      ],
-      '#3AA77C',
-    );
-    pen.poly(
-      [
-        [cx - s * 0.06, cy - s * 0.33],
-        [cx + s * 0.06, cy - s * 0.33],
-        [cx, cy - s * 0.42],
-      ],
-      '#FFFFFF',
-    );
-    return;
-  }
-  if (theme === 'desert') {
-    pen.oval(cx, cy + s * 0.04, s * 0.14, s * 0.055, 'rgba(0,0,0,0.16)');
-    pen.rect(cx - s * 0.035, cy - s * 0.3, s * 0.07, s * 0.32, '#4DA05E');
-    pen.rect(cx - s * 0.13, cy - s * 0.2, s * 0.055, s * 0.14, '#4DA05E');
-    pen.rect(cx + s * 0.075, cy - s * 0.24, s * 0.055, s * 0.14, '#4DA05E');
-    return;
-  }
-  if (theme === 'candy') {
-    pen.oval(cx, cy + s * 0.04, s * 0.14, s * 0.055, 'rgba(0,0,0,0.14)');
-    pen.rect(cx - s * 0.02, cy - s * 0.24, s * 0.04, s * 0.28, '#FFF3F8');
-    pen.circle(cx, cy - s * 0.3, s * 0.14, v % 2 ? '#FF5C9D' : '#B58CFF');
-    pen.circle(cx, cy - s * 0.3, s * 0.08, '#FFE3F0');
-    return;
-  }
-  const dark = v % 2 ? '#2F6B21' : '#2A6120';
-  const mid = v % 2 ? '#3E8A2E' : '#3A8029';
-  pen.oval(cx + s * 0.03, cy + s * 0.04, s * 0.2, s * 0.07, 'rgba(0,0,0,0.2)');
-  pen.circle(cx, cy - s * 0.16, s * 0.17, dark);
-  pen.circle(cx - s * 0.08, cy - s * 0.24, s * 0.12, mid);
-  pen.circle(cx + s * 0.07, cy - s * 0.27, s * 0.11, mid);
-}
-
-function drawProp(
-  pen: Pen,
-  theme: KingdomTheme,
-  kind: 'tree' | 'rock' | 'flower',
-  cx: number,
-  cy: number,
-  s: number,
-) {
-  if (kind === 'rock') {
-    pen.oval(cx + s * 0.02, cy + s * 0.03, s * 0.13, s * 0.06, 'rgba(0,0,0,0.18)');
-    pen.oval(cx, cy - s * 0.02, s * 0.11, s * 0.075, theme === 'snow' ? '#B7C6DE' : '#9AA5B8');
-    pen.oval(cx - s * 0.03, cy - s * 0.045, s * 0.05, s * 0.03, 'rgba(255,255,255,0.4)');
-    return;
-  }
-  if (kind === 'flower') {
-    const colors = ['#FF6B9A', '#FFC857', '#FFFFFF'];
-    [-0.1, 0.02, 0.12].forEach((dx, i) => {
-      const y = cy + (i % 2 ? 0.02 : -0.02) * s;
-      pen.circle(cx + dx * s, y, s * 0.035, colors[i]);
-      pen.circle(cx + dx * s, y, s * 0.014, '#FFE08F');
-    });
-    return;
-  }
-  if (theme === 'desert') {
-    pen.oval(cx, cy + s * 0.04, s * 0.12, s * 0.05, 'rgba(0,0,0,0.18)');
-    pen.rect(cx - s * 0.03, cy - s * 0.26, s * 0.06, s * 0.28, '#3FA567');
-    pen.rect(cx - s * 0.11, cy - s * 0.17, s * 0.05, s * 0.12, '#3FA567');
-    pen.rect(cx + s * 0.06, cy - s * 0.2, s * 0.05, s * 0.12, '#3FA567');
-    return;
-  }
-  if (theme === 'snow') {
-    pen.oval(cx, cy + s * 0.04, s * 0.13, s * 0.055, 'rgba(0,0,0,0.14)');
-    pen.rect(cx - s * 0.025, cy - s * 0.04, s * 0.05, s * 0.08, '#7A5A3E');
-    pen.poly(
-      [
-        [cx - s * 0.14, cy - s * 0.03],
-        [cx + s * 0.14, cy - s * 0.03],
-        [cx, cy - s * 0.2],
-      ],
-      '#2E8F6A',
-    );
-    pen.poly(
-      [
-        [cx - s * 0.1, cy - s * 0.14],
-        [cx + s * 0.1, cy - s * 0.14],
-        [cx, cy - s * 0.3],
-      ],
-      '#37A67A',
-    );
-    pen.poly(
-      [
-        [cx - s * 0.05, cy - s * 0.25],
-        [cx + s * 0.05, cy - s * 0.25],
-        [cx, cy - s * 0.3],
-      ],
-      '#FFFFFF',
-    );
-    return;
-  }
-  if (theme === 'candy') {
-    pen.oval(cx, cy + s * 0.04, s * 0.12, s * 0.05, 'rgba(0,0,0,0.14)');
-    pen.rect(cx - s * 0.018, cy - s * 0.2, s * 0.036, s * 0.24, '#FFF3F8');
-    pen.circle(cx, cy - s * 0.25, s * 0.11, '#FF5C9D');
-    pen.circle(cx, cy - s * 0.25, s * 0.065, '#FFD1E6');
-    pen.circle(cx, cy - s * 0.25, s * 0.025, '#FF5C9D');
-    return;
-  }
-  pen.oval(cx + s * 0.03, cy + s * 0.04, s * 0.15, s * 0.06, 'rgba(0,0,0,0.2)');
-  pen.rect(cx - s * 0.025, cy - s * 0.1, s * 0.05, s * 0.14, '#8A5F3E');
-  pen.circle(cx, cy - s * 0.2, s * 0.13, '#1F9A62');
-  pen.circle(cx - s * 0.07, cy - s * 0.15, s * 0.09, '#27B070');
-  pen.circle(cx + s * 0.07, cy - s * 0.16, s * 0.09, '#2BB775');
-  pen.circle(cx - s * 0.03, cy - s * 0.25, s * 0.04, 'rgba(255,255,255,0.25)');
-}
-
-function drawFence(pen: Pen, off: number, land: number) {
-  const lo = off;
-  const hi = off + land - 1;
-  const [tx, ty] = place(lo, lo);
-  const [rx, ry] = place(hi, lo);
-  const [bx, by] = place(hi, hi);
-  const [lx, ly] = place(lo, hi);
-  const T: Pt = [tx, ty - TILE_H / 2];
-  const R: Pt = [rx + TILE_W / 2, ry];
-  const B: Pt = [bx, by + TILE_H / 2];
-  const L: Pt = [lx - TILE_W / 2, ly];
-  const lift = TILE_W * 0.07;
-  const edges: [Pt, Pt][] = [
-    [T, R],
-    [R, B],
-    [B, L],
-    [L, T],
-  ];
-  for (const [p, q] of edges) {
-    pen.line(p, q, 'rgba(0,0,0,0.18)', 5);
-    pen.line([p[0], p[1] - lift], [q[0], q[1] - lift], '#B07A3F', 3);
-    pen.line([p[0], p[1] - lift * 0.4], [q[0], q[1] - lift * 0.4], '#8A5F2E', 2);
-    for (let k = 0; k <= land; k++) {
-      const t = k / land;
-      const x = p[0] + (q[0] - p[0]) * t;
-      const y = p[1] + (q[1] - p[1]) * t;
-      pen.rect(x - 2, y - lift * 1.5, 4, lift * 1.7, '#6B4A22');
-    }
-  }
-}
-
 /** Records the whole static ground into a Skia picture. Exported for tests. */
 export function recordTerrain(
   themeId: KingdomTheme,
   land: number,
   occupied: Set<string>,
+  rotation = 0,
 ): SkPicture {
   const theme = getTheme(themeId);
   const recorder = Skia.PictureRecorder();
@@ -381,58 +229,35 @@ export function recordTerrain(
     shade(theme.ground, -0.08),
   );
 
-  const tiles: { c: number; r: number }[] = [];
-  const trees: { depth: number; x: number; y: number; s: number; v: number }[] = [];
-  const props: { depth: number; x: number; y: number; kind: 'tree' | 'rock' | 'flower' }[] = [];
-  for (let c = -RING; c < GRID + RING; c++) {
-    for (let r = -RING; r < GRID + RING; r++) {
-      const inBoard = c >= 0 && r >= 0 && c < GRID && r < GRID;
-      const unlocked = c >= off && c < off + land && r >= off && r < off + land;
-      const h = tileHash(c + 40, r + 40);
-      const [cx, cy] = place(c, r);
-      if (unlocked) {
-        tiles.push({ c, r });
-        if (!occupied.has(`${c},${r}`) && h < 14) {
-          props.push({
-            depth: c + r,
-            x: cx,
-            y: cy,
-            kind: h < 6 ? 'tree' : h < 10 ? 'rock' : 'flower',
-          });
-        }
-      } else {
-        if (h < (inBoard ? 78 : 88)) {
-          trees.push({
-            depth: c + r,
-            x: cx + (((h * 37) % 100) / 100 - 0.5) * TILE_W * 0.35,
-            y: cy + (((h * 53) % 100) / 100 - 0.5) * TILE_H * 0.35,
-            s: TILE_W * (1.0 + ((h * 7) % 10) / 40),
-            v: h,
-          });
-        }
-        if (inBoard) tiles.push({ c, r });
-      }
+  // wild ground inside the board stays flat; the raised land, fence and trees are real 3D geometry
+  for (let c = 0; c < GRID; c++) {
+    for (let r = 0; r < GRID; r++) {
+      if (c >= off && c < off + land && r >= off && r < off + land) continue;
+      const [dc, dr] = rotateTile(c, r, rotation);
+      const [cx, cy] = place(dc, dr);
+      pen.poly(diamond(cx, cy), theme.wild);
     }
   }
-  tiles.sort((a, b) => a.c + a.r - (b.c + b.r));
-  trees.sort((a, b) => a.depth - b.depth);
-  props.sort((a, b) => a.depth - b.depth);
-
-  for (const { c, r } of tiles) {
-    const [cx, cy] = place(c, r);
-    const d = diamond(cx, cy);
-    const unlocked = c >= off && c < off + land && r >= off && r < off + land;
-    if (!unlocked) {
-      pen.poly(d, theme.wild);
-      continue;
-    }
-    pen.poly(d, (c + r) % 2 === 0 ? theme.tileA : theme.tileB);
-    pen.line(d[3], d[0], 'rgba(255,255,255,0.18)', 1);
-    pen.line(d[0], d[1], 'rgba(255,255,255,0.18)', 1);
+  const env = buildEnvironment(themeId, land, occupied, rotation);
+  const vertexPaint = Skia.Paint();
+  const ox = W / 2;
+  const oy = WORLD_H / 2 - ((GRID - 1) * TILE_H) / 2;
+  const draw = (mesh: typeof env.ground, maxEdge: number) => {
+    const verts = toSkiaVertices(projectMesh(mesh, 0, false, TILE_W, maxEdge), ox, oy);
+    if (verts) canvas.drawVertices(verts, BlendMode.Dst, vertexPaint);
+  };
+  draw(env.ground, 2);
+  // soft ground shadows under trees and rocks (flat ovals on the grass)
+  for (const sh of env.shadows) {
+    pen.oval(
+      ox + (sh.x - sh.z) * (TILE_W / 2),
+      oy + (sh.x + sh.z) * (TILE_H / 2),
+      sh.r * TILE_W * 0.95,
+      sh.r * TILE_H * 0.95,
+      'rgba(10,40,10,0.22)',
+    );
   }
-  drawFence(pen, off, land);
-  for (const p of props) drawProp(pen, themeId, p.kind, p.x, p.y, TILE_W);
-  for (const t of trees) drawTree(pen, themeId, t.x, t.y, t.s, t.v);
+  draw(env.props, 0.5);
 
   return recorder.finishRecordingAsPicture();
 }
@@ -442,12 +267,19 @@ interface Props {
   land: number;
   /** Occupied tiles as a sorted "col,row;..." string (keeps the memo stable). */
   occupiedKey: string;
+  rotation?: number;
 }
 
-export const SkiaTerrain = memo(function SkiaTerrain({ themeId, land, occupiedKey }: Props) {
+export const SkiaTerrain = memo(function SkiaTerrain({
+  themeId,
+  land,
+  occupiedKey,
+  rotation = 0,
+}: Props) {
   const picture = useMemo(
-    () => recordTerrain(themeId, land, new Set(occupiedKey ? occupiedKey.split(';') : [])),
-    [themeId, land, occupiedKey],
+    () =>
+      recordTerrain(themeId, land, new Set(occupiedKey ? occupiedKey.split(';') : []), rotation),
+    [themeId, land, occupiedKey, rotation],
   );
   return (
     <Canvas
