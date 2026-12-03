@@ -62,7 +62,7 @@ Poppins (700/800/600) for headings and numbers, Inter (500/600/700) for body and
 
 `CustomButton` (gradient, 3D lip, press animation, click sound), `IconButton`, `GlassCard`,
 `ProgressBar`, `Modal`, `StarRating`, `CoinBadge`, `Logo`, `SplashView`, `UntangleAnimation`,
-`FeatureRoadmap` (honest "not available yet" panel), `BottomNavigation`, `AppHeader`, `Screen`.
+`BottomNavigation`, `AppHeader`, `Screen`.
 
 ## 3. Navigation flow
 

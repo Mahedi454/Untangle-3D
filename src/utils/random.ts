@@ -12,10 +12,6 @@ export function createRng(seed: number): Rng {
   };
 }
 
-export function randomInt(rng: Rng, min: number, maxInclusive: number): number {
-  return Math.floor(rng() * (maxInclusive - min + 1)) + min;
-}
-
 export function randomRange(rng: Rng, min: number, max: number): number {
   return min + rng() * (max - min);
 }
