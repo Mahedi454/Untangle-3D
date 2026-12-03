@@ -33,7 +33,7 @@ export const MISSIONS: MissionDef[] = [
     title: 'Complete 5 puzzles',
     metric: 'puzzles',
     target: 5,
-    reward: { coins: 20, xp: 30, gems: 0 },
+    reward: { coins: 15, xp: 30, gems: 0 },
   },
   {
     id: 'd_nohint',
@@ -41,7 +41,7 @@ export const MISSIONS: MissionDef[] = [
     title: 'Solve 3 puzzles without hints',
     metric: 'noHintPuzzles',
     target: 3,
-    reward: { coins: 30, xp: 40, gems: 0 },
+    reward: { coins: 22, xp: 40, gems: 0 },
   },
   {
     id: 'd_coins',
@@ -49,7 +49,7 @@ export const MISSIONS: MissionDef[] = [
     title: 'Earn 100 coins',
     metric: 'coins',
     target: 100,
-    reward: { coins: 25, xp: 30, gems: 0 },
+    reward: { coins: 18, xp: 30, gems: 0 },
   },
   {
     id: 'd_endless',
@@ -57,7 +57,7 @@ export const MISSIONS: MissionDef[] = [
     title: 'Complete an Endless round',
     metric: 'endlessRounds',
     target: 1,
-    reward: { coins: 25, xp: 30, gems: 0 },
+    reward: { coins: 18, xp: 30, gems: 0 },
   },
   {
     id: 'd_stars',
@@ -65,7 +65,7 @@ export const MISSIONS: MissionDef[] = [
     title: 'Get 3 stars in a level',
     metric: 'threeStar',
     target: 1,
-    reward: { coins: 30, xp: 40, gems: 0 },
+    reward: { coins: 22, xp: 40, gems: 0 },
   },
   {
     id: 'w_levels',
@@ -73,7 +73,7 @@ export const MISSIONS: MissionDef[] = [
     title: 'Complete 30 levels',
     metric: 'levels',
     target: 30,
-    reward: { coins: 150, xp: 150, gems: 3 },
+    reward: { coins: 110, xp: 150, gems: 3 },
   },
   {
     id: 'w_xp',
@@ -81,7 +81,7 @@ export const MISSIONS: MissionDef[] = [
     title: 'Earn 1,000 XP',
     metric: 'xp',
     target: 1000,
-    reward: { coins: 100, xp: 0, gems: 2 },
+    reward: { coins: 75, xp: 0, gems: 2 },
   },
   {
     id: 'w_daily',
@@ -89,6 +89,6 @@ export const MISSIONS: MissionDef[] = [
     title: 'Play 3 Daily Challenges',
     metric: 'dailyChallenges',
     target: 3,
-    reward: { coins: 100, xp: 100, gems: 2 },
+    reward: { coins: 75, xp: 100, gems: 2 },
   },
 ];

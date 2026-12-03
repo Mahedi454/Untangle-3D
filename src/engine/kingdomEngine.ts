@@ -20,6 +20,8 @@ export const KINGDOM_LEVEL_POINTS = [0, 25, 80, 180, 320, 520, 800, 1200, 1800, 
 export const LAND_SIZE = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 
 export const FACTORY_CAP_HOURS = 4;
+/** Cost growth per level for the ten-level buildings (was 1.32 before the economy rebalance). */
+export const UPGRADE_GROWTH = 1.34;
 const HOUR_MS = 3600 * 1000;
 
 export function emptyKingdom(): KingdomState {
@@ -67,7 +69,8 @@ export function landLevel(k: KingdomState): number {
 
 /** Coins to enlarge the land from level `land` to the next one. */
 export function expandCost(land: number): number {
-  return 75 * land * (land + 1);
+  // about 33% above the old 75 * l * (l + 1) at the first step, about 50% above at the last
+  return Math.round((100 * land * (land + 1) * (1 + 0.015 * (land - 1))) / 10) * 10;
 }
 
 export type ExpandBlock = 'max' | 'kingdom_level' | null;
@@ -211,8 +214,8 @@ export function upgradeCostAt(type: BuildingType, level: number): number {
   const def = getBuilding(type);
   if (def.maxLevel <= MAX_BUILDING_LEVEL)
     return level === 1 ? Math.round(def.upgradeCoins * 0.6) : def.upgradeCoins;
-  // ten-level buildings: a smooth curve, about 9x more expensive at the last step than the first
-  return Math.round(def.upgradeCoins * 0.6 * 1.32 ** (level - 1));
+  // ten-level buildings: a smooth curve, about 10x more expensive at the last step than the first
+  return Math.round(def.upgradeCoins * 0.6 * UPGRADE_GROWTH ** (level - 1));
 }
 
 /** Coins to upgrade to the next level, or null at max level. */

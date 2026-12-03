@@ -272,7 +272,7 @@ export const useGameStore = create<GameState>((set, get) => {
       };
     } else {
       const r = calculateScore(input);
-      const { isNewBest } = progress.completeLevel(
+      const { isNewBest, coins: paid } = progress.completeLevel(
         s.level,
         { stars: r.stars, score: r.score, moves: session.moves, timeSeconds: s.elapsed },
         r.coins,
@@ -281,7 +281,7 @@ export const useGameStore = create<GameState>((set, get) => {
       summary = {
         score: r.score,
         stars: r.stars,
-        coins: r.coins,
+        coins: paid,
         timeSeconds: s.elapsed,
         moves: session.moves,
         hintsUsed: session.hintsUsed,

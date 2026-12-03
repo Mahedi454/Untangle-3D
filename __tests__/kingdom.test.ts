@@ -143,10 +143,10 @@ describe('kingdom engine', () => {
     const k = place(emptyKingdom(), 'coin_factory', C, C);
     const b = k.buildings[0];
     expect(pendingCoins(b, NOW)).toBe(0);
-    expect(pendingCoins(b, NOW + 3600 * 1000)).toBe(12);
-    expect(pendingCoins(b, NOW + 100 * 3600 * 1000)).toBe(48); // capped at 4 hours
+    expect(pendingCoins(b, NOW + 3600 * 1000)).toBe(7);
+    expect(pendingCoins(b, NOW + 100 * 3600 * 1000)).toBe(28); // capped at 4 hours
     const got = collectAll(k, NOW + 2 * 3600 * 1000);
-    expect(got.coins).toBe(24);
+    expect(got.coins).toBe(14);
     expect(pendingCoins(got.state.buildings[0], NOW + 2 * 3600 * 1000)).toBe(0);
     expect(collectAll(got.state, NOW + 2 * 3600 * 1000).coins).toBe(0);
   });
@@ -217,8 +217,8 @@ describe('kingdom store actions', () => {
   it('builds a building, charging coins', () => {
     const r = useProgressStore.getState().buildBuilding('small_house', C, C);
     expect(r.ok).toBe(true);
-    // 50 coins for the house, +30 coins from the Kingdom Founder achievement it unlocks
-    expect(useProgressStore.getState().coins).toBe(1000 - 50 + 30);
+    // 70 coins for the house, +20 coins from the Kingdom Founder achievement it unlocks
+    expect(useProgressStore.getState().coins).toBe(1000 - 70 + 20);
     expect(useProgressStore.getState().kingdom.buildings).toHaveLength(1);
   });
 
@@ -371,7 +371,7 @@ describe('town hall limits and land expansion', () => {
     for (let i = 0; i < 6; i++)
       k = place(k, 'small_house', 5 + (i % 3), 5 + Math.floor(i / 3), 'h' + i);
     expect(expandBlock(k)).toBeNull();
-    expect(expandCost(1)).toBe(150);
+    expect(expandCost(1)).toBe(200);
     expect(expandCost(2)).toBeGreaterThan(expandCost(1));
     expect(landLevel(expandLand(k))).toBe(2);
 
@@ -379,7 +379,7 @@ describe('town hall limits and land expansion', () => {
     expect(useProgressStore.getState().expandLand()).toEqual({ ok: false, error: 'coins' });
     useProgressStore.setState({ coins: 1000 });
     expect(useProgressStore.getState().expandLand().ok).toBe(true);
-    expect(useProgressStore.getState().coins).toBe(850);
+    expect(useProgressStore.getState().coins).toBe(800);
     expect(landLevel(useProgressStore.getState().kingdom)).toBe(2);
   });
 

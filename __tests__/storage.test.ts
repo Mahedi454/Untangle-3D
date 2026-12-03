@@ -109,6 +109,8 @@ describe('progressStore', () => {
       .getState()
       .completeLevel(1, { stars: 1, score: 300, moves: 12, timeSeconds: 50 }, 15);
     expect(worse.isNewBest).toBe(false);
+    // replaying a cleared level pays nothing unless it earns new stars
+    expect(worse.coins).toBe(0);
     const saved = useProgressStore.getState().completed['1'];
     expect(saved.score).toBe(500);
     expect(saved.stars).toBe(2);
@@ -117,6 +119,7 @@ describe('progressStore', () => {
       .getState()
       .completeLevel(1, { stars: 3, score: 800, moves: 8, timeSeconds: 20 }, 25);
     expect(better.isNewBest).toBe(true);
+    expect(better.coins).toBe(GameConfig.coinsPerStar);
     expect(useProgressStore.getState().completed['1'].stars).toBe(3);
 
     const raw = await AsyncStorage.getItem(GameConfig.storageKeys.progress);

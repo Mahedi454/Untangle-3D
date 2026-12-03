@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { ACHIEVEMENTS } from '../constants/achievements';
+import { GameConfig } from '../constants/gameConfig';
 import { TOTAL_LEVELS } from '../constants/levels';
 import { levelFromXp, gemsForLevelUp, xpForSolve, AVATAR_COLORS } from '../constants/progression';
 import type { MissionReward } from '../constants/missions';
@@ -46,7 +47,11 @@ interface ProgressState extends ProgressData {
   /** Achievement ids unlocked since the last `clearNewUnlocks()` (for toast display). */
   newUnlocks: string[];
   hydrate: () => Promise<void>;
-  completeLevel: (level: number, result: LevelResult, coins: number) => { isNewBest: boolean };
+  completeLevel: (
+    level: number,
+    result: LevelResult,
+    coins: number,
+  ) => { isNewBest: boolean; coins: number };
   recordSolve: (moves: number, hintsUsed: number) => void;
   recordEndlessRound: (round: number, streak: number) => void;
   finishEndlessRun: (score: number, round: number, streak: number) => { isNewHighScore: boolean };
@@ -205,6 +210,10 @@ export const useProgressStore = create<ProgressState>((set, get) => {
       const key = String(level);
       const prev = s.completed[key];
       const isNewBest = !prev || result.score > prev.score;
+      // A replay only pays for the stars that are new: repeating a cleared level can not be farmed.
+      const paid = prev
+        ? Math.max(0, Math.min(coins, (result.stars - prev.stars) * GameConfig.coinsPerStar))
+        : coins;
       const best: LevelResult = !prev
         ? result
         : {
@@ -217,11 +226,11 @@ export const useProgressStore = create<ProgressState>((set, get) => {
         {
           completed: { ...s.completed, [key]: best },
           unlockedLevel: Math.min(TOTAL_LEVELS, Math.max(s.unlockedLevel, level + 1)),
-          coins: s.coins + coins,
+          coins: s.coins + paid,
         },
         true,
       );
-      return { isNewBest };
+      return { isNewBest, coins: paid };
     },
 
     recordSolve: (moves, hintsUsed) => {
