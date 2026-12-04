@@ -1,5 +1,5 @@
-import { GameConfig, NODE_COLORS } from '../constants/gameConfig';
-import type { GameEdge, GameNode, Hint, MoveRecord, Point, Puzzle } from '../types/game.types';
+import { GameConfig } from '../constants/gameConfig';
+import type { Hint, MoveRecord, Point, Puzzle } from '../types/game.types';
 import { clamp, distance } from '../utils/geometry';
 import { getHint } from './hintEngine';
 import { analyzeIntersections, isSolved } from './intersectionDetector';
@@ -40,31 +40,6 @@ export function createSession(puzzle: Puzzle, hints: number): GameSession {
     dragOrigin: null,
     solved: false,
   };
-}
-
-/** Rebuild the full node/edge entity lists for consumers that want the entity model. */
-export function buildEntities(s: GameSession): { nodes: GameNode[]; edges: GameEdge[] } {
-  const connections: number[][] = Array.from({ length: s.puzzle.nodeCount }, () => []);
-  s.puzzle.edges.forEach(([a, b]) => {
-    connections[a].push(b);
-    connections[b].push(a);
-  });
-  const nodes = s.positions.map<GameNode>((p, id) => ({
-    id,
-    x: p.x,
-    y: p.y,
-    color: NODE_COLORS[id % NODE_COLORS.length],
-    radius: GameConfig.nodeRadius,
-    connections: connections[id],
-    dragging: s.draggingId === id,
-  }));
-  const edges = s.puzzle.edges.map<GameEdge>(([from, to], id) => ({
-    id,
-    from,
-    to,
-    intersecting: s.edgeFlags[id],
-  }));
-  return { nodes, edges };
 }
 
 /** Finds the nearest node within `maxDistance` (normalized) of a point. */
