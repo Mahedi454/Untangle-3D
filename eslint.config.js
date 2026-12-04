@@ -1,5 +1,6 @@
 const js = require('@eslint/js');
 const tseslint = require('typescript-eslint');
+const boundaries = require('./eslint.boundaries');
 
 module.exports = tseslint.config(
   { ignores: ['node_modules/**', '.expo/**', 'dist/**', 'android/**', 'ios/**', 'scripts/**', 'tools/**'] },
@@ -25,4 +26,5 @@ module.exports = tseslint.config(
       'no-console': ['warn', { allow: ['warn', 'error'] }],
     },
   },
+  ...boundaries,
 );

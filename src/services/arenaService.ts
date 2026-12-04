@@ -1,3 +1,4 @@
+import { createCoalescer, retryOnTransient, withRetry } from '../api/network';
 import { ensureSession, isBackendConfigured, supabase } from '../api/supabase';
 import { useProgressStore } from '../store/progressStore';
 
@@ -22,6 +23,8 @@ export interface ArenaBoard {
   top: LeaderboardEntry[];
   me: { rank: number; trophies: number } | null;
 }
+
+const coalesce = createCoalescer();
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -88,14 +91,14 @@ export async function submitBattle(b: BattleSubmission): Promise<ServerBattle> {
 /** Adopts the server's trophy count (the server is the source of truth once it has a row). */
 export async function syncTrophies(): Promise<void> {
   if (!isBackendConfigured || !supabase) return;
+  const client = supabase;
   try {
     const uid = await ensureSession();
     if (!uid) return;
-    const { data, error } = await supabase
-      .from('player_stats')
-      .select('trophies')
-      .eq('user_id', uid)
-      .maybeSingle();
+    const { data, error } = await withRetry(
+      async () => client.from('player_stats').select('trophies').eq('user_id', uid).maybeSingle(),
+      retryOnTransient,
+    );
     if (!error && data && typeof data.trophies === 'number') {
       useProgressStore.getState().setTrophies(data.trophies);
     }
@@ -104,14 +107,23 @@ export async function syncTrophies(): Promise<void> {
   }
 }
 
-/** The global Arena ranking, or null when offline / not signed in. */
-export async function fetchArenaBoard(limit = 50): Promise<ArenaBoard | null> {
-  if (!isBackendConfigured || !supabase) return null;
-  try {
-    if (!(await ensureSession())) return null;
-    const { data, error } = await supabase.rpc('get_arena_leaderboard', { p_limit: limit });
-    return error ? null : parseBoard(data);
-  } catch {
-    return null;
-  }
+/**
+ * The global Arena ranking, or null when offline / not signed in. A read, so it retries transient
+ * failures, and screens asking at the same moment share one request.
+ */
+export function fetchArenaBoard(limit = 50): Promise<ArenaBoard | null> {
+  if (!isBackendConfigured || !supabase) return Promise.resolve(null);
+  const client = supabase;
+  return coalesce(`board:${limit}`, async () => {
+    try {
+      if (!(await ensureSession())) return null;
+      const { data, error } = await withRetry(
+        async () => client.rpc('get_arena_leaderboard', { p_limit: limit }),
+        retryOnTransient,
+      );
+      return error ? null : parseBoard(data);
+    } catch {
+      return null;
+    }
+  });
 }

@@ -25,7 +25,7 @@ import { DIFFICULTY_BANDS, TOTAL_LEVELS } from '../constants/levels';
 import { Typography } from '../constants/typography';
 import { useT, useTheme } from '../hooks/useGame';
 import { useGameProgress } from '../hooks/useGameProgress';
-import { useProgressStore } from '../store/progressStore';
+import { usePlayerStats } from '../hooks/usePlayerStats';
 import { formatNumber, formatPlaytime } from '../utils/formatting';
 
 function Stat({
@@ -62,7 +62,7 @@ export default function StatisticsScreen() {
   const theme = useTheme();
   const router = useRouter();
   const progress = useGameProgress();
-  const p = useProgressStore();
+  const p = usePlayerStats();
 
   return (
     <Screen>
@@ -111,19 +111,19 @@ export default function StatisticsScreen() {
             tint={Brand.primary}
             icon={<Medal size={18} color="#9C86FF" />}
             label={t('highScore')}
-            value={formatNumber(p.endless.highScore)}
+            value={formatNumber(p.endlessHighScore)}
           />
           <Stat
             tint={Brand.accent}
             icon={<Trophy size={18} color={Brand.accent} />}
             label={t('bestRound')}
-            value={String(p.endless.bestRound)}
+            value={String(p.endlessBestRound)}
           />
           <Stat
             tint={Brand.danger}
             icon={<Zap size={18} color={Brand.danger} />}
             label={t('longestStreak')}
-            value={String(p.endless.longestStreak)}
+            value={String(p.endlessLongestStreak)}
           />
           <Stat
             tint={Brand.cyan}

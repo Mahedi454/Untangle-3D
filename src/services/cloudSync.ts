@@ -1,4 +1,6 @@
+import { AppState } from 'react-native';
 import { create } from 'zustand';
+import { retryOnTransient, withRetry } from '../api/network';
 import { ensureSession, isBackendConfigured, supabase } from '../api/supabase';
 import { pickProgress, useProgressStore } from '../store/progressStore';
 import { syncTrophies } from './arenaService';
@@ -21,11 +23,11 @@ const PUSH_DEBOUNCE_MS = 8000;
 async function syncUsername(uid: string): Promise<boolean> {
   if (!supabase) return false;
   const progress = useProgressStore.getState();
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('username')
-    .eq('user_id', uid)
-    .maybeSingle();
+  const client = supabase;
+  const { data, error } = await withRetry(
+    async () => client.from('profiles').select('username').eq('user_id', uid).maybeSingle(),
+    retryOnTransient,
+  );
   if (error) return false;
   if (data?.username) {
     progress.setServerUsername(data.username);
@@ -37,11 +39,11 @@ async function syncUsername(uid: string): Promise<boolean> {
 
 async function pullAndMerge(uid: string): Promise<void> {
   if (!supabase) return;
-  const { data, error } = await supabase
-    .from('cloud_saves')
-    .select('data')
-    .eq('user_id', uid)
-    .maybeSingle();
+  const client = supabase;
+  const { data, error } = await withRetry(
+    async () => client.from('cloud_saves').select('data').eq('user_id', uid).maybeSingle(),
+    retryOnTransient,
+  );
   if (error) return;
   if (data?.data) {
     const local = pickProgress(useProgressStore.getState());
@@ -49,17 +51,60 @@ async function pullAndMerge(uid: string): Promise<void> {
   }
 }
 
-export async function pushSave(): Promise<boolean> {
-  if (!supabase) return false;
+/** True while the latest local progress has not reached the server (offline, failed or still queued). */
+let unsynced = false;
+let pushing: Promise<boolean> | null = null;
+let pushAgain = false;
+
+async function uploadSave(): Promise<boolean> {
+  const client = supabase;
+  if (!client) return false;
   const uid = await ensureSession();
   if (!uid) return false;
-  const { error } = await supabase.from('cloud_saves').upsert({
-    user_id: uid,
-    data: pickProgress(useProgressStore.getState()),
-    updated_at: new Date().toISOString(),
-  });
+  const snapshot = pickProgress(useProgressStore.getState());
+  // an upsert of the whole save is safe to repeat, so transient failures are retried
+  const { error } = await withRetry(
+    async () =>
+      client.from('cloud_saves').upsert({
+        user_id: uid,
+        data: snapshot,
+        updated_at: new Date().toISOString(),
+      }),
+    retryOnTransient,
+  );
   if (error) console.warn('[cloud] save failed', error.message);
   return !error;
+}
+
+/**
+ * Uploads the save. Calls made while an upload is running do not start a second request: they are
+ * merged into one follow-up upload that runs after the current one, so the server always ends up with
+ * the newest state and never receives overlapping writes.
+ */
+export function pushSave(): Promise<boolean> {
+  if (pushing) {
+    pushAgain = true;
+    return pushing;
+  }
+  unsynced = true;
+  const run = uploadSave()
+    .catch((error) => {
+      console.warn('[cloud] save error', error);
+      return false;
+    })
+    .then((ok) => {
+      if (ok && !pushAgain) unsynced = false;
+      return ok;
+    })
+    .finally(() => {
+      pushing = null;
+      if (pushAgain) {
+        pushAgain = false;
+        void pushSave();
+      }
+    });
+  pushing = run;
+  return run;
 }
 
 /** Quick part: who is this player (username). Needed before choosing the next screen. */
@@ -88,8 +133,14 @@ function installAutoPush(): void {
     const snapshot = JSON.stringify(pickProgress(state));
     if (snapshot === last) return;
     last = snapshot;
+    unsynced = true;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => void pushSave(), PUSH_DEBOUNCE_MS);
+  });
+  // Coming back to the app (or back online) is the moment to upload changes that failed or were made
+  // while offline.
+  AppState.addEventListener('change', (state) => {
+    if (state === 'active' && unsynced && !pushing) void pushSave();
   });
 }
 

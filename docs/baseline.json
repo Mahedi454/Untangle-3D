@@ -1,0 +1,55 @@
+{
+  "recordedAt": "2026-12-04T06:54:19.669Z",
+  "branch": "refactor/modular-architecture",
+  "commit": "c491202",
+  "typecheck": {
+    "ok": true,
+    "seconds": 64
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0,
+    "seconds": 43
+  },
+  "architecture": {
+    "files": 147,
+    "cycles": 0,
+    "layerViolations": 0,
+    "largestFiles": [
+      {
+        "file": "src/screens/KingdomScreen.tsx",
+        "lines": 1477
+      },
+      {
+        "file": "src/constants/i18n.ts",
+        "lines": 1258
+      },
+      {
+        "file": "src/components/kingdom/KingdomWorld.tsx",
+        "lines": 772
+      },
+      {
+        "file": "src/components/kingdom/BuildingArt.tsx",
+        "lines": 588
+      },
+      {
+        "file": "src/constants/buildings.ts",
+        "lines": 577
+      }
+    ]
+  },
+  "jest": {
+    "ok": true,
+    "skipped": 7,
+    "passed": 228,
+    "total": 235,
+    "seconds": 388,
+    "measuredAt": "2026-12-04T06:42:56.960Z"
+  },
+  "androidExport": {
+    "ok": true,
+    "bundleBytes": 8643521,
+    "seconds": 217,
+    "measuredAt": "2026-12-04T06:42:56.960Z"
+  }
+}
