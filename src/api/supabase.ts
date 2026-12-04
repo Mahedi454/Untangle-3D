@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import 'react-native-url-polyfill/auto';
+import { createTimeoutFetch } from './network';
 
 /** Strips quotes/spaces and any path (e.g. "/rest/v1/" or a trailing "/") from the project URL. */
 export function normalizeSupabaseUrl(raw: string | undefined): string | undefined {
@@ -32,6 +33,8 @@ export const supabase: SupabaseClient | null =
           persistSession: true,
           detectSessionInUrl: false,
         },
+        // every request, including auth, gives up after REQUEST_TIMEOUT_MS instead of hanging
+        global: { fetch: createTimeoutFetch() },
       })
     : null;
 

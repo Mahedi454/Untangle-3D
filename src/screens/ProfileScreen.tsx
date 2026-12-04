@@ -35,6 +35,7 @@ import type { TranslationKey } from '../constants/i18n';
 import { Fonts, Typography } from '../constants/typography';
 import { useT, useTheme } from '../hooks/useGame';
 import { useGameProgress } from '../hooks/useGameProgress';
+import { usePlayerStats } from '../hooks/usePlayerStats';
 import { USERNAME_MAX, validateUsername, type UsernameError } from '../services/usernameService';
 import { useProgressStore } from '../store/progressStore';
 import { formatNumber, formatPlaytime } from '../utils/formatting';
@@ -108,7 +109,7 @@ export default function ProfileScreen() {
   const theme = useTheme();
   const router = useRouter();
   const progress = useGameProgress();
-  const p = useProgressStore();
+  const p = usePlayerStats();
   const renameUser = useProgressStore((st) => st.renameUser);
   const setAvatar = useProgressStore((st) => st.setAvatar);
   const trophies = useProgressStore((st) => st.trophies);
@@ -250,7 +251,7 @@ export default function ProfileScreen() {
             tint={Brand.primary}
             icon={<Medal size={18} color="#9C86FF" />}
             label={t('highScore')}
-            value={formatNumber(p.endless.highScore)}
+            value={formatNumber(p.endlessHighScore)}
           />
           <Stat
             tint={Brand.blue}
